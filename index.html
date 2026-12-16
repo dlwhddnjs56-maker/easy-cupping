@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>팀 커핑 노트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday team tool, quiet and exact like a built-in iPhone app
+   IDEA an iOS grouped-list app (Settings, Reminders) that holds the CVA descriptive form
+   PICTURE nine flavor-family tiles in the SCA/WCR wheel colours: picker while tasting, heat map afterwards
+   COLOUR iOS system greys, white cards, system blue tint; wheel colours live only on tiles and notes
+   TYPE system font (SF Pro, Apple SD Gothic Neo), Pretendard fallback
+   LAYOUT one phone-width column with a sticky translucent nav and bottom action bar; centred at 680px on laptops */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sec:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--ter:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));--sep:light-dark(rgba(60,60,67,.22),rgba(84,84,88,.65));--fill:light-dark(rgba(120,120,128,.12),rgba(118,118,128,.24));--track:light-dark(#e3e3e8,#3a3a3c);--track2:light-dark(#e9e9eb,#39393d);--segon:light-dark(#fff,#636366);--tint:light-dark(#007aff,#0a84ff);--green:light-dark(#248a3d,#30d158);--red:light-dark(#d70015,#ff453a);--seqc:light-dark(#257de0,#338ced);--lo:light-dark(#257de0,#338ced);--hi:light-dark(#ec4647,#eb6263);--mid:light-dark(#efefef,#383838)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+#app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:52px;padding:env(safe-area-inset-top) 4px 0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.nav .ttl{font-weight:600;font-size:17px;max-width:min(52vw,380px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.nav .r{justify-self:end;display:flex;align-items:center}
+.nav .r .circ+.circ{margin-left:0}
+.nb{border:0;background:none;color:var(--tint);font-size:17px;min-height:44px;padding:0 10px;display:inline-flex;align-items:center;gap:3px}
+.nb svg{width:12px;height:20px}
+.nb.b{font-weight:600}
+.circ{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--tint);display:grid;place-items:center;margin:5px 10px}
+.circ svg{width:16px;height:16px}
+.lt{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:2px 16px 4px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sec);padding:22px 32px 7px;margin:0;font-weight:400;min-height:20px}
+.gh .a{color:var(--tint)}
+.gh button.a{border:0;background:none;font-size:13px;padding:0 0 0 12px;min-height:32px}
+.ft{font-size:13px;color:var(--sec);padding:8px 32px 0;margin:0;line-height:1.45}
+.ft.err{color:var(--red)}
+.grp{background:var(--card);border-radius:12px;margin:0 16px;overflow:hidden}
+.grp:not(.plain)>*{position:relative}
+.grp:not(.plain)>*+*::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.cell{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:11px 16px;background:none;border:0;text-align:left;font-size:17px}
+.cell .tx{flex:1;min-width:0;display:block}
+.cell .t1{display:block;font-size:17px;line-height:1.3}
+.cell .t2{display:block;font-size:15px;color:var(--sec);margin-top:2px;line-height:1.35}
+.cell .val{color:var(--sec);font-size:17px;white-space:nowrap}
+.cell.tint{color:var(--tint)}
+.cell.danger{color:var(--red);justify-content:center}
+.swr{overflow:hidden}
+.grp>.swr::before{z-index:2}
+.sdel{position:absolute;right:0;top:0;bottom:0;width:88px;border:0;background:var(--red);color:#fff;font-size:15px;font-weight:600}
+.swr>.cell{position:relative;z-index:1;background:var(--card);transition:transform .25s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swr.on>.cell{transform:translateX(-88px)}
+.swr.drag>.cell{transition:none}
+.swr:not(.on):not(.drag)>.sdel{visibility:hidden}
+.chev{width:8px;height:14px;color:var(--ter);flex:none}
+.badge{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--fill);color:var(--sec);white-space:nowrap}
+.badge.live{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.ico{width:32px;height:32px;border-radius:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;background:var(--fill);flex:none}
+.ico i{border-radius:2px}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:9px;background:var(--fill)}
+.seg button{flex:1;min-height:32px;border:0;border-radius:7px;background:none;font-size:13px;font-weight:500;padding:4px 6px;line-height:1.2;display:grid;place-items:center}
+.seg button[aria-pressed=true]{background:var(--segon);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.seg button small{display:block;font-size:11px;font-weight:500;color:var(--sec)}
+.seg button small.ok{color:var(--green)}
+.seg.big{margin-top:6px}
+.seg.big button{min-height:38px;font-size:15px;font-weight:600}
+.seg.samp button{min-height:46px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.seg.mini{margin:0;display:inline-flex}
+.seg.mini button{min-height:28px;padding:0 16px}
+.meta{font-size:13px;color:var(--sec);text-align:center;margin:10px 16px 0}
+.att{padding:14px 16px 10px}
+.ah{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.an{font-size:17px;font-weight:600}
+.en{font-weight:400;color:var(--sec);font-size:15px}
+output{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+output.un{color:var(--ter)}
+.hint{font-size:13px;color:var(--sec);margin:2px 0 0;line-height:1.4}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:6px 0 0;background:transparent;padding:0;border:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--tint) var(--p),var(--track) var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--tint) var(--p),var(--track) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12);margin-top:-12px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+input[type=range].unset::-webkit-slider-thumb{box-shadow:0 0 0 1.5px var(--ter),0 6px 13px rgba(0,0,0,.08)}
+input[type=range].unset::-moz-range-thumb{box-shadow:0 0 0 1.5px var(--ter),0 6px 13px rgba(0,0,0,.08)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ter);font-variant-numeric:tabular-nums}
+.pad{padding:12px 16px}
+.cg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--fill);font-size:15px;display:inline-flex;align-items:center}
+.chip .en{font-size:13px;margin-left:5px;color:inherit;opacity:.7}
+.chip .en:empty{display:none}
+.chip[aria-pressed=true]{background:var(--tint);color:#fff;font-weight:600}
+.chip.gen{background:transparent;box-shadow:inset 0 0 0 1px var(--ter)}
+.nd{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15);margin-right:7px;flex:none}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.warn{color:var(--red);font-size:13px;margin:8px 0 0}
+textarea{display:block;width:100%;min-height:88px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:12px 16px;resize:vertical}
+textarea::placeholder,input::placeholder{color:var(--ter)}
+label.fl{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:50px;font-size:17px}
+label.fl>span{flex:none}
+.fi:disabled{color:var(--sec);-webkit-text-fill-color:var(--sec);opacity:1}
+.fi:focus-visible{outline:none}
+label.fl:focus-within{background:var(--fill)}
+.grp .ferr{font-size:13px;color:var(--red);padding:0 16px 10px}
+.fi{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:right;min-height:44px;padding:0;-webkit-appearance:none;appearance:none}
+select.fi{color:var(--sec);direction:rtl}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 16px}
+.t{position:relative;border:0;border-radius:14px;padding:10px 11px;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;line-height:1.2}
+.t:active{transform:scale(.97)}
+.t b{font-size:16px;font-weight:600;padding-right:30px}
+.t span{font-size:12px;opacity:.85}
+.t .n{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.95);color:#000;opacity:1;font-size:12px;font-weight:700;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
+.t.open{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
+.t.open::after{content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);border:8px solid transparent;border-bottom-color:var(--card)}
+.tpanel{grid-column:1/-1;background:var(--card);border-radius:14px;padding:2px 14px 12px;margin:2px 0}
+.tp-h{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:600;font-size:15px}
+.tp-h .nb{padding:0;font-size:15px;font-weight:400}
+.pg{padding:10px 0 4px;border-top:.5px solid var(--sep);margin-top:6px}
+.pg h5{font-size:13px;font-weight:600;color:var(--sec);margin:0 0 7px;display:flex;align-items:center;gap:6px}
+.pg table td{padding-left:0}
+.ehead{position:sticky;top:0;z-index:18;margin-top:10px;padding:calc(8px + env(safe-area-inset-top)) 0 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 16px}
+.steps.s5{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.steps.s5 .stp b{font-size:12.5px;letter-spacing:-.03em}
+.steps.s5 .stp b i{display:none}
+.stp{border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:7px 2px 6px;text-align:center;line-height:1.2}
+.stp b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp b i{font-style:normal;font-size:11px;font-weight:500;opacity:.6;margin-right:3px}
+.stp small{display:block;font-size:11.5px;color:var(--sec);margin-top:1px;font-variant-numeric:tabular-nums}
+.stp small.ok{color:var(--green);font-weight:600}
+.stp[aria-pressed=true]{background:var(--tint);color:#fff}
+.stp[aria-pressed=true] small{color:rgba(255,255,255,.85);font-weight:500}
+.sbar{display:flex;align-items:stretch;gap:8px;margin:8px 16px 0}
+.sbar .seg{flex:1;margin:0}
+.sbar .seg.samp button{min-height:44px}
+.arw{flex:none;width:36px;border:0;border-radius:10px;background:var(--fill);color:var(--tint);display:grid;place-items:center}
+.arw:disabled{color:var(--ter)}
+.arw svg{width:9px;height:15px}
+.rw{position:relative;padding-top:14px;--p:0%}
+.rw .tk{position:absolute;left:0;right:0;top:36px;height:4px;border-radius:2px;background:linear-gradient(to right,var(--tint) var(--p),var(--track) var(--p))}
+.rw input[type=range]{position:relative;z-index:2}
+.rw input[type=range]::-webkit-slider-runnable-track{background:transparent}
+.rw input[type=range]::-moz-range-track{background:transparent}
+.gm{position:absolute;top:32px;width:12px;height:12px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px light-dark(#aeaeb2,#8e8e93);transform:translateX(-50%);z-index:1;pointer-events:none}
+.gl{position:absolute;top:13px;white-space:nowrap;font-size:10.5px;font-weight:600;color:light-dark(#8e8e93,#98989d);transform:translateX(-50%);z-index:1;pointer-events:none;font-variant-numeric:tabular-nums}
+.leg{font-size:12px;color:var(--sec);margin:8px 32px 0;display:flex;align-items:center;gap:6px;line-height:1.4}
+.leg i{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px light-dark(#aeaeb2,#8e8e93)}
+.dock2{display:flex;gap:8px}
+.dock2 .btn.gray{flex:0 0 auto;width:auto;min-width:92px;padding:0 14px;white-space:nowrap}
+.dock2 .btn:not(.gray){flex:1;padding:0 12px;line-height:1.2}
+.btn:disabled{opacity:.4}
+.fin{background:var(--card);border-radius:16px;margin:14px 16px 0;padding:16px}
+.fin h2{font-size:20px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}
+.fin p{font-size:15px;color:var(--sec);margin:0;line-height:1.45}
+.fin .btn{margin-top:12px}
+.dock{position:sticky;bottom:0;z-index:15;margin-top:28px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+.dock .row{display:flex;justify-content:space-between;font-size:13px;color:var(--sec);margin-bottom:8px}
+.btn{display:grid;place-items:center;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--tint);color:#fff;font-size:17px;font-weight:600}
+.btn.gray{background:var(--fill);color:var(--tint)}
+.kst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 16px 0}
+.kst div{background:var(--card);border-radius:14px;padding:12px}
+.kst b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.kst span{display:block;font-size:13px;color:var(--sec);margin-top:3px;line-height:1.35}
+.pcs{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.pcs::-webkit-scrollbar{display:none}
+.pc{flex:none;border:0;border-radius:99px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;min-height:36px;white-space:nowrap}
+.pc[aria-pressed=true]{background:var(--tint);color:#fff;font-weight:600}
+.hgrid{display:grid;gap:3px;font-variant-numeric:tabular-nums}
+.hh{font-size:12px;color:var(--sec);text-align:center;align-self:end;padding-bottom:2px;white-space:nowrap}
+.hl{font-size:13px;font-weight:600;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl small{display:block;font-size:11px;font-weight:400;color:var(--sec)}
+.hl.on{color:var(--tint)}
+.hm{border:0;border-radius:6px;min-height:34px;font:inherit;font-size:13px;color:var(--ink);display:grid;place-items:center;padding:0}
+.hm.na{background:transparent;color:var(--ter)}
+.hm[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.hm.on{box-shadow:0 0 0 2px var(--tint)}
+.lgd{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sec);margin-top:10px}
+.lgd i{flex:1;height:8px;border-radius:4px}
+.hdet{margin-top:12px;border-top:.5px solid var(--sep);padding-top:12px}
+.hdh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.hdh .nb{padding:0;font-size:15px;min-height:32px}
+.hdet .dr{grid-template-columns:76px minmax(0,1fr) 38px}
+.hnm{font-size:13px;color:var(--sec);margin:6px 0 0;line-height:1.6}
+.hnm b{color:var(--ink);font-weight:600}
+.hnm .on,.hnm .on b{color:var(--tint);font-weight:700}
+.hln{font-size:14px;margin:4px 0;line-height:1.45}
+.hln b{font-weight:600}.hln b.on{color:var(--tint)}
+.rk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 0;align-items:start}
+.rk+.rk{border-top:.5px solid var(--sep)}
+.rk>b{font-size:14px;padding-top:5px}
+.rl{display:flex;flex-wrap:wrap;gap:4px}
+.rl button{display:inline-flex;align-items:baseline;gap:4px;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--fill);border-radius:8px;padding:5px 8px;min-height:32px;font-variant-numeric:tabular-nums}
+.rl small{font-size:12px;font-weight:400;color:var(--sec)}
+.rl small.mine{color:var(--tint);font-weight:600}
+.rl button.split{box-shadow:inset 0 0 0 1.5px var(--hi)}
+.rv{margin-top:14px}
+.hero{background:var(--card);border-radius:16px;margin:14px 16px 0;padding:16px}
+.hero .k{font-size:13px;color:var(--sec)}
+.hero h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:3px 0 4px;line-height:1.25}
+.hero p{font-size:15px;color:var(--sec);margin:0;line-height:1.4}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.cards::after{content:"";flex:0 0 6px}
+.pt{flex:0 0 min(210px,68%);scroll-snap-align:start;scroll-margin-left:16px;background:var(--card);border-radius:16px;padding:14px}
+.pt .k{font-size:13px;color:var(--sec)}
+.pt .big{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums}
+.pt .big small{font-size:15px;font-weight:600;color:var(--sec);margin-left:4px}
+.pt .d{font-size:13px;color:var(--sec);line-height:1.4}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--sec);padding:12px 16px 0}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 0 0 2px var(--sec)}
+.lg i.me{background:var(--tint);box-shadow:none}
+.axis,.dr{display:grid;grid-template-columns:76px minmax(0,1fr) 38px;gap:10px;align-items:center}
+.axis{font-size:12px;color:var(--ter);padding:8px 16px 0}
+.axis div{display:flex;justify-content:space-between;margin:0 6px}
+.dp{padding:0 16px 10px}
+.dr{min-height:42px}
+.dr .lab{font-size:14px;font-weight:600;line-height:1.2}
+.trk{position:relative;height:42px;margin:0 6px}
+.trk::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--track)}
+.dot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px var(--sec);transform:translate(-50%,-50%)}
+.dot.me{background:var(--tint);box-shadow:0 0 0 2px var(--card);z-index:2}
+.med{position:absolute;top:22%;bottom:22%;width:3px;border-radius:2px;background:var(--ink);opacity:.2;transform:translateX(-50%)}
+.mv{font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.br{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:8px 16px}
+.br .lab{font-size:15px}
+.br .me{font-size:11px;font-weight:700;color:var(--tint);margin-left:5px}
+.meter{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--sec)}
+.meter i.me{background:var(--tint)}
+.br .n{text-align:right;font-size:15px;color:var(--sec);font-variant-numeric:tabular-nums;white-space:nowrap}
+.br .subs{grid-column:2/4;font-size:13px;color:var(--sec);margin-top:-4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 12px;text-align:left;border-bottom:.5px solid var(--sep);vertical-align:top}
+th{font-size:13px;font-weight:500;color:var(--sec)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{padding-left:16px}
+details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 16px;cursor:pointer;font-size:17px}
+details summary::-webkit-details-marker{display:none}
+details[open] summary .chev{transform:rotate(90deg)}
+.swc{cursor:pointer}
+.tg{width:51px;height:31px;border-radius:16px;background:var(--track2);position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .2s}
+.swc[aria-checked=true] .tg{background:var(--green)}
+.swc[aria-checked=true] .tg::after{transform:translateX(20px)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.circ.spin svg{animation:rot .8s linear infinite}
+.circ:disabled{opacity:1}
+.sync{font-size:13px;color:var(--sec);text-align:center;margin:6px 16px 0}
+.sync.err{color:var(--red)}
+.lt+.sync{text-align:left;margin:-2px 16px 6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.circ.spin svg{animation:none;opacity:.4}.t:active{transform:none}}
+@media(max-width:360px){.t b{font-size:15px}.axis,.dr{grid-template-columns:64px minmax(0,1fr) 34px}}
+.rp h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.rp h2{font-size:22px;line-height:1.25;letter-spacing:-.015em;margin:0 0 4px;text-wrap:balance}
+.r-top{padding:22px 16px 6px}
+.r-kick{font-size:13px;color:var(--sec);margin:0 0 6px}
+.r-lede{font-size:17px;color:var(--sec);margin:10px 0 0;line-height:1.5}
+.r-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 16px 0}
+.r-st{background:var(--card);border-radius:14px;padding:12px}
+.r-st b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.r-st span{display:block;font-size:13px;color:var(--sec);margin-top:3px;line-height:1.35}
+.r-who{position:sticky;top:0;z-index:18;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);margin-top:18px;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+.r-who p{font-size:12px;color:var(--sec);margin:0 16px 6px}
+.r-chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.r-chips::-webkit-scrollbar{display:none}
+.r-chip{flex:none;border:0;border-radius:99px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;min-height:36px;white-space:nowrap}
+.r-chip[aria-pressed=true]{background:var(--tint);color:#fff;font-weight:600}
+.r-chip:focus-visible,.r-cell:focus-visible,.r-rl button:focus-visible,.r-jump button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.r-sec{padding:30px 16px 0}
+.r-sub{font-size:15px;color:var(--sec);margin:0 0 12px;line-height:1.45}
+.r-card{background:var(--card);border-radius:16px;padding:14px}
+.r-grid{display:grid;gap:3px;font-variant-numeric:tabular-nums}
+.r-gh{font-size:12px;color:var(--sec);text-align:center;align-self:end;padding-bottom:2px;white-space:nowrap}
+.r-gl{font-size:13px;font-weight:600;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-gl small{display:block;font-size:11px;font-weight:400;color:var(--sec)}
+.r-cell{border:0;border-radius:6px;min-height:34px;font:inherit;font-size:13px;color:var(--ink);display:grid;place-items:center;padding:0}
+.r-cell.na{background:transparent;color:var(--ter)}
+.r-cell[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.r-scale{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sec);margin-top:10px}
+.r-scale i{flex:1;height:8px;border-radius:4px}
+.r-detail{margin-top:12px;border-top:.5px solid var(--sep);padding-top:12px}
+.r-detail h3{font-size:15px;margin:0 0 8px}
+.r-dr{display:grid;grid-template-columns:72px minmax(0,1fr) 36px;gap:8px;align-items:center;min-height:34px}
+.r-dr b{font-size:13px;font-weight:600}
+.r-mv{font-size:14px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.r-trk{position:relative;height:30px}
+.r-trk::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--track)}
+.r-med{position:absolute;top:22%;bottom:22%;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);opacity:.25}
+.r-dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px light-dark(#aeaeb2,#8e8e93)}
+.r-dot.me{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--tint);box-shadow:0 0 0 2px var(--card);z-index:2}
+.r-axis{display:grid;grid-template-columns:72px minmax(0,1fr) 36px;gap:8px;font-size:11px;color:var(--ter);font-variant-numeric:tabular-nums}
+.r-axis div{display:flex;justify-content:space-between}
+.r-names{font-size:13px;color:var(--sec);margin:6px 0 0;line-height:1.6}
+.r-names b{color:var(--ink);font-weight:600}
+.r-names b.me{color:var(--tint);font-weight:700}
+.r-rk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 0;align-items:start}
+.r-rk+.r-rk{border-top:.5px solid var(--sep)}
+.r-rk>b{font-size:14px;padding-top:4px}
+.r-rl{display:flex;flex-wrap:wrap;gap:4px}
+.r-rl button{display:inline-flex;align-items:baseline;gap:4px;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--fill);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.r-rl small{font-size:12px;font-weight:400;color:var(--sec)}
+.r-rl small.mine{color:var(--tint);font-weight:600}
+.r-rl button.split{box-shadow:inset 0 0 0 1.5px var(--hi)}
+.r-jump{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.r-jump button{border:0;font:inherit;font-size:14px;font-weight:600;color:var(--tint);background:var(--card);border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.r-samp{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.r-code{font-size:13px;color:var(--sec);font-variant-numeric:tabular-nums}
+.r-samp h3{font-size:20px;letter-spacing:-.015em;margin:2px 0 6px;line-height:1.3}
+.r-ref{font-size:13px;color:var(--sec);background:var(--fill);border-radius:10px;padding:8px 10px;margin:0 0 12px;line-height:1.45}
+.r-ref b{font-weight:600;color:var(--ink)}
+.r-q{font-size:15px;border-left:3px solid var(--hi);padding:2px 0 2px 10px;margin:14px 0 4px;line-height:1.45}
+.r-h4{font-size:13px;font-weight:600;color:var(--sec);margin:16px 0 8px}
+.r-cb{display:grid;grid-template-columns:86px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;min-height:24px}
+.r-bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.r-bar i{display:block;height:100%;border-radius:5px}
+.r-cb span:last-child{text-align:right;color:var(--sec);font-variant-numeric:tabular-nums}
+.r-tags{display:flex;flex-wrap:wrap;gap:5px}
+.r-tag{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;background:var(--fill);border-radius:99px;padding:4px 10px}
+.r-tag i{width:8px;height:8px;border-radius:50%;flex:none}
+.r-tag small{color:var(--sec);font-variant-numeric:tabular-nums}
+.r-tag.me{box-shadow:inset 0 0 0 1.5px var(--tint)}
+.r-memo{font-size:14px;margin:4px 0;line-height:1.45}
+.r-memo b{font-weight:600}
+.r-foot{font-size:12.5px;color:var(--sec);margin:24px 16px 0;line-height:1.45}
+@media(max-width:380px){.r-st b{font-size:19px}.r-dr,.r-axis{grid-template-columns:60px minmax(0,1fr) 32px}.rp h1{font-size:27px}}
+[hidden]{display:none!important}
+.af{padding:14px 16px 12px}
+.af+.af{border-top:.5px solid var(--sep)}
+.afh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.afh .an{font-size:17px;font-weight:600}
+.afv{font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.afv.un{color:var(--sec);font-weight:400}
+.afv s{text-decoration:none;color:var(--ter);font-weight:500}
+.af .hint{margin:2px 0 10px}
+.bub{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.bub button{border:0;height:40px;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;position:relative;padding:0}
+.bub button.mid{box-shadow:inset 0 0 0 1px var(--ter)}
+.bub button[aria-checked=true]{background:var(--tint);color:#fff;box-shadow:none}
+.bub button.was::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sec)}
+.bub button:focus-visible,.cups button:focus-visible,.md:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.anc{display:flex;justify-content:space-between;font-size:11px;color:var(--ter);margin-top:5px}
+.oth{font-size:12px;color:var(--sec);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.crow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:11px 16px;position:relative}
+.crow+.crow::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.crow .tx{flex:1 1 120px;display:flex;flex-direction:column}
+.crow .t1{font-size:16px;font-weight:600}
+.crow .t2{font-size:13px;color:var(--sec);margin-top:2px;line-height:1.35}
+.cups{display:flex;gap:6px}
+.cups button{border:0;width:40px;height:38px;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:0}
+.cups button.nu[aria-pressed=true]{background:#ff9500;color:#fff}
+.cups button.dc[aria-pressed=true]{background:var(--red);color:#fff}
+.chip.dft[aria-pressed=true]{background:var(--red);color:#fff}
+.chip.dft[aria-pressed=true] .en{color:rgba(255,255,255,.8)}
+.qrow{display:flex;align-items:center;gap:8px;margin-top:4px}
+.qrow .rw{flex:1;min-width:0}
+.pm{flex:none;width:38px;height:34px;border:0;border-radius:10px;background:var(--fill);color:var(--tint);font:inherit;font-size:22px;font-weight:500;line-height:1;padding:0;margin-top:14px}
+.pm:disabled{color:var(--ter)}
+.qw .qk{position:absolute;top:30px;width:1px;height:8px;margin-left:-.5px;background:var(--ter);z-index:1;pointer-events:none}
+.qw .qk.mj{top:28px;height:12px;width:1.5px;background:var(--sec)}
+.qw .qg{position:absolute;top:32px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2px light-dark(#aeaeb2,#8e8e93);z-index:1;pointer-events:none}
+.qsc{display:flex;justify-content:space-between;font-size:12px;color:var(--ter);font-variant-numeric:tabular-nums;margin:0 46px;padding:0 9px}
+output.q{font-size:15px;font-weight:600;white-space:nowrap;letter-spacing:0}
+output.q b{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-right:4px}
+output.q s{text-decoration:none;color:var(--ter);font-weight:500;margin-right:4px}
+output.q.un{color:var(--sec);font-weight:400}
+.ity{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ity>span{flex:none;width:64px;font-size:13px;color:var(--sec)}
+.isg{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.isg button{border:0;height:30px;border-radius:8px;background:var(--fill);color:var(--sec);font:inherit;font-size:12px;padding:0}
+.isg button[aria-checked=true]{background:color-mix(in srgb,var(--tint) 18%,transparent);color:var(--tint);font-weight:700}
+.cups.cl button[aria-pressed=false]{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.cups.cl button[aria-pressed=true]{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);text-decoration:line-through}
+.cpt{flex:none;width:30px;text-align:right;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.cpt.lo{color:var(--red)}
+.stpr{display:flex;align-items:center;background:var(--fill);border-radius:10px;height:36px}
+.stpr button{border:0;background:transparent;width:42px;height:36px;color:var(--tint);font:inherit;font-size:22px;padding:0}
+.stpr button:disabled{color:var(--ter)}
+.stpr output{font-size:15px;font-weight:600;width:56px;text-align:center;border-left:.5px solid var(--sep);border-right:.5px solid var(--sep);line-height:36px;letter-spacing:0}
+.r-l80{position:absolute;top:2px;bottom:2px;width:0;border-left:1.5px dashed #ff9500}
+.r-axis div.rel{position:relative}
+.r-axis .a80{position:absolute;transform:translateX(-50%);color:light-dark(#c93400,#ff9f0a);font-weight:600}
+.afs{font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tip{background:color-mix(in srgb,var(--tint) 12%,transparent);color:var(--ink);border-radius:12px;margin:14px 16px 0;padding:10px 12px;font-size:14px;line-height:1.45}
+.mode{display:flex;flex-direction:column;margin:0 16px;background:var(--card);border-radius:12px;overflow:hidden}
+.md{border:0;text-align:left;background:transparent;color:var(--ink);padding:12px 16px 12px 50px;position:relative;font:inherit;width:100%}
+.md+.md::before{content:"";position:absolute;top:0;left:50px;right:0;height:.5px;background:var(--sep)}
+.md b{font-size:17px;font-weight:600}
+.md .en{font-size:13px;color:var(--sec);margin-left:6px}
+.md p{font-size:13px;color:var(--sec);line-height:1.4;margin:3px 0 0}
+.md .ck{position:absolute;top:13px;left:16px;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ter)}
+.md[aria-pressed=true] .ck{background:var(--tint);box-shadow:none}
+.md[aria-pressed=true] .ck::after{content:"";position:absolute;left:8px;top:4px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pch{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px 0}
+.pch .chip{min-height:34px;font-size:14px}
+.pch .chip[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--tint);font-weight:600}
+@media(max-width:360px){.bub{gap:3px}.bub button{height:38px;font-size:15px}.cups button{width:36px}}
+</style>
+</head>
+<body>
+<main id="app"><p class="ft">불러오는 중입니다.</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const app=document.getElementById('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmt=v=>v==null||isNaN(v)?'–':String(Math.round(v*10)/10);
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const safeSeg=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,'-');
+
+/* ---------- CVA descriptive form (SCA Version 2, June 2024) ---------- */
+const ATTR=[
+ ['fr','프래그런스','Fragrance','분쇄 직후, 물을 붓기 전 마른 가루에서 나는 향이 얼마나 강한가'],
+ ['ar','아로마','Aroma','물을 부은 뒤 젖은 커피(크러스트 브레이크 포함)에서 올라오는 향이 얼마나 강한가'],
+ ['fl','플레이버','Flavor','입에 머금었을 때 맛과 코 뒤로 올라오는 향을 합친 인상이 얼마나 강한가'],
+ ['af','애프터테이스트','Aftertaste','삼키거나 뱉은 뒤 입에 남는 플레이버가 얼마나 강한가'],
+ ['ac','산미','Acidity','신맛이 얼마나 강한가. 좋고 나쁨은 적지 않습니다'],
+ ['sw','단맛','Sweetness','단맛이 얼마나 강한가'],
+ ['mf','마우스필','Mouthfeel','입안에서 느껴지는 무게감과 질감이 얼마나 강한가']];
+const AT=Object.fromEntries(ATTR.map(a=>[a[0],{k:a[0],ko:a[1],en:a[2],h:a[3]}]));
+const CATA=[
+ ['floral','꽃','Floral',[]],
+ ['fruity','과일','Fruity',[['berry','베리','Berry'],['dried','말린 과일','Dried Fruit'],['citrus','시트러스','Citrus Fruit']]],
+ ['sourferm','신맛·발효','Sour/Fermented',[['sour','신맛','Sour'],['ferm','발효','Fermented']]],
+ ['green','녹색·채소','Green/Vegetative',[]],
+ ['other','기타','Other',[['chem','화학','Chemical'],['musty','퀴퀴함·흙','Musty/Earthy'],['woody','나무','Woody']]],
+ ['roasted','로스팅','Roasted',[['cereal','곡물','Cereal'],['burnt','탄 향','Burnt'],['tobacco','담배','Tobacco']]],
+ ['nutcocoa','견과·코코아','Nutty/Cocoa',[['nutty','견과','Nutty'],['cocoa','코코아','Cocoa']]],
+ ['spice','향신료','Spice',[]],
+ ['sweet','단 향','Sweet',[['vanilla','바닐라·바닐린','Vanilla/Vanillin'],['brownsugar','갈색 설탕','Brown Sugar']]]];
+const PARENT={};const CNAME={};
+CATA.forEach(([id,ko,en,subs])=>{CNAME[id]=[ko,en];subs.forEach(([s,k,e])=>{PARENT[s]=id;CNAME[s]=[k,e]})});
+const TASTES=[['salty','짠맛','Salty'],['sour','신맛','Sour'],['sweet','단맛','Sweet'],['bitter','쓴맛','Bitter'],['umami','감칠맛','Umami']];
+const MOUTH=[['rough','거침','Rough','Gritty, Chalky, Sandy'],['oily','기름짐','Oily',''],['smooth','부드러움','Smooth','Velvety, Silky, Syrupy'],['drying','입이 마름','Mouth-Drying',''],['metallic','금속성','Metallic','']];
+const TN=Object.fromEntries(TASTES.map(t=>[t[0],t])),MN=Object.fromEntries(MOUTH.map(t=>[t[0],t]));
+
+/* ---------- SCA/WCR flavor wheel, mapped to CVA boxes ---------- */
+const L=(id,ko,en,extra)=>({id,ko,en,extra});
+const S=(ko,en,map,leaves)=>({ko,en,map,leaves});
+const WHEEL=[
+ {id:'floral',lab:['꽃'],c:'#a8215d',subs:[S('홍차','Black Tea',['floral'],[L('blacktea','홍차','Black Tea')]),S('꽃','Floral',['floral'],[L('chamomile','캐모마일','Chamomile'),L('rose','장미','Rose'),L('jasmine','재스민','Jasmine')])]},
+ {id:'fruity',lab:['과일'],c:'#a9272c',subs:[S('베리','Berry',['fruity','berry'],[L('blackberry','블랙베리','Blackberry'),L('raspberry','라즈베리','Raspberry'),L('blueberry','블루베리','Blueberry'),L('strawberry','딸기','Strawberry')]),S('말린 과일','Dried Fruit',['fruity','dried'],[L('raisin','건포도','Raisin'),L('prune','건자두','Prune')]),S('기타 과일','Other Fruit',['fruity'],[L('coconut','코코넛','Coconut'),L('cherry','체리','Cherry'),L('pomegranate','석류','Pomegranate'),L('pineapple','파인애플','Pineapple'),L('grape','포도','Grape'),L('apple','사과','Apple'),L('peach','복숭아','Peach'),L('pear','배','Pear')]),S('시트러스','Citrus Fruit',['fruity','citrus'],[L('grapefruit','자몽','Grapefruit'),L('orange','오렌지','Orange'),L('lemon','레몬','Lemon'),L('lime','라임','Lime')])]},
+ {id:'sourferm',lab:['신맛','발효'],c:'#d5ac38',subs:[S('신맛','Sour',['sourferm','sour'],[L('souraro','신 향','Sour Aromatics'),L('acetic','아세트산(식초)','Acetic Acid'),L('butyric','뷰티르산','Butyric Acid'),L('isovaleric','아이소발레르산','Isovaleric Acid'),L('citric','시트르산','Citric Acid'),L('malic','말산','Malic Acid')]),S('알코올·발효','Alcohol/Fermented',['sourferm','ferm'],[L('winey','와인','Winey'),L('whiskey','위스키','Whiskey'),L('fermented','발효','Fermented'),L('overripe','과숙','Overripe')])]},
+ {id:'green',lab:['녹색','채소'],c:'#456e37',subs:[S('올리브유','Olive Oil',['green'],[L('oliveoil','올리브유','Olive Oil')]),S('날것','Raw',['green'],[L('raw','날것','Raw')]),S('풋내·채소','Green/Vegetative',['green'],[L('underripe','덜 익은','Under-ripe'),L('peapod','완두 꼬투리','Peapod'),L('fresh','신선한 풀','Fresh'),L('darkgreen','짙은 녹색 채소','Dark Green'),L('vegetative','채소','Vegetative'),L('hay','건초','Hay-like'),L('herb','허브','Herb-like')]),S('생콩','Beany',['green'],[L('beany','생콩','Beany')])]},
+ {id:'other',lab:['기타'],c:'#5695a1',subs:[S('종이·퀴퀴함','Papery/Musty',['other'],[L('stale','묵은','Stale'),L('cardboard','골판지','Cardboard'),L('papery','종이','Papery'),L('woody','나무','Woody',['woody']),L('moldy','곰팡이·눅눅함','Moldy/Damp'),L('mustydusty','퀴퀴함·먼지','Musty/Dusty'),L('mustyearthy','흙냄새','Musty/Earthy',['musty']),L('animalic','동물성','Animalic'),L('meaty','고기 육수','Meaty Brothy'),L('phenolic','페놀','Phenolic')]),S('화학','Chemical',['other','chem'],[L('bitter','쓴','Bitter'),L('salty','짠','Salty'),L('medicinal','약품','Medicinal'),L('petroleum','석유','Petroleum'),L('skunky','스컹크','Skunky'),L('rubber','고무','Rubber')])]},
+ {id:'roasted',lab:['로스팅'],c:'#a04536',subs:[S('파이프 담배','Pipe Tobacco',['roasted','tobacco'],[L('pipetobacco','파이프 담배','Pipe Tobacco')]),S('담배','Tobacco',['roasted','tobacco'],[L('tobaccoleaf','담배','Tobacco')]),S('탄 향','Burnt',['roasted','burnt'],[L('acrid','매캐함','Acrid'),L('ashy','재','Ashy'),L('smoky','훈연','Smoky'),L('brownroast','진한 로스팅','Brown Roast')]),S('곡물','Cereal',['roasted','cereal'],[L('grain','곡물','Grain'),L('malt','맥아','Malt')])]},
+ {id:'spice',lab:['향신료'],c:'#86293c',subs:[S('톡 쏘는','Pungent',['spice'],[L('pungent','톡 쏘는','Pungent')]),S('후추','Pepper',['spice'],[L('pepper','후추','Pepper')]),S('갈색 향신료','Brown Spice',['spice'],[L('anise','아니스','Anise'),L('nutmeg','넛멕','Nutmeg'),L('cinnamon','시나몬','Cinnamon'),L('clove','정향','Clove')])]},
+ {id:'nutcocoa',lab:['견과','코코아'],c:'#90735e',subs:[S('견과','Nutty',['nutcocoa','nutty'],[L('peanuts','땅콩','Peanuts'),L('hazelnut','헤이즐넛','Hazelnut'),L('almond','아몬드','Almond')]),S('코코아','Cocoa',['nutcocoa','cocoa'],[L('chocolate','초콜릿','Chocolate'),L('darkchoc','다크 초콜릿','Dark Chocolate')])]},
+ {id:'sweet',lab:['단 향'],c:'#b9543a',subs:[S('갈색 설탕','Brown Sugar',['sweet','brownsugar'],[L('molasses','당밀','Molasses'),L('maple','메이플 시럽','Maple Syrup'),L('caramel','캐러멜','Caramelized'),L('honey','꿀','Honey')]),S('바닐라','Vanilla',['sweet','vanilla'],[L('vanilla','바닐라','Vanilla')]),S('바닐린','Vanillin',['sweet','vanilla'],[L('vanillin','바닐린','Vanillin')]),S('전반적 단맛','Overall Sweet',['sweet'],[L('overallsweet','전반적 단맛','Overall Sweet')]),S('단 향','Sweet Aromatics',['sweet'],[L('sweetaro','단 향','Sweet Aromatics')])]}];
+/* colours measured from the SCA/WCR Coffee Taster's Flavor Wheel poster */
+const T2C={"Black Tea": "#745a5c", "Floral": "#bc6a8e", "Berry": "#b0494d", "Dried Fruit": "#974e4a", "Other Fruit": "#c7634c", "Citrus Fruit": "#d29542", "Sour": "#d2bd40", "Alcohol/Fermented": "#9e8d40", "Olive Oil": "#989f4e", "Raw": "#6f7d43", "Green/Vegetative": "#669458", "Beany": "#6f8974", "Papery/Musty": "#9ea9a9", "Chemical": "#8cb7ba", "Pipe Tobacco": "#b7a170", "Tobacco": "#c7b687", "Burnt": "#a17e63", "Cereal": "#c4ab71", "Pungent": "#584145", "Pepper": "#934244", "Brown Spice": "#7e4a4e", "Nutty": "#a97f66", "Cocoa": "#9e6f4e", "Brown Sugar": "#ac5655", "Vanilla": "#c27267", "Vanillin": "#ba7371", "Overall Sweet": "#ad5a62", "Sweet Aromatics": "#9f575c"};
+const LC={"Chamomile": "#d79638", "Rose": "#c4576e", "Jasmine": "#f1eeb7", "Blackberry": "#28021b", "Raspberry": "#b6335f", "Blueberry": "#60619a", "Strawberry": "#bb3639", "Raisin": "#8a3b4e", "Prune": "#7f4261", "Coconut": "#ae7440", "Cherry": "#b83b4d", "Pomegranate": "#ba5354", "Pineapple": "#d59237", "Grape": "#aab141", "Apple": "#73ae50", "Peach": "#d0815e", "Pear": "#a79e43", "Grapefruit": "#c55f52", "Orange": "#b75f31", "Lemon": "#f5e037", "Lime": "#89a84a", "Sour Aromatics": "#949c35", "Acetic Acid": "#929c6a", "Butyric Acid": "#c1aa5e", "Isovaleric Acid": "#93ac53", "Citric Acid": "#f8ed3d", "Malic Acid": "#b6b131", "Winey": "#6c2648", "Whiskey": "#8b403b", "Fermented": "#a0883d", "Overripe": "#755c3e", "Under-ripe": "#a3b53f", "Peapod": "#76a146", "Fresh": "#7da162", "Dark Green": "#4a975b", "Vegetative": "#45784a", "Hay-like": "#9b9f43", "Herb-like": "#8ab752", "Stale": "#808080", "Cardboard": "#b3a775", "Papery": "#fefef2", "Woody": "#5c4a22", "Moldy/Damp": "#999b6a", "Musty/Dusty": "#baac7f", "Musty/Earthy": "#897f4a", "Animalic": "#908e79", "Meaty Brothy": "#ac7364", "Phenolic": "#b45f62", "Bitter": "#88a092", "Salty": "#e3f0f6", "Medicinal": "#7d8f9d", "Petroleum": "#2d8da1", "Skunky": "#606e6e", "Rubber": "#1b1716", "Acrid": "#a99b51", "Ashy": "#848e86", "Smoky": "#886b40", "Brown Roast": "#6a4326", "Grain": "#a28769", "Malt": "#cb9362", "Anise": "#653033", "Nutmeg": "#bd8767", "Cinnamon": "#9e867a", "Clove": "#cdc9bd", "Peanuts": "#c0a635", "Hazelnut": "#7b4e39", "Almond": "#b0967d", "Chocolate": "#4f2c26", "Dark Chocolate": "#2d1604", "Molasses": "#211c19", "Maple Syrup": "#82382b", "Caramelized": "#b68236", "Honey": "#af5933"};
+const LEAF={};const WCAT={};
+const SUBPICK={};
+WHEEL.forEach(c=>{WCAT[c.id]=c;LEAF['c-'+c.id]={id:'c-'+c.id,ko:CNAME[c.id][0]+' 전반',en:CNAME[c.id][1]+' (general)',cat:c.id,sub:-1,map:[c.id],col:c.c};
+ c.subs.forEach((s,j)=>{s.col=T2C[s.en]||c.c;if(s.leaves.length>1){const gid='s-'+c.id+'-'+j;LEAF[gid]={id:gid,ko:s.ko+' 전반',en:s.en+' (general)',cat:c.id,sub:j,map:s.map,col:s.col};s.gen=gid}
+  if(s.map[1]&&!SUBPICK[s.map[1]])SUBPICK[s.map[1]]=s.gen||s.leaves[0].id;
+  s.leaves.forEach(l=>{LEAF[l.id]={...l,cat:c.id,sub:j,map:[...s.map,...(l.extra||[])],col:LC[l.en]||s.col};(l.extra||[]).forEach(x=>{SUBPICK[x]=l.id})})})});
+const derive=ids=>{const out=[];(ids||[]).forEach(i=>(LEAF[i]?.map||[]).forEach(m=>{if(!out.includes(m))out.push(m)}));return out};
+const SECS_D=[
+ {t:'향',s:'향',en:'Fragrance · Aroma',attrs:['fr','ar'],cata:'ca',wheel:'wa',note:'a'},
+ {t:'맛과 여운',s:'맛과 여운',en:'Flavor · Aftertaste',attrs:['fl','af'],cata:'cf',wheel:'wf',tastes:1,note:'f'},
+ {t:'산미와 단맛',s:'산미·단맛',en:'Acidity · Sweetness',attrs:['ac','sw'],note:'s'},
+ {t:'마우스필',s:'질감',en:'Mouthfeel',attrs:['mf'],mouth:1,note:'m'}];
+let SECS=SECS_D;
+const ROASTS=['미기재','Light','Medium-Light','Medium','Medium-Dark','Dark'];
+
+/* ---------- example session (not stored) ---------- */
+const DEMO=(()=>{
+ const samples=[{code:'317',roast:'Light',info:'에티오피아 예가체프 G1 워시드'},{code:'842',roast:'Medium-Light',info:'콜롬비아 우일라 워시드'},{code:'506',roast:'Medium',info:'브라질 세하도 내추럴'}];
+ const V={317:[[10,9.5,9,7,11,8,5.5],[11,10,9.5,6.5,13,7,5],[9,9,8,7.5,7,9.5,6],[10.5,9,9.5,6,12,8,5]],842:[[8.5,8,8.5,7.5,8.5,9,7.5],[8,8.5,9,7,9,8,7],[9,7.5,8,8,8,10,8],[7.5,8,8.5,6.5,9.5,9,6]],506:[[9,8,8,8.5,5,8,9],[9.5,8.5,8.5,9,4.5,7,9.5],[8,7,7.5,7,6,9,8.5],[9,8,8,8,5,6.5,10]]};
+ const C={317:[{ca:['floral','fruity','citrus','sweet'],cf:['floral','fruity','citrus','sweet'],mt:['sour','sweet'],cm:['smooth'],wa:['jasmine','lemon'],wf:['jasmine','lemon','honey'],n:{a:'재스민이 확실함',f:'식으면서 레몬 산미가 또렷해짐'}},
+   {ca:['floral','fruity','berry','citrus'],cf:['fruity','berry','citrus','sourferm','sour'],mt:['sour'],cm:['smooth'],wa:['blueberry','lemon'],wf:['blueberry','grapefruit'],n:{f:'산미가 꽤 강하고 자몽 껍질 같은 쓴맛',s:'산미가 단맛을 덮음'}},
+   {ca:['floral','sweet','brownsugar'],cf:['floral','sweet','brownsugar','fruity'],mt:['sweet','sour'],cm:['smooth'],wa:['blacktea','honey'],wf:['blacktea','honey','peach'],n:{s:'산미는 부드럽고 단맛이 먼저 느껴짐'}},
+   {ca:['floral','fruity','citrus'],cf:['floral','fruity','citrus','sweet'],mt:['sour','sweet'],cm:['smooth','drying'],wa:['jasmine','lime'],wf:['jasmine','lime'],n:{m:'끝에 살짝 마르는 느낌'}}],
+  842:[{ca:['sweet','brownsugar','nutcocoa','cocoa'],cf:['sweet','brownsugar','fruity','nutcocoa','cocoa'],mt:['sweet','sour'],cm:['smooth'],wa:['caramel','chocolate'],wf:['caramel','apple','chocolate'],n:{f:'붉은 사과와 캐러멜'}},
+   {ca:['sweet','brownsugar','fruity'],cf:['fruity','sweet','brownsugar'],mt:['sweet','sour'],cm:['smooth'],wa:['caramel','orange'],wf:['orange','caramel'],n:{}},
+   {ca:['nutcocoa','cocoa','sweet'],cf:['nutcocoa','cocoa','sweet','brownsugar'],mt:['sweet'],cm:['smooth','oily'],wa:['chocolate','honey'],wf:['chocolate','molasses'],n:{m:'묵직하고 매끈함'}},
+   {ca:['fruity','sweet','brownsugar'],cf:['fruity','sweet','roasted','cereal'],mt:['sweet','bitter'],cm:['smooth'],wa:['apple','caramel'],wf:['apple','malt'],n:{a:'곡물 향이 약간'}}],
+  506:[{ca:['nutcocoa','nutty','cocoa','sweet'],cf:['nutcocoa','nutty','cocoa','fruity','dried'],mt:['sweet','bitter'],cm:['oily','smooth'],wa:['peanuts','chocolate'],wf:['peanuts','darkchoc','raisin'],n:{f:'건포도 같은 말린 과일'}},
+   {ca:['nutcocoa','cocoa','roasted'],cf:['nutcocoa','cocoa','roasted','burnt'],mt:['bitter','sweet'],cm:['oily'],wa:['darkchoc','smoky'],wf:['darkchoc','smoky'],n:{f:'쓴맛이 길게 남음'}},
+   {ca:['nutcocoa','nutty','sweet','brownsugar'],cf:['nutcocoa','nutty','sweet','brownsugar'],mt:['sweet'],cm:['smooth'],wa:['hazelnut','caramel'],wf:['hazelnut','caramel'],n:{}},
+   {ca:['nutcocoa','cocoa','roasted','cereal'],cf:['nutcocoa','cocoa','fruity','dried','roasted'],mt:['bitter','sweet'],cm:['oily','rough'],wa:['chocolate','malt'],wf:['chocolate','prune'],n:{m:'약간 분필 같은 질감'}}]};
+ const resp={};const ids=['d1','d2','d3','d4'];
+ ids.forEach((u,i)=>{const s={};samples.forEach(sm=>{const v=V[sm.code][i];const o={...clone(C[sm.code][i]),done:true};
+  [['ca','wa'],['cf','wf']].forEach(([cs2,ws])=>{const w=o[ws]||[];[...o[cs2]].sort((a,b)=>(PARENT[b]?1:0)-(PARENT[a]?1:0)).forEach(id=>{if(!derive(w).includes(id))w.push(PARENT[id]?SUBPICK[id]:'c-'+id)});o[ws]=w;o[cs2]=derive(w)});ATTR.forEach((a,k)=>o[a[0]]=v[k]);s[sm.code]=o});resp[u]={uid:u,sid:'demo',s}});
+ return {sess:{id:'demo',title:'예시 세션: 싱글 오리진 3종',date:today(),host:'d1',samples,revealed:true,infoShown:true},resp,names:{d2:'지은',d3:'태호',d4:'수빈'}};
+})();
+
+/* ---------- state ---------- */
+let db=null,myId=null,canWrite=null,isOwner=false,dbState='wait',dbErr='';
+let members={},jf={name:'',code:''},jBusy=false,chan=null,pollT=null;
+const LS={get:k=>{try{return localStorage.getItem('cup-'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('cup-'+k,v)}catch(e){}}};
+jf.name=LS.get('name');
+const ERRS={bad_pass:'진행자 비밀번호가 맞지 않습니다.',bad_code:'세션 코드가 맞지 않습니다. 진행자에게 6자리 코드를 다시 확인하세요.',bad_name:'이름을 입력하세요.',too_many:'잘못 입력한 횟수가 많아 1시간 동안 막혔습니다. 잠시 뒤 다시 시도하세요.',login:'접속 정보가 없습니다. 페이지를 새로고침하세요.'};
+const pplIds=()=>[...new Set([...Object.keys(members),...Object.keys(resp)])];
+let sessions=[],sessReady=false,unsubSess=null;
+let view='home',sid=null,demo=false,tab='eval',sIdx=0,confirmDel=false,msg='';
+let resp={},respIds=[],respReady=false,unsubResp=null,respTimer=null,respSlow=false;
+let mine={},saving=false,dirty=false,pend=false,saveT=null,readOnly=false,lastSaved='';
+let names={},asked=new Set();
+let wOpen={wa:null,wf:null},rIdx=0,rSet='ca',rCat=null,warn='';
+let nf=null;
+let step=0,posInit=false,fin=false,swipe=null;
+let hOpen=null,hConf=null,hBusy=false,drag=null,noClick=0;
+let rView='all',hiU=null,rSel=null;
+let rstConf=false,sEdit=null,sDraft=null,sMsg='';
+let syncing=false,syncPend=new Set(),syncT=null,syncMsg='',syncErr=false,syncLoud=false,hiddenAt=0;
+
+const SESS=()=>demo?DEMO.sess:sessions.find(s=>s.id===sid);
+const isHost=()=>{const s=SESS();return !!s&&(demo||s.host===myId||isOwner)};
+const nm=u=>u===myId?(names[u]?names[u]+' (나)':'나'):(names[u]||'참가자');
+const cs=()=>{const s=SESS();const code=s.samples[sIdx].code;if(!mine[code])mine[code]={};return mine[code]};
+const arr=(o,k)=>Array.isArray(o[k])?o[k]:(o[k]=[]);
+const stepOk=(o,i)=>!!o&&SECS[i].attrs.every(k=>typeof o[k]==='number');
+const stepAny=(o,i)=>!!o&&SECS[i].attrs.some(k=>typeof o[k]==='number');
+const allOk=o=>SECS.every((x,i)=>stepOk(o,i));
+const ro=c=>/[036]$/.test(String(c))?'으로':'로';
+const canDel=s=>!!db&&canWrite!==false&&!!myId&&(s.host===myId||isOwner);
+const hasAny=o=>!!o&&(ATTR.some(a=>typeof o[a[0]]==='number')||['ov','bo','ba'].some(k=>typeof o[k]==='number')||['ca','cf','mt','cm'].some(k=>Array.isArray(o[k])&&o[k].length));
+
+function loadNames(){}
+
+/* ---------- routing ---------- */
+function route(){
+ flush();const h=location.hash.slice(1);
+ if(unsubResp&&!(h==='s-'+sid)){unsubResp();unsubResp=null}
+ confirmDel=false;msg='';warn='';hOpen=null;hConf=null;rstConf=false;sEdit=null;sDraft=null;sMsg='';syncMsg='';syncErr=false;
+ if(h==='demo'){demo=true;view='session';sid='demo';resp=DEMO.resp;names={...DEMO.names};myId='d1';mine=clone(DEMO.resp.d1.s);respReady=true;tab='res';sIdx=0;rIdx=0;step=0;posInit=false;fin=false}
+ else{if(demo){demo=false;names={};myId=realId;resp={};mine={}}
+  if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab='eval';sIdx=0;rIdx=0;rView='all';hiU=null;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
+  else if(h==='join'){view='join'}
+  else if(h==='new'){view='new';nf=nf||{hname:LS.get('name'),hpass:LS.get('hpass'),mode:'desc',purpose:'',title:'커핑 '+today(),date:today(),samples:[0,1,2].map(()=>({code:rcode(),roast:'미기재',info:''}))}}
+  else{view='home';sid=null}}
+ render();window.scrollTo(0,0);
+}
+let realId=null;
+const rcode=()=>{let c;const used=new Set((nf?.samples||[]).map(s=>s.code));do{c=String(100+Math.floor(Math.random()*900))}while(used.has(c));return c};
+
+function openResp(keep){
+ unsubResp=()=>{};
+ if(!keep){resp={};respIds=[];respReady=false;respSlow=false;mine={};members={}}
+ if(!db)return;
+ clearTimeout(respTimer);respTimer=setTimeout(()=>{if(!respReady){respSlow=true;soft()}},10000);
+ loadResp();
+}
+async function loadResp(){
+ const my=sid;if(!db||demo||!my)return;
+ let r,m;
+ try{[r,m]=await Promise.all([db.from('responses').select('uid,s,at').eq('sid',my),db.from('members').select('uid,name').eq('sid',my)])}catch(e){r={error:e}}
+ if(sid!==my||demo)return;
+ if(r.error){respSlow=true;clearTimeout(respTimer);syncFail();soft();return}
+ resp={};respIds=[];
+ (r.data||[]).forEach(v=>{if(v&&typeof v.uid==='string'){respIds.push(v.uid);resp[v.uid]={uid:v.uid,sid:my,s:v.s||{},at:v.at}}});
+ if(m&&!m.error){members={};(m.data||[]).forEach(x=>{members[x.uid]=x.name;names[x.uid]=x.name})}
+ synced('r');
+ if(!respReady){respReady=true;respSlow=false;clearTimeout(respTimer);mine=clone(resp[myId]?.s);if(view==='session'&&tab==='eval'){render();return}}
+ soft();
+}
+
+/* ---------- saving ---------- */
+function queueSave(){if(demo||readOnly||!db||!respReady)return;dirty=true;setSave('저장 대기');clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function flush(){
+ clearTimeout(saveT);if(demo||!db||!dirty||!sid)return;if(saving){pend=true;return}
+ dirty=false;saving=true;setSave('저장 중');
+ const body={sid,uid:myId,s:clone(mine),at:Date.now()};
+ try{const {error}=await db.from('responses').upsert(body,{onConflict:'sid,uid'});if(error)throw error;const d=new Date();lastSaved=pad(d.getHours())+':'+pad(d.getMinutes());setSave('저장됨 '+lastSaved)}
+ catch(e){dirty=true;setSave(e?.code==='42501'||e?.code==='23503'?'저장 실패. 이 세션에 참여한 상태인지 확인하세요':'저장 실패. 연결을 확인하세요')}
+ saving=false;if(pend){pend=false;flush()}
+}
+function setSave(t){const el=document.getElementById('savest');if(el)el.textContent=t}
+
+/* ---------- flavor tiles ---------- */
+const mix=(c,p)=>`color-mix(in srgb, ${c} ${Math.round(p)}%, var(--bg))`;
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const txt=h=>{const l=lum(h);return 1.05/(l+.05)>=(l+.05)/(lum('#1c1411')+.05)?'#fff':'#1c1411'};
+const edge=h=>`color-mix(in srgb, ${h} 75%, #1c1411)`;
+function tiles(o){ // o:{act,sec,open,heat?:id->0..1,badge:id->html,panel:id->html}
+ let h='<div class="tiles">';const oi=WHEEL.findIndex(c=>c.id===o.open);
+ WHEEL.forEach((c,i)=>{
+  const p=o.heat?12+88*o.heat(c.id):100,bg=o.heat?mix(c.c,p):c.c,fg=p>=85?txt(c.c):'var(--ink)';
+  h+=`<button class="t${o.open===c.id?' open':''}" data-act="${o.act}" data-sec="${o.sec}" data-cat="${c.id}" aria-expanded="${o.open===c.id}" style="background:${bg};color:${fg}"><b>${esc(CNAME[c.id][0])}</b><span>${esc(CNAME[c.id][1])}</span>${o.badge(c.id)}</button>`;
+  if(i%3===2&&oi>=0&&Math.floor(oi/3)===Math.floor(i/3)){const oc=WHEEL[oi];h+=`<div class="tpanel"><div class="tp-h"><span>${esc(CNAME[oc.id][0])} <span class="en">${esc(CNAME[oc.id][1])}</span></span><button class="nb" data-act="${o.act}" data-sec="${o.sec}" data-cat="${oc.id}">접기</button></div>${o.panel(oc.id)}</div>`}
+ });
+ return h+'</div>';
+}
+const sw=c=>`<i class="sw" style="background:${c}"></i>`;
+const nd=c=>`<i class="nd" style="background:${c}"></i>`;
+const I_BACK='<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const I_CHEV='<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const I_PLUS='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const I_SYNC='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M15.6 2.4v3.8h-3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const syncBtn=()=>db&&!demo?`<button class="circ${syncing?' spin':''}" data-act="sync" aria-label="새로고침"${syncing?' aria-busy="true"':''}>${I_SYNC}</button>`:'';
+const syncLine=()=>syncMsg?`<p class="sync${syncErr?' err':''}" role="status">${esc(syncMsg)}</p>`:'';
+const ICO=`<span class="ico" aria-hidden="true">${WHEEL.map(c=>`<i style="background:${c.c}"></i>`).join('')}</span>`;
+const nav=(l,t,r)=>`<nav class="nav"><div>${l}</div><div class="ttl">${t}</div><div class="r">${r}</div></nav>`;
+const backBtn=(label,h)=>`<button class="nb" data-act="go" data-h="${h}">${I_BACK}${label}</button>`;
+const dateK=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||''));if(!m)return esc(d||'');const y=new Date().getFullYear();return (+m[1]!==y?m[1]+'년 ':'')+(+m[2])+'월 '+(+m[3])+'일'};
+const gh=(l,r='')=>`<h3 class="gh"><span>${l}</span>${r}</h3>`;
+
+/* ---------- views ---------- */
+function render(){
+ syncMode();
+ if(view==='home')app.innerHTML=homeV();
+ else if(view==='new')app.innerHTML=newV();
+ else if(view==='join')app.innerHTML=joinV();
+ else app.innerHTML=sessV();
+}
+function soft(){ // refresh without breaking an input in use
+ syncMode();
+ if(view==='session'&&tab==='eval'){const h=document.getElementById('shead');if(h){h.innerHTML=headV();return}}
+ if(view==='session'&&tab==='host'&&sEdit!==null){const h=document.getElementById('shead');if(h){h.innerHTML=headV();return}}
+ if(view==='new'||view==='join'||document.getElementById('jf-code'))return;render();
+}
+
+function homeV(){
+ const can=db&&canWrite!==false;
+ let note='';
+ if(dbState==='wait')note='<p class="ft">저장소에 연결하는 중입니다.</p>';
+ note+=connNote();
+ if(msg)note+=`<p class="ft err">${esc(msg)}</p>`;
+ const row=s=>{const id=esc(s.id);
+  if(hConf===s.id)return `<div class="cell"><span class="tx"><span class="t1">${esc(s.title||'제목 없음')} 삭제</span><span class="t2">세션과 모든 참가자의 평가가 함께 지워집니다. 되돌릴 수 없습니다.</span></span></div><button class="cell danger" data-act="hdelok" data-id="${id}" style="font-weight:600"${hBusy?' disabled':''}>${hBusy?'삭제하는 중입니다':'삭제'}</button><button class="cell tint" data-act="hdelno" style="justify-content:center"${hBusy?' disabled':''}>취소</button>`;
+  const b=`<button class="cell" data-act="open" data-id="${id}">${ICO}<span class="tx"><span class="t1">${esc(s.title||'제목 없음')}</span><span class="t2">${dateK(s.date)} · 샘플 ${(s.samples||[]).length} · ${modeName(s)}</span></span><span class="badge ${s.revealed?'':'live'}">${s.revealed?'결과 공개':'평가 중'}</span>${I_CHEV}</button>`;
+  if(!canDel(s))return b;
+  return `<div class="swr${hOpen===s.id?' on':''}" data-id="${id}"><button class="sdel" data-act="hdel" data-id="${id}" tabindex="${hOpen===s.id?0:-1}">삭제</button>${b}</div>`};
+ let list='';
+ if(db&&!sessReady)list='<p class="ft" style="padding-top:20px">세션 목록을 불러오는 중입니다.</p>';
+ else if(db&&!sessions.length)list=gh('세션')+'<div class="grp"><div class="cell"><span class="tx"><span class="t1">아직 세션이 없습니다</span><span class="t2">오른쪽 위 + 버튼으로 새 세션을 만드세요.</span></span></div></div>';
+ else{const live=sessions.filter(s=>!s.revealed),past=sessions.filter(s=>s.revealed);
+  if(live.length)list+=gh('진행 중')+`<div class="grp">${live.map(row).join('')}</div>`;
+  if(past.length)list+=gh('지난 세션')+`<div class="grp">${past.map(row).join('')}</div>`}
+ return nav('','',syncBtn()+(can?`<button class="circ" data-act="go" data-h="new" aria-label="새 세션 만들기">${I_PLUS}</button>`:''))+`<h1 class="lt">커핑</h1>${syncLine()}${note}${list}
+ ${db?gh('참여')+'<div class="grp"><button class="cell" data-act="go" data-h="join"><span class="tx"><span class="t1">세션 코드로 참여</span><span class="t2">진행자에게 받은 6자리 코드를 입력합니다</span></span>'+I_CHEV+'</button></div>':''}
+ ${gh('처음이라면')}<div class="grp"><button class="cell" data-act="go" data-h="demo"><span class="tx"><span class="t1">예시 세션 둘러보기</span><span class="t2">참가자 4명의 결과 화면 미리 보기 · 저장되지 않음</span></span>${I_CHEV}</button></div>
+ <p class="ft">목록에는 내가 만들었거나 코드로 참여한 세션만 보입니다. 같은 휴대폰, 같은 브라우저로 열어야 이어서 평가할 수 있습니다.</p>`;
+}
+function connNote(){
+ if(dbState==='none')return '<p class="ft">아직 Supabase가 연결되지 않았습니다. config.js에 Project URL과 Publishable key를 넣어야 합니다. 예시 세션은 지금도 볼 수 있습니다.</p>';
+ if(dbState==='auth')return `<p class="ft err">Supabase 익명 로그인에 실패했습니다. Authentication 설정에서 Allow anonymous sign-ins가 켜져 있는지 확인하세요.${dbErr?' ('+esc(dbErr)+')':''}</p>`;
+ return '';
+}
+function joinV(){
+ if(!db)return nav(backBtn('커핑',''),'','')+(dbState==='wait'?'<p class="ft">저장소에 연결하는 중입니다.</p>':connNote());
+ return nav(backBtn('커핑',''),'',`<button class="nb b" data-act="join"${jBusy?' disabled':''}>참여</button>`)+`<h1 class="lt">세션 참여</h1><p class="ft" style="padding-top:0">진행자에게 받은 6자리 세션 코드와 내 이름을 입력하세요. 이름은 결과 화면에서 팀원에게 보입니다.</p>`+
+  gh('참여 정보')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="jf-name" data-jf="name" value="${esc(jf.name)}" maxlength="20" placeholder="예: 지은" autocomplete="nickname"></label><label class="fl"><span>세션 코드</span><input class="fi" id="jf-code" data-jf="code" value="${esc(jf.code)}" inputmode="numeric" maxlength="6" placeholder="6자리 숫자" autocomplete="off"></label></div>`+
+  (msg?`<p class="ft err">${esc(msg)}</p>`:'')+`<div class="pad" style="margin-top:12px"><button class="btn" data-act="join"${jBusy?' disabled':''}>${jBusy?'확인하는 중입니다':'참여하기'}</button></div>`;
+
+}
+
+function newV(){
+ return nav(`<button class="nb" data-act="go" data-h="">취소</button>`,'새 세션',`<button class="nb b" data-act="create">만들기</button>`)+
+ gh('평가 방식')+`<div class="mode" role="group" aria-label="평가 방식">${[['desc','묘사평가','SCA 103 · CVA','무엇이 얼마나 강한지. 강도 0–15. 팀 칼리브레이션용'],['aff','정동평가','SCA 104 · CVA','얼마나 좋은지. 1–9 품질 인상과 컵 점수 58–100'],['cls','기존 커핑폼','SCA(A) 100점','10개 항목 6.00–10.00, 결점 차감 후 최종 점수. 80점 이상이 스페셜티']].map(([m,t,e,d])=>`<button class="md" data-act="nfmode" data-m="${m}" aria-pressed="${nf.mode===m}"><span class="ck" aria-hidden="true"></span><b>${t}</b><span class="en">${e}</span><p>${d}</p></button>`).join('')}</div><p class="ft" style="padding-top:8px">세 방식 모두 향과 맛 단계에서 플레이버 휠 박스로 노트를 고릅니다.</p>`+
+ (nf.mode==='cls'?gh('옵션','<span class="en" style="font-size:13px">기존 커핑폼</span>')+`<div class="grp"><button class="cell swc" role="switch" aria-checked="${nf.ity!==false}" data-act="nfity"><span class="tx"><span class="t1">강도 표시</span><span class="t2">드라이·브레이크, 산미 강도, 바디 정도</span></span><span class="tg" aria-hidden="true"></span></button></div><p class="ft" style="padding-top:8px">강도 표시는 점수에 더해지지 않습니다. 원래 양식처럼 메모용 눈금입니다.</p>`:'')+
+ (nf.mode==='aff'?gh('평가 목적','<span class="en" style="font-size:13px">SCA 양식의 Purpose</span>')+`<div class="grp"><label class="fl"><span>목적</span><input class="fi" id="nf-purpose" data-nf="purpose" value="${esc(nf.purpose)}" placeholder="누구 기준으로 좋은지" maxlength="60"></label></div><div class="pch">${PURP.map(x=>`<button class="chip" data-act="nfp" data-v="${esc(x)}" aria-pressed="${nf.purpose===x}">${esc(x)}</button>`).join('')}</div><p class="ft" style="padding-top:8px">누구 입장에서 좋은지를 먼저 정해 두면 점수 해석이 맞춰집니다.</p>`:'')+
+ gh('진행자')+`<div class="grp"><label class="fl"><span>내 이름</span><input class="fi" id="nf-hname" data-nf="hname" value="${esc(nf.hname||'')}" maxlength="20" placeholder="결과 화면에 표시" autocomplete="nickname"></label><label class="fl"><span>진행자 비밀번호</span><input class="fi" id="nf-hpass" data-nf="hpass" type="password" value="${esc(nf.hpass||'')}" autocomplete="current-password"></label></div><p class="ft">진행자 비밀번호는 Supabase 설정 때 정한 값입니다. 세션을 만들 때만 필요하고, 이 기기에 기억됩니다.</p>`+
+ gh('세션')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="nf-title" data-nf="title" value="${esc(nf.title)}"></label><label class="fl"><span>날짜</span><input class="fi" id="nf-date" type="date" data-nf="date" value="${esc(nf.date)}"></label></div>
+ <p class="ft">샘플 코드는 블라인드용 번호입니다. 원두 정보는 진행자가 공개하기 전까지 참가자에게 보이지 않습니다.</p>`+
+ nf.samples.map((s,i)=>gh('샘플 '+(i+1),nf.samples.length>1?`<button class="a" data-act="rmS" data-i="${i}">삭제</button>`:'')+`<div class="grp">
+ <label class="fl"><span>코드</span><input class="fi" id="nf-c${i}" data-nfs="${i}" data-f="code" value="${esc(s.code)}" inputmode="numeric" maxlength="6"></label>
+ <label class="fl"><span>로스팅</span><select class="fi" id="nf-r${i}" data-nfs="${i}" data-f="roast">${ROASTS.map(r=>`<option${r===s.roast?' selected':''}>${r}</option>`).join('')}</select></label>
+ <label class="fl"><span>원두 정보</span><input class="fi" id="nf-i${i}" data-nfs="${i}" data-f="info" value="${esc(s.info)}" placeholder="예: 케냐 니에리 AA"></label></div>`).join('')+
+ `<div style="height:20px"></div><div class="grp"><button class="cell tint" data-act="addS" ${nf.samples.length>=10?'disabled':''}>샘플 추가</button></div>
+ ${msg?`<p class="ft err">${esc(msg)}</p>`:''}<div class="pad" style="margin-top:12px"><button class="btn" data-act="create">세션 만들기</button></div>`;
+}
+
+function headV(){
+ const s=SESS();if(!s)return '';
+ const tot=s.samples.length;const done=s.samples.filter(x=>allOk(mine[x.code])).length;
+ const ppl=pplIds();
+ return nav(backBtn('커핑',''),esc(s.title||'제목 없음'),syncBtn())+
+ `<div class="seg big" role="group" aria-label="보기"><button data-act="tab" data-t="eval" aria-pressed="${tab==='eval'}">평가</button><button data-act="tab" data-t="res" aria-pressed="${tab==='res'}">결과</button>${isHost()?`<button data-act="tab" data-t="host" aria-pressed="${tab==='host'}">진행</button>`:''}</div>
+ <p class="meta">${isAffS(s)||isClsS(s)?modeName(s)+' · ':''}${dateK(s.date)} · 참여 ${ppl.length}명 · 내 진행 ${done}/${tot} · ${s.revealed?'결과 공개됨':'평가 중'}</p>${syncLine()}
+ ${demo?'<p class="ft" style="text-align:center;padding:4px 32px 0">예시 데이터입니다. 입력해도 저장되지 않습니다.</p>':''}
+ ${readOnly?'<p class="ft err" style="text-align:center">보기 권한만 있어 평가가 저장되지 않습니다.</p>':''}
+ ${msg?`<p class="ft err" style="text-align:center">${esc(msg)}</p>`:''}`;
+}
+
+function sessV(){
+ const s=SESS();
+ if(!s){if(db&&sessReady&&!demo)return joinV();return nav(backBtn('커핑',''),'','')+(dbState==='none'||dbState==='auth'?connNote():(!db||!sessReady)?'<p class="ft">세션을 불러오는 중입니다.</p>':'<h1 class="lt">세션을 찾을 수 없습니다</h1><p class="ft">삭제되었거나 링크가 잘못되었습니다.</p>')}
+ if(sIdx>=s.samples.length)sIdx=0;if(rIdx>=s.samples.length)rIdx=0;
+ return `<div id="shead">${headV()}</div><div id="sbody">${tab==='eval'?evalV():tab==='res'?resV():hostV()}</div>`;
+}
+
+/* ----- evaluation ----- */
+const I_L='<svg viewBox="0 0 9 15" aria-hidden="true"><path d="M7.5 1.5l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const I_R='<svg viewBox="0 0 9 15" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function firstGap(skipCur){ // first (step, sample) that still has an empty slider
+ const s=SESS();for(let i=0;i<SECS.length;i++)for(let j=0;j<s.samples.length;j++){if(skipCur&&i===step&&j===sIdx)continue;if(!stepOk(mine[s.samples[j].code],i))return {i,j}}return null}
+function plan(){ // what the two dock buttons do
+ const s=SESS(),n=s.samples.length,codes=s.samples.map(x=>x.code),ok=(j,i)=>stepOk(mine[codes[j]],i);
+ let prev=null,next;
+ if(sIdx>0)prev={l:'‹ '+codes[sIdx-1],st:step,si:sIdx-1,a:codes[sIdx-1]+' 샘플로'};
+ else if(step>0)prev={l:'‹ 이전 단계',st:step-1,si:n-1,a:'이전 단계로'};
+ if(sIdx<n-1)next={l:'다음 샘플 '+codes[sIdx+1],st:step,si:sIdx+1};
+ else{const j=codes.findIndex((c,j)=>j!==sIdx&&!ok(j,step));
+  if(j>=0){const miss=SECS[step].attrs.find(k=>typeof mine[codes[j]]?.[k]!=='number');next={l:`${codes[j]}${ro(codes[j])} 돌아가 ${isClsS(s)?CLA[miss][0]:AT[miss].ko}`,st:step,si:j,k:miss}}
+  else if(step<SECS.length-1){const k=codes.findIndex((c,j)=>!ok(j,step+1));next={l:'다음 단계: '+SECS[step+1].s,st:step+1,si:k<0?0:k}}
+  else{const f=firstGap(true);next=f?{l:`남은 항목: ${SECS[f.i].s} ${codes[f.j]}`,st:f.i,si:f.j}:{l:'평가 마치기',fin:1}}}
+ return {prev,next}}
+function eheadV(){
+ const s=SESS(),n=s.samples.length;
+ const st=SECS.map((x,i)=>{const c=s.samples.filter(y=>stepOk(mine[y.code],i)).length;return `<button class="stp" data-act="step" data-i="${i}" aria-pressed="${i===step}"><b><i>${i+1}</i>${x.s}</b><small class="${c===n&&i!==step?'ok':''}">${c===n?'완료':c+'/'+n}</small></button>`}).join('');
+ const sm=s.samples.map((x,i)=>{const d=mine[x.code];const t=stepOk(d,step)?'<small class="ok">완료</small>':stepAny(d,step)?'<small>작성 중</small>':'<small>–</small>';return `<button data-act="samp" data-i="${i}" aria-pressed="${i===sIdx}">${esc(x.code)}${t}</button>`}).join('');
+ return `<div class="steps${SECS.length===5?' s5':''}" role="group" aria-label="평가 단계">${st}</div><div class="sbar"><button class="arw" data-act="samp" data-i="${sIdx-1}" aria-label="이전 샘플"${sIdx>0?'':' disabled'}>${I_L}</button><div class="seg samp" role="group" aria-label="샘플">${sm}</div><button class="arw" data-act="samp" data-i="${sIdx+1}" aria-label="다음 샘플"${sIdx<n-1?'':' disabled'}>${I_R}</button></div>`;
+}
+function dockV(){
+ const s=SESS(),{prev,next}=plan(),dis=readOnly?' disabled':'';
+ const pb=prev?`<button class="btn gray" data-act="go2" data-st="${prev.st}" data-si="${prev.si}" aria-label="${esc(prev.a)}">${esc(prev.l)}</button>`:`<button class="btn gray" disabled>이전</button>`;
+ const nb=next.fin?`<button class="btn" data-act="fin"${dis}>평가 마치기</button>`:`<button class="btn" data-act="go2" data-st="${next.st}" data-si="${next.si}"${next.k?` data-k2="${next.k}"`:''}>${esc(next.l)}</button>`;
+ const sc=isAffS(s)?affScore(mine[s.samples[sIdx].code]):isClsS(s)?clsScore(mine[s.samples[sIdx].code]):null;
+ return `<div class="row"><span>${SECS[step].s} · 샘플 ${sIdx+1}/${s.samples.length}${sc?(isClsS(s)?' · 최종 ':' · 점수 ')+f2(sc.s):''}</span><span id="savest">${lastSaved?'저장됨 '+lastSaved:''}</span></div><div class="dock2">${pb}${nb}</div>`;
+}
+function finV(){
+ const s=SESS(),g=firstGap(false);
+ if(g)return `<div class="fin"><h2>아직 빈 항목이 있습니다</h2><p>${SECS[g.i].s} 단계의 샘플 ${esc(s.samples[g.j].code)}에 점수가 없습니다.</p><button class="btn" data-act="go2" data-st="${g.i}" data-si="${g.j}">그 항목으로 가기</button></div>`;
+ const myS=isAffS(s)||isClsS(s)?s.samples.map(x=>{const r=(isClsS(s)?clsScore:affScore)(mine[x.code]);return r?esc(x.code)+' '+f2(r.s):''}).filter(Boolean).join(' · '):'';
+ return `<div class="fin"><h2>평가를 마쳤습니다</h2>${myS?`<p style="font-weight:600;color:var(--ink)">내 점수: ${myS}</p>`:''}<p>${s.revealed?'결과가 공개되어 있습니다. 다른 사람이 어떻게 느꼈는지 결과 탭에서 볼 수 있습니다.':'진행자가 결과를 공개하면 결과 탭에서 모두의 평가를 함께 볼 수 있습니다. 그 전까지는 위 단계 버튼으로 돌아가 고칠 수 있습니다.'}</p>${s.revealed?'<button class="btn" data-act="tab" data-t="res">결과 보기</button>':''}</div>`;
+}
+function evalV(){
+ const s=SESS();
+ if(!demo&&!respReady)return `<p class="ft" style="padding-top:20px">${respSlow?'저장소에 연결하지 못했습니다. 연결되면 자동으로 열립니다.':'내 이전 평가를 불러오는 중입니다.'}</p>`;
+ if(!posInit){posInit=true;const g=firstGap(false);if(g){step=g.i;sIdx=g.j}}
+ const o=cs();const dis=readOnly?' disabled':'';const sm=s.samples[sIdx];
+ const intro=`<p class="ft">${sm.roast&&sm.roast!=='미기재'?'로스팅 '+esc(sm.roast)+'. ':''}${isAffS(s)?'정동평가는 이 커피가 얼마나 좋은지 내 인상을 1–9로 기록합니다. 강도는 묻지 않습니다.':isClsS(s)?'기존 커핑폼은 항목마다 품질을 6.00–10.00으로 매기고, 컵 단위 감점과 결점을 빼서 최종 점수를 냅니다. 80점 이상을 스페셜티로 봅니다.':'묘사평가는 좋고 나쁨이 아니라 얼마나 강한지와 무엇이 느껴지는지만 기록합니다.'}</p>`;
+ const any=s.samples.some(x=>hasAny(mine[x.code])||Object.values(mine[x.code]?.n||{}).some(Boolean)||(mine[x.code]?.wa||[]).length||(mine[x.code]?.wf||[]).length);
+ const rst=readOnly||!any?'':rstConf?`<div class="grp" style="margin-top:24px"><div class="cell"><span class="tx"><span class="t1">내 평가를 처음부터 다시 할까요?</span><span class="t2">이 세션에서 내가 입력한 모든 샘플의 점수, 노트, 메모가 지워집니다. 다른 사람의 평가는 그대로 남습니다. 되돌릴 수 없습니다.</span></span></div><button class="cell danger" data-act="rstok" style="font-weight:600">지우고 처음부터 시작</button><button class="cell tint" data-act="rstno" style="justify-content:center">취소</button></div>`:`<div class="grp" style="margin-top:24px"><button class="cell danger" data-act="rst">내 평가 처음부터 다시</button></div>`;
+ return (fin?finV():'')+`<div class="ehead" id="ehead">${eheadV()}</div><div id="ebody">${secV(step,o,dis)}${intro}${rst}</div><div class="dock" id="edock">${dockV()}</div>`;
+}
+function refreshEval(){
+ const h=document.getElementById('ehead'),d=document.getElementById('edock');if(h)h.innerHTML=eheadV();if(d)d.innerHTML=dockV();
+}
+const gpos=x=>`calc(14px + (100% - 28px) * ${x/15})`;
+function ghostV(k){
+ const g=ghosts(k).sort((a,b)=>a[1]-b[1]),cl=[];
+ g.forEach(([c,x])=>{const L=cl[cl.length-1];if(L&&x-L.x1<=1.5){L.c.push(c);L.x1=x;L.xs.push(x)}else cl.push({c:[c],x1:x,xs:[x]})});
+ return g.map(([c,x])=>`<i class="gm" style="left:${gpos(x)}" title="${esc(c)}: ${fmt(x)}"></i>`).join('')+
+  cl.map(L=>`<span class="gl" style="left:${gpos(L.xs.reduce((a,b)=>a+b,0)/L.xs.length)}" aria-hidden="true">${L.c.map(esc).join('·')}</span>`).join('');
+}
+function ghosts(k){ // my own scores for this attribute on the other samples
+ const s=SESS();return s.samples.map((x,j)=>j===sIdx?null:[x.code,mine[x.code]?.[k]]).filter(g=>g&&typeof g[1]==='number');
+}
+function slider(k,o,dis){
+ const a=AT[k],v=typeof o[k]==='number'?o[k]:null;
+ return `<div class="att"><div class="ah"><label class="an" for="r-${k}">${a.ko} <span class="en">${a.en}</span></label><output id="o-${k}" class="${v==null?'un':''}">${fmt(v)}</output></div>
+ <p class="hint">${a.h}</p>
+ <div class="rw" style="--p:${(v??0)/15*100}%"><i class="tk"></i>${ghostV(k)}<input type="range" id="r-${k}" min="0" max="15" step="0.5" value="${v??7.5}" data-k="${k}" class="${v==null?'unset':''}" aria-label="${a.ko} 강도"${dis}></div>
+ <div class="scale"><span>0</span><span>5</span><span>10</span><span>15</span></div></div>`;
+}
+function chip(set,id,ko,en,on,cls,dis){return `<button class="chip ${cls}" data-act="tog" data-set="${set}" data-id="${id}" aria-pressed="${on}"${dis}>${ko}<span class="en">${en}</span></button>`}
+const leafChip=(ws,id,on,dis)=>{const l=LEAF[id],gen=id.includes('-');
+ return `<button class="chip${gen?' gen':''}" data-act="leaf" data-set="${ws}" data-id="${id}" aria-pressed="${on}"${on?` style="background:${l.col};color:${txt(l.col)};box-shadow:inset 0 0 0 1px ${edge(l.col)}"`:''}${dis}>${on||gen?'':nd(l.col)}${esc(l.ko)}<span class="en">${esc(gen?'':l.en)}</span></button>`};
+function wheelIn(sec,o,dis){
+ const ws=SECS[sec].wheel,lv=new Set(arr(o,ws));const pk=[...lv].map(i=>LEAF[i]).filter(Boolean);
+ const panel=id=>{const c=WCAT[id];return `<div class="cg">${leafChip(ws,'c-'+id,lv.has('c-'+id),dis)}</div>${c.subs.map(sb=>`<div class="pg"><h5>${sw(sb.col)}${esc(sb.ko)} <span class="en" style="font-size:13px">${esc(sb.en)}</span></h5><div class="cg">${sb.gen?leafChip(ws,sb.gen,lv.has(sb.gen),dis):''}${sb.leaves.map(l=>leafChip(ws,l.id,lv.has(l.id),dis)).join('')}</div></div>`).join('')}`};
+ return tiles({act:'wcat',sec:ws,open:wOpen[ws],badge:id=>{const n=pk.filter(l=>l.cat===id).length;return n?`<span class="n">${n}</span>`:''},panel});
+}
+function secV(i,o,dis){
+ if(isAffS(SESS()))return affSecV(i,o,dis);
+ if(isClsS(SESS()))return clsSecV(i,o,dis);
+ const x=SECS[i];
+ const code=SESS().samples[sIdx].code;const hasG=x.attrs.some(k=>ghosts(k).length);
+ let h=gh(`샘플 ${esc(code)} · ${x.t}`,`<span class="en" style="font-size:13px">${x.en}</span>`)+`<div class="grp">${x.attrs.map(k=>slider(k,o,dis)).join('')}</div>`+(hasG?'<p class="leg"><i></i>회색 점은 같은 항목에서 내가 매긴 다른 샘플 점수입니다.</p>':'');
+ if(x.wheel){
+  const ws=x.wheel,lv=arr(o,ws).filter(id=>LEAF[id]);
+  h+=gh(x.wheel==='wa'?'향 노트':'맛 노트',`<span class="a">${lv.length?lv.length+'개 선택':''}</span>`)+`<div class="grp"><div class="pad">${lv.length?`<div class="cg">${lv.map(id=>leafChip(ws,id,true,dis)).join('')}</div><p class="hint" style="margin-top:8px">한 번 더 누르면 빠집니다.</p>`:`<p class="hint" style="margin:0;font-size:15px">아래에서 느껴지는 계열을 누르고 노트를 고르세요. 정확히 모르겠으면 "과일 전반"처럼 넓게 골라도 됩니다.</p>`}</div></div>
+  <p class="ft" style="padding:10px 32px 8px">색은 SCA/WCR 플레이버 휠과 같습니다.</p>${wheelIn(i,o,dis)}`;
+ }
+ if(x.tastes)h+=gh('기본 맛 · 2개까지')+`<div class="grp"><div class="pad"><div class="cg">${TASTES.map(t=>chip('mt',t[0],t[1],'',arr(o,'mt').includes(t[0]),'',dis)).join('')}</div>${warn?`<p class="warn" id="warn">${esc(warn)}</p>`:''}</div></div>`;
+ if(x.mouth)h+=gh('질감 표현')+`<div class="grp"><div class="pad"><div class="cg">${MOUTH.map(m=>chip('cm',m[0],m[1],m[3]?m[2]+' ('+m[3]+')':m[2],arr(o,'cm').includes(m[0]),'',dis)).join('')}</div></div></div>`;
+ const nt=(o.n||{})[x.note]||'';
+ h+=gh(x.s+' 메모')+`<div class="grp"><textarea id="n-${x.note}" data-note="${x.note}" aria-label="${x.t} 메모" placeholder="예: 식으면서 단맛이 올라옴"${dis}>${esc(nt)}</textarea></div>`;
+ return h;
+}
+
+/* ----- results ----- */
+/* ----- team overview (calibration) ----- */
+const jb=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28)?a:b)};
+const roW=w=>{const x=w.charCodeAt(w.length-1),b=x>=0xac00&&x<=0xd7a3?(x-0xac00)%28:0;return w+(b&&b!==8?'으로':'로')};
+const AB={fr:['Fr','프래그런스'],ar:['Ar','아로마'],fl:['Fl','플레이버'],af:['Af','애프터'],ac:['Ac','산미'],sw:['Sw','단맛'],mf:['Mf','마우스필']};
+AB.ov=['Ov','종합'];
+/* ----- affective (SCA 104) ----- */
+const SECS_A=[
+ {t:'향',s:'향',en:'Fragrance · Aroma',attrs:['fr','ar'],wheel:'wa',note:'a'},
+ {t:'맛과 여운',s:'맛과 여운',en:'Flavor · Aftertaste',attrs:['fl','af'],wheel:'wf',note:'f'},
+ {t:'산미와 단맛',s:'산미·단맛',en:'Acidity · Sweetness',attrs:['ac','sw'],note:'s'},
+ {t:'질감과 종합',s:'질감·종합',en:'Mouthfeel · Overall',attrs:['mf','ov'],cups:1,note:'m'}];
+/* ----- classic SCA(A) cupping form, 100 points ----- */
+const SECS_C=[
+ {t:'향',s:'향',en:'Fragrance · Aroma',attrs:['fr'],wheel:'wa',note:'a'},
+ {t:'맛과 여운',s:'맛·여운',en:'Flavor · Aftertaste',attrs:['fl','af'],wheel:'wf',note:'f'},
+ {t:'산미와 바디',s:'산미·바디',en:'Acidity · Body',attrs:['ac','bo'],note:'s'},
+ {t:'밸런스',s:'밸런스',en:'Balance',attrs:['ba'],note:'b'},
+ {t:'컵과 결점',s:'컵·결점',en:'Overall',attrs:['ov'],cups:1,note:'m'}];
+const CLK=['fr','fl','af','ac','bo','ba','ov'];
+const CLA={fr:['향','Fragrance/Aroma','마른 가루 향, 물 부은 뒤 향, 브레이크 때 향을 합친 품질'],fl:['플레이버','Flavor','맛과 코 뒤로 올라오는 향을 합친 품질'],af:['애프터테이스트','Aftertaste','삼키거나 뱉은 뒤 남는 맛의 길이와 품질'],ac:['산미','Acidity','산미의 질. 밝고 좋으면 높게, 시거나 날카로우면 낮게'],bo:['바디','Body','입안 무게감과 질감의 품질'],ba:['밸런스','Balance','플레이버, 여운, 산미, 바디가 서로 얼마나 잘 어울리는가'],ov:['종합','Overall','이 커피에 대한 내 전체 평가. 마지막에 매깁니다']};
+const CLAB={fr:'Fr/Ar',fl:'Fl',af:'Af',ac:'Ac',bo:'Bo',ba:'Ba',ov:'Ov'};
+const CUPR=[['cu','균일성','Uniformity','다른 컵과 맛이 다른 컵'],['cc','클린컵','Clean Cup','잡맛이나 결점 향이 있는 컵'],['cs','단맛','Sweetness','단맛이 없는 컵']];
+const CDK=[['phenol','페놀','Phenol'],['ferment','발효','Ferment'],['mold','곰팡이','Mold'],['potato','감자','Potato'],['other','기타','Other']];
+const CDKN=Object.fromEntries(CDK.map(d=>[d[0],d[1]]));
+const ITY={fr:[['idr','드라이','낮음','높음'],['ibr','브레이크','낮음','높음']],ac:[['iac','강도','낮음','높음']],bo:[['ibo','정도','얇음','무거움']]};
+const QL=v=>v>=9?'Outstanding':v>=8?'Excellent':v>=7?'Very Good':'Good';
+const qpos=v=>`calc(14px + (100% - 28px) * ${(v-6)/4})`;
+const josa2=t=>[2,4,5,9].includes(+String(t).slice(-1))?'를':'을';
+function clsScore(o){
+ if(!o||!CLK.every(k=>typeof o[k]==='number'))return null;
+ const q=CLK.reduce((a,k)=>a+o[k],0),cup=CUPR.reduce((a,[k])=>a+10-2*(Array.isArray(o[k])?o[k].length:0),0);
+ const tn=Math.max(0,+o.tn||0),fn=Math.max(0,+o.fn||0),def=2*tn+4*fn,total=q+cup;
+ return {q,cup,total,tn,fn,def,s:total-def};
+}
+const qOut=(v,w)=>v==null?'선택 전':`${w!=null&&w!==v?`<s>${f2(w)} →</s>`:''}<b>${f2(v)}</b>${QL(v)}`;
+function qV(k,o,dis){
+ const a=CLA[k],s=SESS(),v=typeof o[k]==='number'?o[k]:null,w=o.f0&&typeof o.f0[k]==='number'?o.f0[k]:null;
+ const oth=s.samples.map((x,j)=>j===sIdx?null:[x.code,mine[x.code]?.[k]]).filter(g=>g&&typeof g[1]==='number');
+ let tk='';for(let i=0;i<=16;i++)tk+=`<i class="qk${i%4?'':' mj'}" style="left:${qpos(6+i/4)}"></i>`;
+ const it=s.ity!==false&&ITY[k]?ITY[k].map(([ik,lab,lo,hi])=>`<div class="ity"><span>${lab}</span><div class="isg" role="radiogroup" aria-label="${a[0]} ${lab} (점수에 들어가지 않음)">${[1,2,3,4,5].map(n=>`<button data-act="ity" data-k="${ik}" data-v="${n}" role="radio" aria-checked="${o[ik]===n}" aria-label="${lab} ${n}/5"${dis}>${n===1?lo:n===5?hi:''}</button>`).join('')}</div></div>`).join(''):'';
+ return `<div class="att"><div class="ah"><label class="an" for="q-${k}">${a[0]} <span class="en">${a[1]}</span></label><output id="qo-${k}" class="q${v==null?' un':''}">${qOut(v,w)}</output></div>
+ <p class="hint">${a[2]}</p>
+ <div class="qrow"><button class="pm" data-act="qstep" data-k="${k}" data-d="-1" aria-label="${a[0]} 0.25 내리기"${dis||(v===6?' disabled':'')}>−</button><div class="rw qw" style="--p:${v==null?0:(v-6)/4*100}%"><i class="tk"></i>${tk}${w!=null&&w!==v?`<i class="qg" style="left:${qpos(w)}"></i>`:''}<input type="range" id="q-${k}" min="6" max="10" step="0.25" value="${v??8}" data-q="${k}" class="${v==null?'unset':''}" aria-label="${a[0]} 점수 6에서 10"${dis}></div><button class="pm" data-act="qstep" data-k="${k}" data-d="1" aria-label="${a[0]} 0.25 올리기"${dis||(v===10?' disabled':'')}>+</button></div>
+ <div class="qsc"><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+ ${oth.length?`<p class="oth">다른 샘플: ${oth.map(([c,x])=>esc(c)+' '+f2(x)).join(' · ')}</p>`:''}${it}</div>`;
+}
+function cupsC(o,dis){
+ const row=([k,ko,en,sub])=>{const L=Array.isArray(o[k])?o[k]:[];return `<div class="crow"><span class="tx"><span class="t1">${ko} <span class="en">${en}</span></span><span class="t2">${sub}을 누르세요</span></span><div class="cups cl">${[1,2,3,4,5].map(n=>`<button data-act="ccup" data-set="${k}" data-n="${n}" aria-pressed="${L.includes(n)}" aria-label="${ko} ${n}번 컵 감점"${dis}>${n}</button>`).join('')}</div><b class="cpt${L.length?' lo':''}" aria-label="${ko} ${10-2*L.length}점">${10-2*L.length}</b></div>`};
+ const tn=+o.tn||0,fn=+o.fn||0;
+ const st=(k,lab,sub,n)=>`<div class="crow"><span class="tx"><span class="t1">${lab}</span><span class="t2">${sub}</span></span><div class="stpr"><button data-act="cdef" data-k="${k}" data-d="-1" aria-label="${lab} 컵 수 줄이기"${dis||(n<=0?' disabled':'')}>−</button><output aria-live="polite">${n}컵</output><button data-act="cdef" data-k="${k}" data-d="1" aria-label="${lab} 컵 수 늘리기"${dis||(tn+fn>=5?' disabled':'')}>+</button></div></div>`;
+ return gh(`샘플 ${esc(SESS().samples[sIdx].code)} · 컵 단위`,'<span class="en" style="font-size:13px">문제 있는 컵만 · 컵당 2점</span>')+`<div class="grp">${CUPR.map(row).join('')}</div>`+
+ gh('결점','<span class="en" style="font-size:13px">강도 × 컵 수</span>')+`<div class="grp">${st('tn','테인트 Taint','2점. 냄새로 드러나는 약한 결점',tn)}${st('fn','폴트 Fault','4점. 맛을 망치는 결점',fn)}
+ ${tn+fn?`<div class="pad" style="padding-top:2px"><div class="cg">${CDK.map(d=>`<button class="chip dft" data-act="cdk" data-v="${d[0]}" aria-pressed="${o.dk===d[0]}"${dis}>${d[1]}<span class="en">${d[2]}</span></button>`).join('')}</div>${o.dk?'':'<p class="hint" style="margin-top:8px">어떤 결점인지 고르면 결과에서 팀원과 맞춰 보기 쉽습니다.</p>'}</div>`:''}</div>`;
+}
+function scoreC(o){
+ const r=clsScore(o),n=CLK.filter(k=>typeof o[k]==='number').length;
+ return gh('점수')+`<div class="grp"><div class="cell"><span class="tx"><span class="t1">${r?`<b class="afs">${f2(r.s)}</b> 최종`:'7개 항목을 모두 매기면 점수가 나옵니다'}</span><span class="t2">${r?`항목 합 ${f2(r.q)} + 컵 단위 ${r.cup} = 총점 ${f2(r.total)}${r.def?` · 결점 −${r.def}`:''}`:`지금 ${n}/7개 입력`}</span></span></div></div>`;
+}
+function noteBoxV(i,o,dis){
+ const x=SECS[i];if(!x.wheel)return '';
+ const ws=x.wheel,lv=arr(o,ws).filter(id=>LEAF[id]);
+ return gh(ws==='wa'?'향 노트':'맛 노트',`<span class="a">${lv.length?lv.length+'개 선택':''}</span>`)+`<div class="grp"><div class="pad">${lv.length?`<div class="cg">${lv.map(id=>leafChip(ws,id,true,dis)).join('')}</div><p class="hint" style="margin-top:8px">한 번 더 누르면 빠집니다.</p>`:`<p class="hint" style="margin:0;font-size:15px">아래에서 느껴지는 계열을 누르고 노트를 고르세요. 정확히 모르겠으면 "과일 전반"처럼 넓게 골라도 됩니다.</p>`}</div></div>
+ <p class="ft" style="padding:10px 32px 8px">색은 SCA/WCR 플레이버 휠과 같습니다.</p>${wheelIn(i,o,dis)}`;
+}
+function clsSecV(i,o,dis){
+ const x=SECS_C[i],s=SESS(),code=s.samples[sIdx].code;
+ let h='';
+ if(i===0)h+=`<div class="tip">항목마다 품질을 6.00–10.00, 0.25 단위로 매깁니다. 6 Good, 7 Very Good, 8 Excellent, 9 Outstanding.${s.ity!==false?' 강도 눈금은 메모용이라 점수에 들어가지 않습니다.':''}</div>`;
+ if(x.cups)h+=cupsC(o,dis)+gh('종합','<span class="en" style="font-size:13px">Overall</span>')+`<div class="grp">${qV('ov',o,dis)}</div>`+scoreC(o);
+ else h+=gh(`샘플 ${esc(code)} · ${x.t}`,`<span class="en" style="font-size:13px">${x.en}</span>`)+`<div class="grp">${x.attrs.map(k=>qV(k,o,dis)).join('')}</div>`;
+ h+=noteBoxV(i,o,dis);
+ const nt=(o.n||{})[x.note]||'';
+ h+=gh(x.s+' 메모')+`<div class="grp"><textarea id="n-${x.note}" data-note="${x.note}" aria-label="${x.t} 메모" placeholder="예: 식으면서 단맛이 올라옴"${dis}>${esc(nt)}</textarea></div>`;
+ return h;
+}
+let qStart=null;const fresh=new Set(); // scores first set during this visit to the sample are not "changed later"
+function setQ(k,v,commit){ // classic score; keeps the first value when it is changed on a later visit
+ const o=cs(),key=SESS().samples[sIdx].code+'|'+k,old=commit?qStart?.v:o[k];
+ if(!fresh.has(key)&&typeof old==='number'&&old!==v){o.f0=o.f0||{};if(typeof o.f0[k]!=='number')o.f0[k]=old}
+ fresh.add(key);
+ if(o.f0&&o.f0[k]===v){delete o.f0[k];if(!Object.keys(o.f0).length)delete o.f0}
+ o[k]=v;o.done=allOk(o);
+}
+const AFK=['fr','ar','fl','af','ac','sw','mf','ov'];
+const ANC=['','매우 낮음','아주 낮음','꽤 낮음','약간 낮음','보통','약간 높음','꽤 높음','아주 높음','매우 높음'];
+const ANE=['','Extremely low','Very low','Moderately low','Slightly low','Neither high nor low','Slightly high','Moderately high','Very high','Extremely high'];
+const DEFT=[['potato','감자','Potato'],['moldy','곰팡이','Moldy'],['phenolic','페놀','Phenolic']];
+const DEFN=Object.fromEntries(DEFT.map(d=>[d[0],d[1]]));
+const AFH={fr:'분쇄 직후 마른 가루 향이 얼마나 마음에 드는가',ar:'물을 부은 뒤 올라오는 향이 얼마나 마음에 드는가',fl:'입에 머금었을 때 맛과 향이 얼마나 마음에 드는가',af:'삼키거나 뱉은 뒤 남는 여운이 얼마나 마음에 드는가',ac:'산미의 질이 얼마나 마음에 드는가',sw:'단맛이 얼마나 마음에 드는가',mf:'입안 질감이 얼마나 마음에 드는가',ov:'균형과 선호를 포함한 전체 인상. 마지막에 매깁니다'};
+AT.ov={k:'ov',ko:'종합',en:'Overall',h:AFH.ov};
+const PURP=['우리 카페 고객 기준','내 선호','구매 후보 비교'];
+const isAffS=s=>!!s&&s.mode==='aff';
+const isClsS=s=>!!s&&s.mode==='cls';
+const modeName=s=>isAffS(s)?'정동평가':isClsS(s)?'기존 커핑폼':'묘사평가';
+function syncMode(){const s=view==='session'?SESS():null;SECS=isAffS(s)?SECS_A:isClsS(s)?SECS_C:SECS_D}
+const f2=v=>v==null||isNaN(v)?'–':(Math.round(v*100)/100).toFixed(2);
+function affScore(o){
+ if(!o||!AFK.every(k=>typeof o[k]==='number'))return null;
+ const sum=AFK.reduce((a,k)=>a+o[k],0),raw=0.65625*sum+52.75;
+ const dc=Array.isArray(o.dc)?o.dc:[],nu=Array.isArray(o.nu)?o.nu:[];
+ const d=o.dt?dc.length:0;
+ const all=new Set([...nu,...(o.dt?dc:[])]);if(d===5)dc.forEach(x=>all.delete(x)); // evenly defective: not non-uniform (SCA 104 5.4.2)
+ const u=all.size;
+ return {sum,raw,u,d,s:Math.round((raw-2*u-4*d)*4)/4};
+}
+function bubV(k,o,dis){
+ const a=AT[k],v=typeof o[k]==='number'?o[k]:null,w=o.f0&&typeof o.f0[k]==='number'?o.f0[k]:null;
+ const s=SESS(),oth=s.samples.map((x,j)=>j===sIdx?null:[x.code,mine[x.code]?.[k]]).filter(g=>g&&typeof g[1]==='number');
+ return `<div class="af"><div class="afh"><span class="an">${a.ko} <span class="en">${a.en}</span></span><span class="afv${v==null?' un':''}">${v==null?'선택 전':`${w!=null&&w!==v?`<s>${w} →</s> `:''}${v} · ${ANC[v]}`}</span></div>
+ <p class="hint">${AFH[k]}</p>
+ <div class="bub" role="radiogroup" aria-label="${a.ko} 품질 인상">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="afv" data-k="${k}" data-v="${n}" role="radio" aria-checked="${n===v}" aria-label="${n} ${ANC[n]}" class="${n===w&&w!==v?'was':''}${n===5?' mid':''}"${dis}>${n}</button>`).join('')}</div>
+ <div class="anc"><span>낮음</span><span>보통</span><span>높음</span></div>${oth.length?`<p class="oth">다른 샘플: ${oth.map(([c,x])=>esc(c)+' '+x).join(' · ')}</p>`:''}</div>`;
+}
+function cupsV(o,dis){
+ const nu=Array.isArray(o.nu)?o.nu:[],dc=Array.isArray(o.dc)?o.dc:[];
+ const row=(set,lab,sub,arr2,cls)=>`<div class="crow"><span class="tx"><span class="t1">${lab}</span><span class="t2">${sub}</span></span><div class="cups">${[1,2,3,4,5].map(n=>`<button data-act="cup" data-set="${set}" data-n="${n}" aria-pressed="${arr2.includes(n)}" class="${cls}" aria-label="${lab} ${n}번"${dis}>${n}</button>`).join('')}</div></div>`;
+ return gh('컵 균일성과 결점','<span class="en" style="font-size:13px">5컵 기준 · 없으면 비워 두세요</span>')+`<div class="grp">${row('nu','다른 컵','성격이 확실히 다른 컵. 강도 차이만 있으면 표시하지 않습니다',nu,'nu')}${row('dc','결점 컵','고르면 다른 컵에도 함께 표시됩니다',dc,'dc')}
+ ${dc.length?`<div class="pad" style="padding-top:2px"><div class="cg">${DEFT.map(d=>`<button class="chip dft" data-act="dft" data-v="${d[0]}" aria-pressed="${o.dt===d[0]}"${dis}>${d[1]}<span class="en">${d[2]}</span></button>`).join('')}</div>${o.dt?(dc.length===5?'<p class="hint" style="margin-top:8px">5컵 모두 결점이면 고르게 결점인 것으로 보아 다른 컵 감점은 하지 않습니다.</p>':''):'<p class="warn">결점 종류를 골라야 결점으로 계산됩니다.</p>'}</div>`:''}</div>`;
+}
+function scoreV(o){
+ const r=affScore(o),n=AFK.filter(k=>typeof o[k]==='number').length;
+ return gh('점수')+`<div class="grp"><div class="cell"><span class="tx"><span class="t1">${r?`<b class="afs">${f2(r.s)}</b> 점`:'8개 항목을 모두 고르면 점수가 나옵니다'}</span><span class="t2">${r?`8개 합 ${r.sum} → ${f2(r.raw)}${r.u?` · 다른 컵 −${2*r.u}`:''}${r.d?` · 결점 컵 −${4*r.d}`:''}`:`지금 ${n}/8개 입력`}</span></span></div></div>`;
+}
+function affSecV(i,o,dis){
+ const x=SECS_A[i],s=SESS(),code=s.samples[sIdx].code;
+ let h='';
+ if(i===0)h+=`<div class="tip">좋고 싫은 정도만 매깁니다. 5가 보통입니다.${s.purpose?` 이 세션의 기준은 "${esc(s.purpose)}"입니다.`:''} 다른 사람 반응에 맞추지 말고 내 인상대로 고르세요.</div>`;
+ h+=gh(`샘플 ${esc(code)} · ${x.t}`,`<span class="en" style="font-size:13px">${x.en}</span>`)+`<div class="grp">${x.attrs.map(k=>bubV(k,o,dis)).join('')}</div>`;
+ if(x.cups)h+=cupsV(o,dis)+scoreV(o);
+ h+=noteBoxV(i,o,dis);
+ const nt=(o.n||{})[x.note]||'';
+ h+=gh('점수 이유','<span class="en" style="font-size:13px">선택</span>')+`<div class="grp"><textarea id="n-${x.note}" data-note="${x.note}" aria-label="${x.t} 점수 이유" placeholder="예: 꽃향이 깨끗해서 고객 반응이 좋을 듯. 맛 묘사보다 점수를 준 이유를 적습니다."${dis}>${esc(nt)}</textarea></div>`;
+ return h;
+}
+
+function affResV(s){
+ const SM=s.samples,C=SM.map(x=>x.code),U=teamU(s),hi=hiUser(s);
+ const rn=u=>names[u]||(u===myId?'나':'참가자');
+ const bean=x=>s.infoShown&&x.info?x.info:'샘플 '+x.code;
+ const O=(u,c)=>resp[u]?.s?.[c];
+ if(!U.length)return `<div style="height:12px"></div><div class="grp"><div class="cell"><span class="t2" style="margin:0">아직 저장된 평가가 없습니다.</span></div></div>`;
+ const scr={};C.forEach(c=>U.forEach(u=>{const r=affScore(O(u,c));if(r)scr[c+'|'+u]=r.s}));
+ const cupS=c=>U.map(u=>[u,scr[c+'|'+u]]).filter(x=>x[1]!=null);
+ const md={},amd={};C.forEach(c=>{md[c]=median(cupS(c).map(x=>x[1]));AFK.forEach(k=>amd[c+k]=median(U.map(u=>O(u,c)?.[k]).filter(v=>typeof v==='number')))});
+ const ranked=C.filter(c=>md[c]!=null).sort((a,b)=>md[b]-md[a]);
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const spr=avg(C.map(c=>{const v=cupS(c).map(x=>x[1]);return v.length>1?Math.max(...v)-Math.min(...v):null}).filter(v=>v!=null));
+ // defects & uniformity
+ const flags=[];let nDef=0;
+ C.forEach(c=>{const P=U.filter(u=>O(u,c)&&AFK.some(k=>typeof O(u,c)[k]==='number'));const N=P.length;if(!N)return;
+  [1,2,3,4,5].forEach(n=>{const dU=P.filter(u=>O(u,c).dt&&(O(u,c).dc||[]).includes(n)),nU=P.filter(u=>(O(u,c).nu||[]).includes(n)&&!dU.includes(u));
+   if(dU.length){nDef++;const t={};dU.forEach(u=>{const k=O(u,c).dt;t[k]=(t[k]||0)+1});const tt=Object.entries(t).map(([k,v])=>DEFN[k]+' '+v+'명').join(', ');
+    flags.push({c,n,bad:dU.length<N,txt:dU.length<N?`결점 ${tt}, 표시 없음 ${N-dU.length}명. 결점은 취향이 아니라서 같은 컵을 다시 맛보고 맞춰 보세요.`:`모두 결점으로 봤습니다(${tt}).`,who:dU})}
+   else if(nU.length)flags.push({c,n,bad:false,txt:`다른 컵 표시 ${nU.length}명, 표시 없음 ${N-nU.length}명.`,who:nU})})});
+ const bias=U.map(u=>{const d=[];C.forEach(c=>{const v=scr[c+'|'+u];if(v==null)return;const o=cupS(c).filter(x=>x[0]!==u).map(x=>x[1]);if(o.length>=2)d.push(v-median(o))});
+  const all=[];C.forEach(c=>AFK.forEach(k=>{const v=O(u,c)?.[k];if(typeof v==='number')all.push(v)}));return {u,b:d.length?avg(d):null,lo:all.length?Math.min(...all):null,hi:all.length?Math.max(...all):null}});
+ const stripG=(vals,m,lo,hiV)=>`<div class="r-trk">${m!=null?`<span class="r-med" style="left:${(m-lo)/(hiV-lo)*100}%"></span>`:''}${vals.map(([u,x])=>`<span class="r-dot${u===hi?' me':''}" style="left:${(x-lo)/(hiV-lo)*100}%" title="${esc(rn(u))} ${x}"></span>`).join('')}</div>`;
+ const AXS='<div class="r-axis"><span></span><div><span>58</span><span>79</span><span>100</span></div><span></span></div>';
+ const AX9='<div class="r-axis"><span></span><div><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span></div><span></span></div>';
+ let h=`<div class="rp"><header class="r-top"><p class="r-kick">${esc(String(s.title||'커핑').replace(s.date||'\u0000','').trim()||'커핑')} · ${dateK(s.date)} · 정동평가${s.purpose?' · '+esc(s.purpose):''} · ${U.length}명</p>
+ <h1>${ranked.length?`가장 높은 컵은 ${esc(ranked[0])}, 팀 중앙값 ${f2(md[ranked[0]])}점입니다`:'8개 항목을 모두 매긴 응답이 아직 없습니다'}</h1>
+ <p class="r-lede">${ranked.length>1?`컵 점수 중앙값은 ${f2(md[ranked[ranked.length-1]])}점에서 ${f2(md[ranked[0]])}점 사이입니다. `:''}점수는 8개 항목을 모두 매긴 응답만 계산했습니다. 정동평가는 사람마다 차이가 나는 게 정상이라, 점수를 맞추기보다 왜 다르게 느꼈는지 점수 이유를 함께 보세요.</p></header>`;
+ h+=`<div class="r-stats">${[[ranked.length?f2(md[ranked[0]]):'–',`팀 중앙값 1위<br>${ranked.length?esc(ranked[0]):'–'}`],[spr!=null?fmt(spr)+'점':'–','같은 컵 점수 폭<br>평균'],[nDef+'건','결점 표시<br>컵 번호 기준']].map(([b,a])=>`<div class="r-st"><b>${b}</b><span>${a}</span></div>`).join('')}</div>`;
+ h+=`<div class="r-who"><p>이름을 누르면 그 사람의 점수가 모든 차트에서 파랗게 표시됩니다.</p><div class="r-chips" role="group" aria-label="참가자 강조"><button class="r-chip" data-act="hiu" data-u="" aria-pressed="${hi===null}">전체</button>${U.map(u=>`<button class="r-chip" data-act="hiu" data-u="${esc(u)}" aria-pressed="${u===hi}">${esc(rn(u))}</button>`).join('')}</div></div>`;
+ h+=`<section class="r-sec"><h2>컵 점수</h2><p class="r-sub">점 하나가 한 사람의 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다. 58점은 모든 항목 1, 79점은 모든 항목 5(보통), 100점은 모든 항목 9입니다.</p>
+ <div class="r-card">${ranked.length?AXS+ranked.map(c=>`<div class="r-dr"><b>${esc(c)}</b>${stripG(cupS(c),md[c],58,100)}<span class="r-mv">${f2(md[c])}</span></div>`).join(''):'<p class="r-sub" style="margin:0">아직 계산할 점수가 없습니다.</p>'}
+ ${hi&&ranked.some(c=>scr[c+'|'+hi]!=null)?`<p class="r-names">${ranked.map(c=>scr[c+'|'+hi]!=null?`<span><b class="me">${esc(c)}</b> ${f2(scr[c+'|'+hi])}</span>`:'').filter(Boolean).join(' · ')} <span>(${esc(rn(hi))})</span></p>`:''}</div></section>`;
+ let g='<span></span>'+AFK.map(k=>`<span class="r-gh" title="${AT[k].ko}">${AB[k][0]}</span>`).join('');
+ C.forEach(c=>{g+=`<span class="r-gl">${esc(c)}</span>`+AFK.map(k=>{const v=amd[c+k];if(v==null)return '<span class="r-cell na">–</span>';const mv=hi?O(hi,c)?.[k]:null;return `<span class="r-cell" title="${esc(c)} ${AT[k].ko} 중앙값 ${fmt(v)}${typeof mv==='number'?' · '+esc(rn(hi))+' '+mv:''}" style="background:${seqBg((v-1)/8)}">${fmt(v)}</span>`}).join('')});
+ h+=`<section class="r-sec"><h2>항목별 인상</h2><p class="r-sub">1–9 팀 중앙값입니다. 진할수록 높게 평가했습니다.</p><div class="r-card"><div class="r-grid" style="grid-template-columns:52px repeat(8,minmax(0,1fr))">${g}</div>
+ <div class="r-scale"><span>1 낮음</span><i style="background:linear-gradient(to right,${seqBg(0)},${seqBg(1)})"></i><span>9 높음</span></div></div></section>`;
+ h+=`<section class="r-sec"><h2>맞춰 볼 것: 결점과 균일성</h2><p class="r-sub">점수와 달리 결점과 다른 컵 표시는 취향이 아니라 컵 상태에 대한 기록이라 맞춰야 합니다.</p><div class="r-card">${flags.length?flags.map(f=>`<p class="${f.bad?'r-q':'r-memo'}" style="${f.bad?'margin:8px 0':''}"><b>${esc(f.c)} ${f.n}번 컵</b> ${esc(f.txt)}<br><span style="color:var(--sec);font-size:13px">${f.who.map(u=>esc(rn(u))).join(', ')}</span></p>`).join(''):'<p class="r-sub" style="margin:0">결점이나 다른 컵 표시가 없습니다.</p>'}</div></section>`;
+ const bl=bias.map(x=>{if(x.lo==null)return '';const t=[];if(x.b!=null)t.push(Math.abs(x.b)<1?'팀과 비슷하게 줍니다':`팀보다 컵 점수를 평균 ${fmt(Math.abs(x.b))}점 ${x.b>0?'높게':'낮게'} 줍니다`);t.push(`1–9 중 ${x.lo}–${x.hi}${[2,4,5,9].includes(x.hi)?'를':'을'} 썼습니다`);
+  return `<p class="r-memo"><b${x.u===hi?' style="color:var(--tint)"':''}>${esc(rn(x.u))}</b> ${t.join('. ')}.</p>`}).join('');
+ h+=`<section class="r-sec"><h2>사람마다 점수 폭</h2><p class="r-sub">그 사람을 뺀 나머지 사람들의 컵 점수 중앙값과 비교했습니다. 틀렸다는 뜻이 아니라 팀 안에서의 위치입니다. 목적에 맞는 기준으로 매겼는지 이야기할 때 참고하세요.</p><div class="r-card">${bl||'<p class="r-sub" style="margin:0">비교할 점수가 아직 없습니다.</p>'}</div></section>`;
+ const cups=SM.map(x=>{const c=x.code;const P=U.filter(u=>O(u,c)&&AFK.some(k=>typeof O(u,c)[k]==='number'));
+  const rows=AFK.map(k=>`<div class="r-dr"><b>${AB[k][1]}</b>${stripG(P.map(u=>[u,O(u,c)[k]]).filter(z=>typeof z[1]==='number'),amd[c+k],1,9)}<span class="r-mv">${fmt(amd[c+k])}</span></div>`).join('');
+  const sc=cupS(c).sort((a,b)=>b[1]-a[1]);
+  const memos=P.map(u=>[u,SECS_A.map(z=>(O(u,c).n||{})[z.note]).filter(t=>t&&t.trim()).map(t=>t.trim()).join(' / ')]).filter(z=>z[1]).map(([u,t])=>`<p class="r-memo"><b>${esc(rn(u))}</b> ${esc(t)}</p>`).join('');
+  const fl=flags.filter(f=>f.c===c);
+  return `<article class="r-samp" id="cup-${esc(c)}"><div class="r-code">${esc(c)}${x.roast&&x.roast!=='미기재'?' · '+esc(x.roast):''} · ${P.length}명 응답${md[c]!=null?' · 중앙값 '+f2(md[c])+'점':''}</div><h3>${esc(bean(x))}</h3>
+  ${s.infoShown&&x.ref?`<p class="r-ref"><b>흔히 이야기되는 특징</b> ${esc(x.ref)}</p>`:''}
+  ${P.length?AX9+rows:'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
+  ${sc.length?`<div class="r-h4">컵 점수</div><div class="r-tags">${sc.map(([u,v])=>`<span class="r-tag${u===hi?' me':''}">${esc(rn(u))} <small>${f2(v)}</small></span>`).join('')}</div>`:''}
+  ${fl.length?`<div class="r-h4">결점과 다른 컵</div>${fl.map(f=>`<p class="r-memo">${f.n}번 컵 · ${esc(f.txt)}</p>`).join('')}`:''}
+  ${noteSum(P,c,hi,O)}
+  ${memos?`<div class="r-h4">점수 이유</div>${memos}`:''}</article>`}).join('');
+ h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">점은 한 사람의 1–9 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다.</p><div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
+ <p class="r-foot">컵 점수 = 0.65625 × 8개 항목 합 + 52.75 − 2 × 다른 컵 수 − 4 × 결점 컵 수, 0.25점 단위 반올림(SCA 104 5.5). 결점은 종류를 고른 경우만 감점하고, 결점 컵은 다른 컵으로도 셉니다.${s.infoShown?'':' 원두 정보는 진행자가 공개하면 보입니다.'}</p></div>`;
+ // compare table + copy
+ h+=gh('샘플 비교 · 중앙값')+`<div class="grp plain"><div class="scroll"><table><thead><tr><th>항목</th>${SM.map(x=>`<th class="num">${esc(x.code)}${s.infoShown&&x.info?'<br>'+esc(x.info):''}</th>`).join('')}</tr></thead><tbody>
+ ${AFK.map(k=>`<tr><td>${AT[k].ko}</td>${C.map(c=>`<td class="num">${fmt(amd[c+k])}</td>`).join('')}</tr>`).join('')}
+ <tr><td>컵 점수</td>${C.map(c=>`<td class="num">${f2(md[c])}</td>`).join('')}</tr><tr><td>응답 수</td>${C.map(c=>`<td class="num">${cupS(c).length}명</td>`).join('')}</tr></tbody></table></div></div>
+ <div style="height:20px"></div><div class="grp"><button class="cell tint" data-act="copy">엑셀용으로 전체 응답 복사</button></div><p class="ft" id="copyst">탭으로 구분된 표라 엑셀 A1 셀에 그대로 붙여 넣으면 됩니다.</p>
+ <div class="grp" style="margin-top:8px"><textarea id="copybox" hidden readonly aria-label="복사할 응답"></textarea></div>`;
+ return h;
+}
+function noteSum(P,c,hi,O){ // flavor-wheel notes picked by the team for one cup (affective and classic cards)
+ const n=P.length;if(!n)return '';const catN={},leafN={},me=new Set();
+ P.forEach(u=>{const o=O(u,c)||{};const ids=new Set([...(o.wa||[]),...(o.wf||[])]);const cs2=new Set();ids.forEach(id=>{const l=LEAF[id];if(!l)return;cs2.add(l.cat);leafN[id]=(leafN[id]||0)+1;if(u===hi)me.add(id)});cs2.forEach(z=>catN[z]=(catN[z]||0)+1)});
+ const cats=WHEEL.map(w=>w.id).filter(z=>catN[z]).sort((a,z)=>catN[z]-catN[a]);
+ const leaves=Object.keys(leafN).filter(id=>!/^c-/.test(id)).sort((a,z)=>leafN[z]-leafN[a]).slice(0,10);
+ return (cats.length?`<div class="r-h4">팀이 고른 계열</div>${cats.map(z=>`<div class="r-cb"><span>${esc(CNAME[z][0])}</span><span class="r-bar"><i style="width:${catN[z]/n*100}%;background:${WCAT[z].c}"></i></span><span>${catN[z]}/${n}</span></div>`).join('')}`:'')+
+ (leaves.length?`<div class="r-h4">구체적인 노트</div><div class="r-tags">${leaves.map(id=>`<span class="r-tag${me.has(id)?' me':''}"><i style="background:${LEAF[id].col}"></i>${esc(LEAF[id].ko)}${leafN[id]>1?` <small>${leafN[id]}명</small>`:''}</span>`).join('')}</div>`:'');
+}
+function clsResV(s){
+ const SM=s.samples,C=SM.map(x=>x.code),U=teamU(s),hi=hiUser(s);
+ const rn=u=>names[u]||(u===myId?'나':'참가자');
+ const bean=x=>s.infoShown&&x.info?x.info:'샘플 '+x.code;
+ const O=(u,c)=>resp[u]?.s?.[c];
+ if(!U.length)return `<div style="height:12px"></div><div class="grp"><div class="cell"><span class="t2" style="margin:0">아직 저장된 평가가 없습니다.</span></div></div>`;
+ const scr={};C.forEach(c=>U.forEach(u=>{const r=clsScore(O(u,c));if(r)scr[c+'|'+u]=r.s}));
+ const cupS=c=>U.map(u=>[u,scr[c+'|'+u]]).filter(x=>x[1]!=null);
+ const md={},amd={};C.forEach(c=>{md[c]=median(cupS(c).map(x=>x[1]));CLK.forEach(k=>amd[c+k]=median(U.map(u=>O(u,c)?.[k]).filter(v=>typeof v==='number')))});
+ const ranked=C.filter(c=>md[c]!=null).sort((a,b)=>md[b]-md[a]);
+ const over=ranked.filter(c=>md[c]>=80);
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const spr=avg(C.map(c=>{const v=cupS(c).map(x=>x[1]);return v.length>1?Math.max(...v)-Math.min(...v):null}).filter(v=>v!=null));
+ const allS=Object.values(scr);const lo=Math.min(70,Math.floor((Math.min(...allS,80)-1)/5)*5),hiA=Math.max(95,Math.min(100,Math.ceil((Math.max(...allS,80)+1)/5)*5));
+ const px=v=>(v-lo)/(hiA-lo)*100;
+ // cup-level marks and defects
+ const flags=[];let nMark=0;
+ C.forEach(c=>{const P=U.filter(u=>O(u,c)&&CLK.some(k=>typeof O(u,c)[k]==='number'));const N=P.length;if(!N)return;
+  [1,2,3,4,5].forEach(n=>{const M=P.filter(u=>CUPR.some(([k])=>(O(u,c)[k]||[]).includes(n)));if(!M.length)return;nMark++;
+   const per=CUPR.map(([k,ko])=>[ko,P.filter(u=>(O(u,c)[k]||[]).includes(n)).length]).filter(x=>x[1]);
+   const bad=per.some(x=>x[1]<N);
+   flags.push({c,bad,lab:`${n}번 컵`,txt:`${per.map(([ko,v])=>ko+' 감점 '+v+'명').join(', ')}${M.length<N?`, 표시 없음 ${N-M.length}명`:''}.${bad?' 같은 컵을 다시 맛보고 맞춰 보세요.':''}`,who:M})});
+  const D=P.filter(u=>(+O(u,c).tn||0)+(+O(u,c).fn||0)>0);
+  if(D.length){nMark++;const t={};D.forEach(u=>{const k=O(u,c).dk;if(k)t[k]=(t[k]||0)+1});const tt=Object.entries(t).map(([k,v])=>CDKN[k]+' '+v+'명').join(', ');
+   const tl=D.filter(u=>+O(u,c).tn).length,fl2=D.filter(u=>+O(u,c).fn).length;
+   flags.push({c,bad:D.length<N,lab:'결점',txt:`${tl?'테인트 '+tl+'명':''}${tl&&fl2?', ':''}${fl2?'폴트 '+fl2+'명':''}${tt?' ('+tt+')':''}${D.length<N?`, 결점 없음 ${N-D.length}명. 결점 차감이 최종 점수 차이를 크게 만듭니다.`:'.'}`,who:D})}
+  const sv=cupS(c).map(x=>x[1]);const a=sv.filter(v=>v>=80).length;
+  if(a&&a<sv.length)flags.push({c,bad:false,lab:'80점',txt:`${a}명이 80점 이상, ${sv.length-a}명이 80점 아래입니다. 스페셜티 여부가 갈립니다.`,who:[]})});
+ const bias=U.map(u=>{const d=[];C.forEach(c=>{const v=scr[c+'|'+u];if(v==null)return;const o=cupS(c).filter(x=>x[0]!==u).map(x=>x[1]);if(o.length>=2)d.push(v-median(o))});
+  const all=[];C.forEach(c=>CLK.forEach(k=>{const v=O(u,c)?.[k];if(typeof v==='number')all.push(v)}));return {u,b:d.length?avg(d):null,lo:all.length?Math.min(...all):null,hi:all.length?Math.max(...all):null}});
+ const stripG=(vals,m,a,b,l80)=>`<div class="r-trk">${l80?`<span class="r-l80" style="left:${(80-a)/(b-a)*100}%"></span>`:''}${m!=null?`<span class="r-med" style="left:${(m-a)/(b-a)*100}%"></span>`:''}${vals.map(([u,x])=>`<span class="r-dot${u===hi?' me':''}" style="left:${(x-a)/(b-a)*100}%" title="${esc(rn(u))} ${f2(x)}"></span>`).join('')}</div>`;
+ const AXF=`<div class="r-axis"><span></span><div class="rel"><span>${lo}</span><span class="a80" style="left:${px(80)}%">80</span><span>${hiA}</span></div><span></span></div>`;
+ const AX6='<div class="r-axis"><span></span><div><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><span></span></div>';
+ let h=`<div class="rp"><header class="r-top"><p class="r-kick">${esc(String(s.title||'커핑').replace(s.date||'\u0000','').trim()||'커핑')} · ${dateK(s.date)} · 기존 커핑폼 · ${U.length}명</p>
+ <h1>${ranked.length?(over.length?`80점을 넘은 샘플은 ${over.length}개, 가장 높은 컵은 ${esc(ranked[0])} ${f2(md[ranked[0]])}점입니다`:`80점을 넘은 샘플이 없습니다. 가장 높은 컵은 ${esc(ranked[0])} ${f2(md[ranked[0]])}점입니다`):'7개 항목을 모두 매긴 응답이 아직 없습니다'}</h1>
+ <p class="r-lede">${ranked.length>1?`최종 점수 중앙값은 ${f2(md[ranked[ranked.length-1]])}점에서 ${f2(md[ranked[0]])}점 사이입니다. `:''}최종 점수는 7개 항목을 모두 매긴 응답만 계산했습니다. 이 양식에서 사람마다 점수가 가장 크게 갈리는 곳은 컵 단위 감점과 결점이라 그 부분을 먼저 맞춰 보세요.</p></header>`;
+ h+=`<div class="r-stats">${[[ranked.length?f2(md[ranked[0]]):'–',`팀 중앙값 1위<br>${ranked.length?esc(ranked[0]):'–'}`],[spr!=null?fmt(spr)+'점':'–','같은 컵 점수 폭<br>평균'],[nMark+'건','컵 감점·결점<br>표시']].map(([b,a])=>`<div class="r-st"><b>${b}</b><span>${a}</span></div>`).join('')}</div>`;
+ h+=`<div class="r-who"><p>이름을 누르면 그 사람의 점수가 모든 차트에서 파랗게 표시됩니다.</p><div class="r-chips" role="group" aria-label="참가자 강조"><button class="r-chip" data-act="hiu" data-u="" aria-pressed="${hi===null}">전체</button>${U.map(u=>`<button class="r-chip" data-act="hiu" data-u="${esc(u)}" aria-pressed="${u===hi}">${esc(rn(u))}</button>`).join('')}</div></div>`;
+ h+=`<section class="r-sec"><h2>최종 점수</h2><p class="r-sub">점 하나가 한 사람의 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다. 주황 점선은 스페셜티 기준 80점입니다.</p>
+ <div class="r-card">${ranked.length?AXF+ranked.map(c=>`<div class="r-dr"><b>${esc(c)}</b>${stripG(cupS(c),md[c],lo,hiA,1)}<span class="r-mv">${f2(md[c])}</span></div>`).join(''):'<p class="r-sub" style="margin:0">아직 계산할 점수가 없습니다.</p>'}
+ ${hi&&ranked.some(c=>scr[c+'|'+hi]!=null)?`<p class="r-names">${ranked.map(c=>scr[c+'|'+hi]!=null?`<span><b class="me">${esc(c)}</b> ${f2(scr[c+'|'+hi])}</span>`:'').filter(Boolean).join(' · ')} <span>(${esc(rn(hi))})</span></p>`:''}</div></section>`;
+ let g='<span></span>'+CLK.map(k=>`<span class="r-gh" title="${CLA[k][0]}">${CLAB[k]}</span>`).join('');
+ C.forEach(c=>{g+=`<span class="r-gl">${esc(c)}</span>`+CLK.map(k=>{const v=amd[c+k];if(v==null)return '<span class="r-cell na">–</span>';const mv=hi?O(hi,c)?.[k]:null;return `<span class="r-cell" title="${esc(c)} ${CLA[k][0]} 중앙값 ${f2(v)}${typeof mv==='number'?' · '+esc(rn(hi))+' '+f2(mv):''}" style="background:${seqBg(Math.max(0,(v-6)/4))}">${f2(v)}</span>`}).join('')});
+ h+=`<section class="r-sec"><h2>항목별 중앙값</h2><p class="r-sub">6.00–10.00 팀 중앙값입니다. 진할수록 높게 평가했습니다.</p><div class="r-card"><div class="r-grid" style="grid-template-columns:44px repeat(7,minmax(0,1fr));font-size:12px">${g}</div>
+ <div class="r-scale"><span>6 Good</span><i style="background:linear-gradient(to right,${seqBg(0)},${seqBg(1)})"></i><span>10</span></div></div></section>`;
+ h+=`<section class="r-sec"><h2>맞춰 볼 것: 컵과 결점</h2><p class="r-sub">항목 점수는 사람마다 다를 수 있지만, 컵 단위 감점과 결점은 컵 상태에 대한 기록이라 맞춰야 합니다. 빨간 줄은 의견이 갈린 곳입니다.</p><div class="r-card">${flags.length?flags.map(f=>`<p class="${f.bad?'r-q':'r-memo'}" style="${f.bad?'margin:8px 0':''}"><b>${esc(f.c)} ${f.lab}</b> ${esc(f.txt)}${f.who.length?`<br><span style="color:var(--sec);font-size:13px">${f.who.map(u=>esc(rn(u))).join(', ')}</span>`:''}</p>`).join(''):'<p class="r-sub" style="margin:0">컵 감점이나 결점 표시가 없습니다.</p>'}</div></section>`;
+ const bl=bias.map(x=>{if(x.lo==null)return '';const t=[];if(x.b!=null)t.push(Math.abs(x.b)<1?'팀과 비슷하게 줍니다':`팀보다 최종 점수를 평균 ${fmt(Math.abs(x.b))}점 ${x.b>0?'높게':'낮게'} 줍니다`);t.push(`항목 점수는 ${f2(x.lo)}–${f2(x.hi)}${josa2(f2(x.hi))} 썼습니다`);
+  return `<p class="r-memo"><b${x.u===hi?' style="color:var(--tint)"':''}>${esc(rn(x.u))}</b> ${t.join('. ')}.</p>`}).join('');
+ h+=`<section class="r-sec"><h2>사람마다 점수 폭</h2><p class="r-sub">그 사람을 뺀 나머지 사람들의 최종 점수 중앙값과 비교했습니다. 틀렸다는 뜻이 아니라 팀 안에서의 위치입니다.</p><div class="r-card">${bl||'<p class="r-sub" style="margin:0">비교할 점수가 아직 없습니다.</p>'}</div></section>`;
+ const cups=SM.map(x=>{const c=x.code;const P=U.filter(u=>O(u,c)&&CLK.some(k=>typeof O(u,c)[k]==='number'));
+  const rows=CLK.map(k=>`<div class="r-dr"><b>${CLA[k][0]}</b>${stripG(P.map(u=>[u,O(u,c)[k]]).filter(z=>typeof z[1]==='number'),amd[c+k],6,10)}<span class="r-mv">${f2(amd[c+k])}</span></div>`).join('');
+  const sc=cupS(c).sort((a,b)=>b[1]-a[1]);
+  const memos=P.map(u=>[u,SECS_C.map(z=>(O(u,c).n||{})[z.note]).filter(t=>t&&t.trim()).map(t=>t.trim()).join(' / ')]).filter(z=>z[1]).map(([u,t])=>`<p class="r-memo"><b>${esc(rn(u))}</b> ${esc(t)}</p>`).join('');
+  const fl=flags.filter(f=>f.c===c&&f.lab!=='80점');
+  return `<article class="r-samp" id="cup-${esc(c)}"><div class="r-code">${esc(c)}${x.roast&&x.roast!=='미기재'?' · '+esc(x.roast):''} · ${P.length}명 응답${md[c]!=null?' · 중앙값 '+f2(md[c])+'점':''}</div><h3>${esc(bean(x))}</h3>
+  ${s.infoShown&&x.ref?`<p class="r-ref"><b>흔히 이야기되는 특징</b> ${esc(x.ref)}</p>`:''}
+  ${P.length?AX6+rows:'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
+  ${sc.length?`<div class="r-h4">최종 점수</div><div class="r-tags">${sc.map(([u,v])=>`<span class="r-tag${u===hi?' me':''}">${esc(rn(u))} <small>${f2(v)}</small></span>`).join('')}</div>`:''}
+  ${fl.length?`<div class="r-h4">컵 감점과 결점</div>${fl.map(f=>`<p class="r-memo">${f.lab} · ${esc(f.txt)}</p>`).join('')}`:''}
+  ${noteSum(P,c,hi,O)}
+  ${memos?`<div class="r-h4">메모</div>${memos}`:''}</article>`}).join('');
+ h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">점은 한 사람의 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다. 노트는 향과 맛에서 고른 것을 합쳐 몇 명이 골랐는지 셌습니다.</p><div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
+ <p class="r-foot">최종 점수 = 7개 항목(6.00–10.00) 합 + 균일성·클린컵·단맛(컵당 2점, 각 10점) − 결점(테인트 2점, 폴트 4점 × 컵 수). SCA(A) 커핑 양식 기준이며 80점 이상을 스페셜티로 봅니다.${s.infoShown?'':' 원두 정보는 진행자가 공개하면 보입니다.'}</p></div>`;
+ h+=gh('샘플 비교 · 중앙값')+`<div class="grp plain"><div class="scroll"><table><thead><tr><th>항목</th>${SM.map(x=>`<th class="num">${esc(x.code)}${s.infoShown&&x.info?'<br>'+esc(x.info):''}</th>`).join('')}</tr></thead><tbody>
+ ${CLK.map(k=>`<tr><td>${CLA[k][0]}</td>${C.map(c=>`<td class="num">${f2(amd[c+k])}</td>`).join('')}</tr>`).join('')}
+ <tr><td>최종 점수</td>${C.map(c=>`<td class="num">${f2(md[c])}</td>`).join('')}</tr><tr><td>응답 수</td>${C.map(c=>`<td class="num">${cupS(c).length}명</td>`).join('')}</tr></tbody></table></div></div>
+ <div style="height:20px"></div><div class="grp"><button class="cell tint" data-act="copy">엑셀용으로 전체 응답 복사</button></div><p class="ft" id="copyst">탭으로 구분된 표라 엑셀 A1 셀에 그대로 붙여 넣으면 됩니다.</p>
+ <div class="grp" style="margin-top:8px"><textarea id="copybox" hidden readonly aria-label="복사할 응답"></textarea></div>`;
+ return h;
+}
+function tsvCls(s){
+ const IK=[['idr','드라이 강도'],['ibr','브레이크 강도'],['iac','산미 강도'],['ibo','바디 정도']];
+ const head=['세션','날짜','샘플','원두 정보','참가자',...CLK.map(k=>CLA[k][1]),...CUPR.map(r=>r[2]),'테인트 컵','폴트 컵','결점 종류','총점','결점','최종 점수',...IK.map(x=>x[1]),'향 노트','맛 노트','메모','완료'];
+ const clean=v=>String(v??'').replace(/[\t\r\n]+/g,' ');const rows=[head];
+ const notes=L=>(L||[]).map(id=>LEAF[id]?.ko).filter(Boolean).join(', ');
+ s.samples.forEach(x=>Object.keys(resp).forEach(u=>{const o=resp[u]?.s?.[x.code];if(!hasAny(o))return;const n=o.n||{},r=clsScore(o);
+  rows.push([s.title,s.date,x.code,s.infoShown?x.info:'',nm(u),...CLK.map(k=>typeof o[k]==='number'?o[k]:''),...CUPR.map(([k])=>10-2*(Array.isArray(o[k])?o[k].length:0)),+o.tn||0,+o.fn||0,o.dk?CDKN[o.dk]:'',r?r.total:'',r?r.def:'',r?r.s:'',...IK.map(([k])=>o[k]||''),notes(o.wa),notes(o.wf),SECS_C.map(z=>n[z.note]?z.s+': '+n[z.note]:'').filter(Boolean).join(' / '),o.done?'Y':''])}));
+ return rows.map(r=>r.map(clean).join('\t')).join('\n');
+}
+
+function tsvAff(s){
+ const head=['세션','날짜','목적','샘플','원두 정보','참가자',...AFK.map(k=>AT[k].en),'다른 컵','결점 컵','결점 종류','컵 점수','점수 이유','완료'];
+ const clean=v=>String(v??'').replace(/[\t\r\n]+/g,' ');const rows=[head];
+ s.samples.forEach(x=>Object.keys(resp).forEach(u=>{const o=resp[u]?.s?.[x.code];if(!hasAny(o))return;const n=o.n||{},r=affScore(o);
+  rows.push([s.title,s.date,s.purpose||'',x.code,s.infoShown?x.info:'',nm(u),...AFK.map(k=>typeof o[k]==='number'?o[k]:''),(o.nu||[]).join(' '),(o.dc||[]).join(' '),o.dt?DEFN[o.dt]+' '+o.dt:'',r?r.s:'',SECS_A.map(z=>n[z.note]?z.s+': '+n[z.note]:'').filter(Boolean).join(' / '),o.done?'Y':''])}));
+ return rows.map(r=>r.map(clean).join('\t')).join('\n');
+}
+
+const seqBg=p=>`color-mix(in oklab, var(--seqc) ${Math.round(8+67*p)}%, var(--card))`;
+const divBg=d=>{const p=Math.min(1,Math.abs(d)/3);return `color-mix(in oklab, var(${d<0?'--lo':'--hi'}) ${Math.round(70*p)}%, var(--mid))`};
+const shortNm=u=>u===myId?'나':(names[u]||'참가자');
+function teamU(s){return Object.keys(resp).filter(u=>s.samples.some(x=>hasAny(resp[u]?.s?.[x.code])))}
+function hiUser(s){if(hiU==='')return null;const U=teamU(s);return hiU&&U.includes(hiU)?hiU:(U.includes(myId)?myId:null)}
+function calV(s){
+ const U=teamU(s),hi=hiUser(s),SM=s.samples,C=SM.map(x=>x.code),K=ATTR.map(a=>a[0]);
+ const rn=u=>names[u]||(u===myId?'나':'참가자');
+ if(U.length<2)return `<div style="height:12px"></div><div class="grp"><div class="cell"><span class="tx"><span class="t1">비교하려면 2명 이상의 평가가 필요합니다</span><span class="t2">지금 평가한 사람은 ${U.length}명입니다.</span></span></div></div>`+compareV(s);
+ const sc=(u,c,k)=>{const v=resp[u]?.s?.[c]?.[k];return typeof v==='number'?v:null};
+ const vals=(c,k)=>U.map(u=>[u,sc(u,c,k)]).filter(x=>x[1]!=null);
+ const spread={},md={};C.forEach(c=>K.forEach(k=>{const v=vals(c,k).map(x=>x[1]);spread[c+k]=v.length>1?Math.max(...v)-Math.min(...v):null;md[c+k]=median(v)}));
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const aS=K.map(k=>({k,ko:AT[k].ko,v:avg(C.map(c=>spread[c+k]).filter(x=>x!=null))})).filter(x=>x.v!=null);
+ const bias=U.map(u=>K.map(k=>{const d=[];C.forEach(c=>{const v=sc(u,c,k);if(v==null)return;const o=vals(c,k).filter(x=>x[0]!==u).map(x=>x[1]);if(o.length>=2)d.push(v-median(o))});return d.length?avg(d):null}));
+ const rangeOf=u=>{const v=[];C.forEach(c=>K.forEach(k=>{const x=sc(u,c,k);if(x!=null)v.push(x)}));return v.length?[Math.min(...v),Math.max(...v),v.length]:null};
+ let worst=null;C.forEach(c=>K.forEach(k=>{const r=spread[c+k];if(r!=null&&(!worst||r>worst.r))worst={c,k,r}}));
+ if(!aS.length||!worst)return compareV(s);
+ const best=[...aS].sort((a,b)=>a.v-b.v)[0],wa=[...aS].sort((a,b)=>b.v-a.v)[0];
+ const full=C.length*K.length*.6,nFull=U.filter(u=>(rangeOf(u)?.[2]||0)>=full).length;
+ const bean=x=>s.infoShown&&x.info?x.info:'샘플 '+x.code;
+ const sel=rSel&&spread[rSel.c+rSel.k]!=null?rSel:worst;
+ const AX='<div class="r-axis"><span></span><div><span>0</span><span>5</span><span>10</span><span>15</span></div><span></span></div>';
+ const strip=(c,k)=>{const v=vals(c,k),m=md[c+k];return `<div class="r-trk">${m!=null?`<span class="r-med" style="left:${m/15*100}%"></span>`:''}${v.map(([u,x])=>`<span class="r-dot${u===hi?' me':''}" style="left:${x/15*100}%" title="${esc(rn(u))} ${fmt(x)}"></span>`).join('')}</div>`};
+ const hasRef=s.infoShown&&SM.some(x=>x.ref);
+ let h=`<div class="rp"><header class="r-top"><p class="r-kick">${esc(String(s.title||'커핑').replace(s.date||'\u0000','').trim()||'커핑')} · ${dateK(s.date)} · 샘플 ${C.length}개 · ${U.length}명</p>
+ <h1>${jb(best.ko,'은','는')} 잘 맞았고, ${jb(wa.ko,'은','는')} 많이 갈렸습니다</h1>
+ <p class="r-lede">항목별 평균 점수 차이가 ${best.ko} ${fmt(best.v)}점, ${wa.ko} ${fmt(wa.v)}점입니다. 가장 크게 갈린 칸은 ${esc(worst.c)}의 ${roW(AT[worst.k].ko)}, ${fmt(worst.r)}점 차이가 났습니다.</p></header>`;
+ h+=`<div class="r-stats">${[[fmt(best.v)+'점','가장 잘 맞은 항목',best.ko],[fmt(wa.v)+'점','가장 갈린 항목',wa.ko],[fmt(worst.r)+'점','가장 큰 차이',esc(worst.c)+' '+AT[worst.k].ko]].map(([b,a,c])=>`<div class="r-st"><b>${b}</b><span>${a}<br>${c}</span></div>`).join('')}</div>`;
+ h+=`<div class="r-who"><p>이름을 누르면 그 사람의 점수가 모든 차트에서 파랗게 표시됩니다.</p><div class="r-chips" role="group" aria-label="참가자 강조"><button class="r-chip" data-act="hiu" data-u="" aria-pressed="${hi===null}">전체</button>${U.map(u=>`<button class="r-chip" data-act="hiu" data-u="${esc(u)}" aria-pressed="${u===hi}">${esc(rn(u))}</button>`).join('')}</div></div>`;
+ // spread map
+ let g='<span></span>'+C.map(c=>`<span class="r-gh">${esc(c)}</span>`).join('');
+ K.forEach(k=>{g+=`<span class="r-gl" title="${AT[k].ko}">${AB[k][1]}</span>`+C.map(c=>{const r=spread[c+k];if(r==null)return '<span class="r-cell na">–</span>';return `<button class="r-cell" data-act="cel" data-c="${esc(c)}" data-k="${k}" aria-pressed="${sel.c===c&&sel.k===k}" aria-label="${esc(c)} ${AT[k].ko} 점수 차이 ${fmt(r)}점" style="background:${seqBg(Math.min(1,r/9))}">${fmt(r)}</button>`}).join('')});
+ const sv=vals(sel.c,sel.k).sort((a,b)=>b[1]-a[1]),sm=SM[C.indexOf(sel.c)],sko=AT[sel.k].ko;
+ h+=`<section class="r-sec"><h2>어디서 점수가 갈렸나</h2><p class="r-sub">칸의 숫자는 같은 컵에서 가장 높게 준 사람과 가장 낮게 준 사람의 차이입니다. 진할수록 많이 갈렸습니다. 칸을 누르면 누가 몇 점을 줬는지 보입니다.</p>
+ <div class="r-card"><div class="r-grid" style="grid-template-columns:76px repeat(${C.length},minmax(0,1fr))">${g}</div>
+ <div class="r-scale"><span>잘 맞음</span><i style="background:linear-gradient(to right,${seqBg(0)},${seqBg(1)})"></i><span>많이 갈림</span></div>
+ <div class="r-detail"><h3>${esc(sel.c)} ${s.infoShown&&sm.info?esc(sm.info)+' ':''}· ${sko}</h3>${AX}<div class="r-dr"><b>${sko}</b>${strip(sel.c,sel.k)}<span class="r-mv">${fmt(md[sel.c+sel.k])}</span></div>
+ <p class="r-names">${sv.map(([u,x])=>`<span><b class="${u===hi?'me':''}">${esc(rn(u))}</b> ${fmt(x)}</span>`).join(' · ')}</p></div></div></section>`;
+ // bias
+ let b='<span></span>'+K.map(k=>`<span class="r-gh" title="${AT[k].ko}">${AB[k][0]}</span>`).join('');
+ U.forEach((u,i)=>{const r=rangeOf(u);b+=`<span class="r-gl"${u===hi?' style="color:var(--tint)"':''}>${esc(rn(u))}<small>${r?fmt(r[0])+'–'+fmt(r[1]):''}</small></span>`+K.map((k,j)=>{const d=bias[i][j];if(d==null)return '<span class="r-cell na">–</span>';return `<span class="r-cell" title="${esc(rn(u))} ${AT[k].ko} ${d>0?'+':''}${fmt(d)}" style="background:${divBg(d)}${u===hi?';box-shadow:0 0 0 2px var(--tint)':''}">${d>0?'+':''}${fmt(d)}</span>`}).join('')});
+ const lines=U.map((u,i)=>{const r=rangeOf(u);if(!r)return '';const bb=bias[i].map((d,j)=>[d,AT[K[j]].ko]).filter(x=>x[0]!=null&&Math.abs(x[0])>=1.5).sort((a,c)=>Math.abs(c[0])-Math.abs(a[0]));
+  const parts=bb.slice(0,2).map(([d,ko])=>`${jb(ko,'을','를')} ${fmt(Math.abs(d))}점 ${d>0?'높게':'낮게'}`);const w=r[1]-r[0];
+  const sp=w<=4?`점수를 ${fmt(r[0])}~${fmt(r[1])}점 사이에만 써서 컵 사이 차이가 작게 기록됩니다`:w>=10?`${fmt(r[0])}~${fmt(r[1])}점까지 넓게 씁니다`:'';
+  const t=[parts.length?parts.join(', ')+' 주는 편입니다':'',sp].filter(Boolean).join('. ');
+  return t?`<p class="r-memo"><b${u===hi?' style="color:var(--tint)"':''}>${esc(rn(u))}</b> ${esc(t)}.${r[2]<full?' 일부 항목만 입력했습니다.':''}</p>`:''}).join('');
+ h+=`<section class="r-sec"><h2>사람마다 기울기가 다릅니다</h2><p class="r-sub">다른 사람들의 중앙값과 비교해 평균 몇 점 높게(빨강) 또는 낮게(파랑) 줬는지입니다. 틀렸다는 뜻이 아니라 팀 기준과의 거리입니다. 이름 아래 숫자는 그 사람이 실제로 쓴 점수 범위입니다.</p>
+ <div class="r-card"><div class="r-grid" style="grid-template-columns:64px repeat(${K.length},minmax(0,1fr))">${b}</div>
+ <div class="r-scale"><span>팀보다 낮게</span><i style="background:linear-gradient(to right,${divBg(-3)},var(--mid),${divBg(3)})"></i><span>팀보다 높게</span></div>${lines?`<div class="r-detail">${lines}</div>`:''}</div></section>`;
+ // ranking
+ h+=`<section class="r-sec"><h2>팀이 합의한 강도 순서</h2><p class="r-sub">항목마다 팀 중앙값이 높은 컵부터 놓았습니다. 이름을 고르면 그 사람의 점수가 파란 숫자로 옆에 붙습니다. 다음 커핑의 기준점으로 쓰세요. 빨간 테두리는 그 칸에서 의견 차이가 6점 이상이었다는 뜻입니다.</p>
+ <div class="r-card">${K.map(k=>{const o=C.map(c=>[c,md[c+k],spread[c+k]]).filter(x=>x[1]!=null).sort((a,c)=>c[1]-a[1]);
+  return `<div class="r-rk"><b>${AT[k].ko}</b><div class="r-rl">${o.map(([c,m,r])=>`<button data-act="rjump" data-c="${esc(c)}" class="${r>=6?'split':''}">${esc(c)}<small>${fmt(m)}</small>${hi&&sc(hi,c,k)!=null?`<small class="mine">${fmt(sc(hi,c,k))}</small>`:''}</button>`).join('')}</div></div>`}).join('')}</div></section>`;
+ // cups
+ const cups=SM.map(x=>{const c=x.code;
+  const rs=U.map(u=>[u,resp[u]?.s?.[c]]).filter(z=>z[1]&&K.some(k=>typeof z[1][k]==='number'));const n=rs.length;
+  let big=null;K.forEach(k=>{const r=spread[c+k];if(r!=null&&(!big||r>big.r))big={k,ko:AT[k].ko,r}});
+  let q='';if(big&&big.r>=3){const v=vals(c,big.k).sort((a,z)=>z[1]-a[1]);const top=v[0],lo=v[v.length-1];q=`<p class="r-q">${big.ko}에서 ${fmt(big.r)}점이 갈렸습니다. ${esc(rn(top[0]))} ${fmt(top[1])}점, ${esc(rn(lo[0]))} ${fmt(lo[1])}점. 각자 무엇을 ${roW(big.ko)} 느꼈는지 이야기해 보세요.</p>`}
+  const rows=K.map(k=>`<div class="r-dr"><b>${AB[k][1]}</b>${strip(c,k)}<span class="r-mv">${fmt(md[c+k])}</span></div>`).join('');
+  const catN={},leafN={},leafMe=new Set(),hiO=hi?resp[hi]?.s?.[c]||{}:{};
+  rs.forEach(([u,o])=>{const ids=new Set([...(o.wa||[]),...(o.wf||[])]);const cs=new Set();ids.forEach(id=>{const l=LEAF[id];if(!l)return;cs.add(l.cat);leafN[id]=(leafN[id]||0)+1;if(u===hi)leafMe.add(id)});cs.forEach(z=>catN[z]=(catN[z]||0)+1)});
+  const cats=WHEEL.map(w=>w.id).filter(z=>catN[z]).sort((a,z)=>catN[z]-catN[a]);
+  const leaves=Object.keys(leafN).filter(id=>!/^c-/.test(id)).sort((a,z)=>leafN[z]-leafN[a]).slice(0,10);
+  const tally=(key,L)=>{const t={};rs.forEach(([u,o])=>(o[key]||[]).forEach(z=>t[z]=(t[z]||0)+1));return Object.entries(t).sort((a,z)=>z[1]-a[1]).map(([z,v])=>`<span class="r-tag${(hiO[key]||[]).includes(z)?' me':''}">${esc(L[z]?.[1]||z)} <small>${v}명</small></span>`).join('')};
+  const mt=tally('mt',TN),cm=tally('cm',MN);
+  const memos=rs.map(([u,o])=>[u,SECS.map(z=>(o.n||{})[z.note]).filter(t=>t&&t.trim()).map(t=>t.trim()).join(' / ')]).filter(z=>z[1]).map(([u,t])=>`<p class="r-memo"><b>${esc(rn(u))}</b> ${esc(t)}</p>`).join('');
+  return `<article class="r-samp" id="cup-${esc(c)}"><div class="r-code">${esc(c)}${x.roast&&x.roast!=='미기재'?' · '+esc(x.roast):''} · ${n}명 응답</div><h3>${esc(bean(x))}</h3>
+  ${s.infoShown&&x.ref?`<p class="r-ref"><b>흔히 이야기되는 특징</b> ${esc(x.ref)}</p>`:''}
+  ${n?AX+rows+q:'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
+  ${cats.length?`<div class="r-h4">팀이 고른 계열</div>${cats.map(z=>`<div class="r-cb"><span>${esc(CNAME[z][0])}</span><span class="r-bar"><i style="width:${catN[z]/n*100}%;background:${WCAT[z].c}"></i></span><span>${catN[z]}/${n}</span></div>`).join('')}`:''}
+  ${leaves.length?`<div class="r-h4">구체적인 노트</div><div class="r-tags">${leaves.map(id=>`<span class="r-tag${leafMe.has(id)?' me':''}"><i style="background:${LEAF[id].col}"></i>${esc(LEAF[id].ko)}${leafN[id]>1?` <small>${leafN[id]}명</small>`:''}</span>`).join('')}</div>`:''}
+  ${mt?`<div class="r-h4">기본 맛</div><div class="r-tags">${mt}</div>`:''}
+  ${cm?`<div class="r-h4">질감</div><div class="r-tags">${cm}</div>`:''}
+  ${memos?`<div class="r-h4">메모</div>${memos}`:''}</article>`}).join('');
+ h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">점은 한 사람의 점수, 회색 막대는 팀 중앙값, 오른쪽 숫자도 중앙값입니다. 노트는 향과 맛에서 고른 것을 합쳐 몇 명이 골랐는지 셌습니다.</p>
+ <div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
+ <p class="r-foot">점수 차이는 같은 컵 안에서 가장 높은 점수와 가장 낮은 점수의 차이입니다. 사람별 기울기는 그 사람을 뺀 나머지 사람들의 중앙값과 비교했습니다.${U.length-nFull?` ${U.length-nFull}명은 일부 항목만 입력해 입력한 항목만 계산했습니다.`:''}${hasRef?' 컵 설명의 "흔히 이야기되는 특징"은 품종·가공에 대한 일반적인 경향이고, 이 로트를 측정한 값이 아닙니다.':''}${s.infoShown?'':' 원두 정보는 진행자가 공개하면 보입니다.'}</p></div>`;
+ return h+compareV(s);
+}
+
+
+const median=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length?(b.length%2?b[m]:(b[m-1]+b[m])/2):null};
+function people(code){return Object.keys(resp).filter(u=>hasAny(resp[u]?.s?.[code])).map(u=>({u,o:resp[u].s[code]}))}
+function cnt(P,set,id){return P.filter(p=>Array.isArray(p.o[set])&&p.o[set].includes(id)).length}
+function points(P){
+ const out=[];if(P.length<2)return out;
+ ATTR.map(([k])=>{const v=P.filter(p=>typeof p.o[k]==='number');if(v.length<2)return null;const lo=v.reduce((a,b)=>b.o[k]<a.o[k]?b:a),hi=v.reduce((a,b)=>b.o[k]>a.o[k]?b:a);return {k,gap:hi.o[k]-lo.o[k],lo,hi}})
+ .filter(x=>x&&x.gap>=2).sort((a,b)=>b.gap-a.gap).slice(0,3)
+ .forEach(x=>out.push(`<div class="pt"><div class="k">${AT[x.k].ko} 강도</div><div class="big">${fmt(x.gap)}<small>차이</small></div><div class="d">${esc(nm(x.lo.u))} ${fmt(x.lo.o[x.k])} · ${esc(nm(x.hi.u))} ${fmt(x.hi.o[x.k])}</div></div>`));
+ const N=P.length;
+ [['ca','향'],['cf','맛']].forEach(([set,lab])=>CATA.forEach(([id,ko])=>{const c=cnt(P,set,id);if(c>0&&c<N&&c/N>=.25&&c/N<=.75&&out.length<6){const who=P.filter(p=>(p.o[set]||[]).includes(id)).map(p=>nm(p.u)).join(', ');out.push(`<div class="pt"><div class="k">${lab} · ${ko}</div><div class="big">${c}/${N}<small>명</small></div><div class="d">${esc(who)}</div></div>`)}}));
+ return out;
+}
+function resV(){
+ const s=SESS();
+ if(!s.revealed)return `<div style="height:20px"></div><div class="grp"><div class="cell"><span class="tx"><span class="t1">결과는 진행자가 공개하면 열립니다</span><span class="t2">지금 ${pplIds().length}명이 참여 중입니다. 다른 사람의 평가는 공개 전까지 보이지 않습니다.</span></span></div></div>`;
+ return isAffS(s)?affResV(s):isClsS(s)?clsResV(s):calV(s);
+}
+function compareV(s){
+ const cols=s.samples.map(x=>({x,P:people(x.code)}));
+ const top=(P,set)=>CATA.map(([id,ko])=>[ko,cnt(P,set,id)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]+' '+a[1]).join(', ')||'–';
+ return gh('샘플 비교 · 중앙값')+`<div class="grp plain"><div class="scroll"><table><thead><tr><th>항목</th>${cols.map(c=>`<th class="num">${esc(c.x.code)}${s.infoShown&&c.x.info?'<br>'+esc(c.x.info):''}</th>`).join('')}</tr></thead><tbody>
+ ${ATTR.map(([k,ko])=>`<tr><td>${ko}</td>${cols.map(c=>`<td class="num">${fmt(median(c.P.filter(p=>typeof p.o[k]==='number').map(p=>p.o[k])))}</td>`).join('')}</tr>`).join('')}
+ <tr><td>향 상위 계열</td>${cols.map(c=>`<td>${esc(top(c.P,'ca'))}</td>`).join('')}</tr><tr><td>맛 상위 계열</td>${cols.map(c=>`<td>${esc(top(c.P,'cf'))}</td>`).join('')}</tr>
+ <tr><td>응답 수</td>${cols.map(c=>`<td class="num">${c.P.length}명</td>`).join('')}</tr></tbody></table></div></div>
+ <div style="height:20px"></div><div class="grp"><button class="cell tint" data-act="copy">엑셀용으로 전체 응답 복사</button></div><p class="ft" id="copyst">탭으로 구분된 표라 엑셀 A1 셀에 그대로 붙여 넣으면 됩니다.</p>
+ <div class="grp" style="margin-top:8px"><textarea id="copybox" hidden readonly aria-label="복사할 응답"></textarea></div>`;
+}
+function tsv(s){
+ if(isAffS(s))return tsvAff(s);
+ if(isClsS(s))return tsvCls(s);
+ const head=['세션','날짜','샘플','원두 정보','참가자',...ATTR.map(a=>a[2]),'향 CATA','맛 CATA','Main Tastes','Mouthfeel CATA','휠(향)','휠(맛)','메모','완료'];
+ const nmz=(set,ids)=>(ids||[]).map(i=>set==='mt'?TN[i]?.[2]:set==='cm'?MN[i]?.[2]:set==='w'?LEAF[i]?.en:CNAME[i]?.[1]).filter(Boolean).join(', ');
+ const clean=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
+ const rows=[head];
+ s.samples.forEach(x=>people(x.code).forEach(p=>{const o=p.o,n=o.n||{};rows.push([s.title,s.date,x.code,s.infoShown?x.info:'',nm(p.u),...ATTR.map(a=>typeof o[a[0]]==='number'?o[a[0]]:''),nmz('c',o.ca),nmz('c',o.cf),nmz('mt',o.mt),nmz('cm',o.cm),nmz('w',o.wa),nmz('w',o.wf),SECS.map(z=>n[z.note]?z.t+': '+n[z.note]:'').filter(Boolean).join(' / '),o.done?'Y':''])}));
+ return rows.map(r=>r.map(clean).join('\t')).join('\n');
+}
+
+/* ----- host ----- */
+const sampUsed=code=>hasAny(mine[code])||Object.values(resp).some(r=>hasAny(r?.s?.[code]));
+function sampEditV(x,i,s){
+ const d=sDraft,used=x&&sampUsed(x.code),dis=used?' disabled':'';
+ return `<label class="fl"><span>코드</span><input class="fi" id="sd-code" data-sd="code" value="${esc(d.code)}" inputmode="numeric" maxlength="6"${dis}></label>
+ ${used?'<p class="ft" style="padding:0 16px 8px;margin:0">이미 평가가 입력된 샘플이라 코드는 바꿀 수 없습니다. 바꾸면 입력된 평가와 연결이 끊깁니다.</p>':''}
+ <label class="fl"><span>로스팅</span><select class="fi" id="sd-roast" data-sd="roast">${ROASTS.map(r=>`<option${r===d.roast?' selected':''}>${r}</option>`).join('')}</select></label>
+ <label class="fl"><span>원두 정보</span><input class="fi" id="sd-info" data-sd="info" value="${esc(d.info)}" placeholder="예: 케냐 니에리 AA" maxlength="200"></label>
+ <label class="fl"><span>특징 설명</span><input class="fi" id="sd-ref" data-sd="ref" value="${esc(d.ref||'')}" placeholder="선택. 결과 화면 컵 카드에 표시" maxlength="300"></label>
+ ${sMsg?`<p class="ferr">${esc(sMsg)}</p>`:''}
+ <button class="cell tint" data-act="ssave" style="justify-content:center;font-weight:600">${i==='new'?'추가':'저장'}</button>
+ <button class="cell tint" data-act="scancel" style="justify-content:center">취소</button>
+ ${i!=='new'&&s.samples.length>1&&!used?`<button class="cell danger" data-act="sdel">이 샘플 삭제</button>`:''}`;
+}
+function hostV(){
+ const s=SESS();const ppl=pplIds();
+ const swc=(act,on,t1,t2)=>`<button class="cell swc" role="switch" aria-checked="${on}" data-act="${act}"><span class="tx"><span class="t1">${t1}</span><span class="t2">${t2}</span></span><span class="tg" aria-hidden="true"></span></button>`;
+ return gh('진행')+`<div class="grp">${swc('reveal',!!s.revealed,'결과 공개','켜면 참가자 모두의 결과 탭이 열립니다')}${swc('info',!!s.infoShown,'원두 정보 공개','결과와 따로 켤 수 있어 블라인드 토론 뒤에 공개할 수 있습니다')}</div>`+
+ gh('샘플',sEdit===null?'<span class="en" style="font-size:13px">누르면 고칠 수 있습니다</span>':'')+`<div class="grp">${s.samples.map((x,i)=>sEdit===i?sampEditV(x,i,s):`<button class="cell" data-act="sedit" data-i="${i}"><span class="tx"><span class="t1">${esc(x.code)}${x.roast&&x.roast!=='미기재'?' <span class="en">'+esc(x.roast)+'</span>':''}</span><span class="t2">${esc(x.info||'원두 정보 없음')}</span></span>${I_CHEV}</button>`).join('')}${sEdit==='new'?sampEditV(null,'new',s):''}${sEdit===null&&s.samples.length<10?'<button class="cell tint" data-act="sadd">샘플 추가</button>':''}</div>`+
+ gh('참여 현황')+`<div class="grp plain">${ppl.length?`<div class="scroll"><table><thead><tr><th>참가자</th>${s.samples.map(x=>`<th class="num">${esc(x.code)}</th>`).join('')}</tr></thead><tbody>${ppl.map(u=>`<tr><td>${esc(nm(u))}</td>${s.samples.map(x=>{const o=resp[u]?.s?.[x.code];const c=SECS.filter((z,i)=>stepOk(o,i)).length;return `<td class="num">${c===SECS.length?'완료':hasAny(o)?c+'/'+SECS.length+' 단계':'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="cell"><span class="t2" style="margin:0">아직 입력을 시작한 사람이 없습니다.</span></div>'}</div>
+ `+gh('참가 방법')+`<div class="grp"><div class="cell"><span class="tx"><span class="t2" style="margin:0">세션 코드</span><span class="t1" style="font-size:34px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums">${esc(s.code||'예시')}</span></span></div><button class="cell tint" data-act="copylink">참여 링크 복사</button></div>
+ <p class="ft" id="linkst">참가자는 링크를 열고 이름과 이 코드를 입력합니다. 코드를 모르는 사람은 세션을 보거나 점수를 넣을 수 없습니다. 링크는 단톡방에 보내고 코드는 현장에서 불러 주면 가장 안전합니다.</p>
+ <div style="height:28px"></div>`+(confirmDel?`<div class="grp"><div class="cell"><span class="t2" style="margin:0">이 세션과 응답 ${respIds.length}건을 모두 삭제합니다. 되돌릴 수 없습니다.</span></div><button class="cell danger" data-act="delok" style="font-weight:600">삭제</button><button class="cell tint" data-act="delno" style="justify-content:center">취소</button></div>`:`<div class="grp"><button class="cell danger" data-act="del">세션 삭제</button></div>`);
+}
+
+/* ---------- events ---------- */
+function goTo(st,si,k){
+ flush();fresh.clear();const ch=st!==step;step=st;sIdx=si;warn='';fin=false;rstConf=false;render();
+ const h=document.getElementById('ehead'),b=document.getElementById('ebody');if(!h||!b)return;
+ const r=k&&(document.getElementById('r-'+k)||document.getElementById('q-'+k));
+ if(r){const el=r.closest('.att');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-h.offsetHeight-8));return}
+ const want=Math.max(0,b.offsetTop-h.offsetHeight-4);
+ if(ch||window.scrollY>want)window.scrollTo(0,want);
+}
+async function setSess(patch){
+ const s=SESS();if(demo){Object.assign(DEMO.sess,patch);render();return}
+ try{
+  const up={};if('revealed' in patch)up.revealed=!!patch.revealed;if('infoShown' in patch)up.info_shown=!!patch.infoShown;
+  if(patch.samples){up.samples=patch.samples.map(x=>({code:x.code,roast:x.roast||'미기재'}));const info={};patch.samples.forEach(x=>{info[x.code]={info:x.info||'',...(x.ref?{ref:x.ref}:{})}});
+   const r1=await db.from('sample_info').upsert({sid:s.id,info},{onConflict:'sid'});if(r1.error)throw r1.error}
+  const r=await db.from('sessions').update(up).eq('id',s.id).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new Error('denied');
+  Object.assign(s,patch);render();loadSess();
+ }catch(e){msg='변경하지 못했습니다. 진행자 기기인지, 연결이 되어 있는지 확인하세요.';render()}
+}
+document.addEventListener('click',async ev=>{
+ if(Date.now()-noClick<400&&ev.target.closest('.swr>.cell')){ev.preventDefault();return}
+ const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+ if(view==='home'&&hOpen&&a!=='hdel'){hOpen=null;render();return}
+ if(a==='hdel'){hConf=t.dataset.id;hOpen=null;msg='';render();return}
+ if(a==='hdelno'){hConf=null;render();return}
+ if(a==='hdelok'){const id=t.dataset.id;if(hBusy||!db)return;hBusy=true;msg='';render();
+  try{const r=await db.from('sessions').delete().eq('id',id).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new Error('denied');sessions=sessions.filter(x=>x.id!==id);hConf=null}
+  catch(e){msg='삭제하지 못했습니다. 권한이나 연결을 확인하세요.'}
+  hBusy=false;render();return}
+ if(a==='sync'){resync(true);return}
+ if(a==='join'){if(jBusy||!db)return;const name=(jf.name||'').trim(),code=(jf.code||'').replace(/\D/g,'');
+  if(!name){msg='이름을 입력하세요.';render();return}if(code.length!==6){msg='세션 코드 6자리를 입력하세요.';render();return}
+  jBusy=true;msg='';render();
+  try{const {data,error}=await db.rpc('join_session',{p_code:code,p_name:name});if(error)throw error;
+   if(data?.error){msg=ERRS[data.error]||'참여하지 못했습니다.';jBusy=false;render();return}
+   LS.set('name',name);jf.code='';await loadSess();jBusy=false;
+   if(view==='session'&&sid===data.id){openResp();render()}else location.hash='s-'+data.id}
+  catch(e){msg='참여하지 못했습니다. 연결을 확인하세요.';jBusy=false;render()}return}
+ if(a==='copylink'){const s=SESS(),u=location.origin+location.pathname+'#s-'+s.id,st=document.getElementById('linkst');
+  try{await navigator.clipboard.writeText(u);st.textContent='링크를 복사했습니다. 코드 '+(s.code||'')+'는 따로 알려 주세요.'}catch(e){st.textContent=u}return}
+ if(a==='rst'){rstConf=true;render();const el=document.querySelector('[data-act=rstok]');if(el)el.scrollIntoView({block:'center'});return}
+ if(a==='rstno'){rstConf=false;render();return}
+ if(a==='sedit'){const x=SESS().samples[+t.dataset.i];sEdit=+t.dataset.i;sDraft={code:x.code,roast:x.roast||'미기재',info:x.info||'',ref:x.ref||''};sMsg='';render();document.getElementById('sd-info')?.focus();return}
+ if(a==='sadd'){const used=new Set(SESS().samples.map(x=>x.code));let c;do{c=String(100+Math.floor(Math.random()*900))}while(used.has(c));sEdit='new';sDraft={code:c,roast:'미기재',info:'',ref:''};sMsg='';render();return}
+ if(a==='scancel'){sEdit=null;sDraft=null;sMsg='';render();return}
+ if(a==='ssave'||a==='sdel'){const s=SESS(),list=s.samples.map(x=>({...x}));
+  if(a==='sdel'){if(sampUsed(list[sEdit].code)||list.length<2)return;list.splice(sEdit,1)}
+  else{const code=sDraft.code.trim(),i=sEdit;
+   if(!/^[A-Za-z0-9-]{1,6}$/.test(code)){sMsg='코드는 영문과 숫자 6자 이내로 입력하세요.';render();return}
+   if(list.some((x,j)=>j!==i&&x.code===code)){sMsg='다른 샘플과 코드가 겹칩니다.';render();return}
+   const v={code:i!=='new'&&sampUsed(list[i].code)?list[i].code:code,roast:sDraft.roast,info:sDraft.info.trim()};const rf=(sDraft.ref||'').trim();if(rf)v.ref=rf;
+   if(i==='new'){if(list.length>=10)return;list.push(v)}else list[i]=v}
+  sEdit=null;sDraft=null;sMsg='';await setSess({samples:list});return}
+ if(a==='rstok'){if(readOnly)return;mine={};rstConf=false;fin=false;step=0;sIdx=0;warn='';wOpen={wa:null,wf:null};
+  if(!demo&&db&&respReady){dirty=true;await flush()}
+  render();window.scrollTo(0,0);return}
+ if(a==='go'){location.hash=t.dataset.h;if(!t.dataset.h)route();return}
+ if(a==='open'){location.hash='s-'+t.dataset.id;return}
+ if(a==='tab'){flush();tab=t.dataset.t;confirmDel=false;sEdit=null;sDraft=null;sMsg='';render();return}
+ if(a==='samp'){const i=+t.dataset.i;if(i<0||i>=SESS().samples.length)return;goTo(step,i);return}
+ if(a==='step'){goTo(+t.dataset.i,sIdx);return}
+ if(a==='go2'){goTo(+t.dataset.st,+t.dataset.si,t.dataset.k2);return}
+ if(a==='fin'){flush();fin=true;render();window.scrollTo(0,0);return}
+ if(a==='tog'){const o=cs(),set=t.dataset.set,id=t.dataset.id,L2=arr(o,set);const i=L2.indexOf(id);warn='';
+  if(i>=0)L2.splice(i,1);else{if(set==='mt'&&L2.length>=2){warn='기본 맛은 2개까지 고를 수 있습니다. 하나를 해제한 뒤 고르세요.';render();return}L2.push(id)}
+  queueSave();render();return}
+ if(a==='wcat'){const ws=t.dataset.sec;wOpen[ws]=wOpen[ws]===t.dataset.cat?null:t.dataset.cat;render();return}
+ if(a==='leaf'){const o=cs(),ws=t.dataset.set,id=t.dataset.id,L2=arr(o,ws),i=L2.indexOf(id);
+  if(i>=0)L2.splice(i,1);else if(LEAF[id])L2.push(id);
+  o[ws==='wa'?'ca':'cf']=derive(L2);queueSave();render();return}
+ if(a==='rsamp'){rIdx=+t.dataset.i;rCat=null;render();return}
+ if(a==='rview'){rView=t.dataset.v;render();return}
+ if(a==='hiu'){hiU=t.dataset.u;render();return}
+ if(a==='rjump'){const el=document.getElementById('cup-'+t.dataset.c);if(el){const w=document.querySelector('.r-who');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(w?w.offsetHeight:0)-12))}return}
+ if(a==='cel'){rSel={c:t.dataset.c,k:t.dataset.k};render();return}
+ if(a==='rcup'){rIdx=+t.dataset.i;rCat=null;rView='cup';render();const b=document.getElementById('sbody');if(b)window.scrollTo(0,Math.max(0,b.offsetTop-60));return}
+ if(a==='rset'){rSet=t.dataset.s;render();return}
+ if(a==='rcat'){rCat=rCat===t.dataset.cat?null:t.dataset.cat;render();return}
+ if(a==='copy'){const txt=tsv(SESS());const st=document.getElementById('copyst');
+  try{await navigator.clipboard.writeText(txt);st.textContent='복사했습니다. 엑셀 A1 셀에 붙여 넣으세요.'}
+  catch(e){const b=document.getElementById('copybox');b.hidden=false;b.value=txt;b.style.minHeight='160px';b.focus();b.select();st.textContent='자동 복사가 막혔습니다. 아래 상자에서 Ctrl+C(⌘+C)로 복사하세요.'}return}
+ if(a==='reveal'){setSess({revealed:!SESS().revealed});return}
+ if(a==='info'){setSess({infoShown:!SESS().infoShown});return}
+ if(a==='del'){confirmDel=true;render();return}
+ if(a==='delno'){confirmDel=false;render();return}
+ if(a==='delok'){if(demo){confirmDel=false;render();return}
+  try{const r=await db.from('sessions').delete().eq('id',sid).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new Error('denied');sessions=sessions.filter(x=>x.id!==sid);location.hash=''}
+  catch(e){msg='삭제하지 못했습니다. 권한을 확인하세요.';confirmDel=false;render()}return}
+ if(a==='nfmode'){nf.mode=t.dataset.m;render();return}
+ if(a==='nfity'){nf.ity=nf.ity===false;render();return}
+ if(a==='qstep'){if(readOnly)return;const k=t.dataset.k,o=cs(),b=typeof o[k]==='number'?o[k]:8;const v=typeof o[k]==='number'?Math.min(10,Math.max(6,b+(+t.dataset.d)*.25)):8;setQ(k,v,false);queueSave();render();return}
+ if(a==='ity'){if(readOnly)return;const o=cs(),k=t.dataset.k,v=+t.dataset.v;if(o[k]===v)delete o[k];else o[k]=v;queueSave();render();return}
+ if(a==='ccup'){if(readOnly)return;const o=cs(),L=arr(o,t.dataset.set),n=+t.dataset.n,i=L.indexOf(n);if(i>=0)L.splice(i,1);else{L.push(n);L.sort((x,y)=>x-y)}queueSave();render();return}
+ if(a==='cdef'){if(readOnly)return;const o=cs(),k=t.dataset.k,d=+t.dataset.d,tot=(+o.tn||0)+(+o.fn||0),cur=+o[k]||0;if(d>0&&tot>=5)return;const v=Math.max(0,cur+d);if(v)o[k]=v;else delete o[k];if(!(+o.tn||0)&&!(+o.fn||0))delete o.dk;queueSave();render();return}
+ if(a==='cdk'){if(readOnly)return;const o=cs();if(o.dk===t.dataset.v)delete o.dk;else o.dk=t.dataset.v;queueSave();render();return}
+ if(a==='nfp'){nf.purpose=nf.purpose===t.dataset.v?'':t.dataset.v;render();return}
+ if(a==='afv'){if(readOnly)return;const o=cs(),k=t.dataset.k,v=+t.dataset.v,old=o[k];
+  if(typeof old==='number'&&old!==v){o.f0=o.f0||{};if(typeof o.f0[k]!=='number')o.f0[k]=old}
+  if(o.f0&&o.f0[k]===v){delete o.f0[k];if(!Object.keys(o.f0).length)delete o.f0}
+  const was=o.done;o[k]=v;o.done=allOk(o);queueSave();render();return}
+ if(a==='cup'){if(readOnly)return;const o=cs(),set=t.dataset.set,n=+t.dataset.n,L=arr(o,set),i=L.indexOf(n);
+  if(i>=0){L.splice(i,1);if(set==='nu'){const j=arr(o,'dc').indexOf(n);if(j>=0)o.dc.splice(j,1)}}
+  else{L.push(n);L.sort((x,y)=>x-y);if(set==='dc'&&!arr(o,'nu').includes(n)){o.nu.push(n);o.nu.sort((x,y)=>x-y)}}
+  if(!arr(o,'dc').length)delete o.dt;queueSave();render();return}
+ if(a==='dft'){if(readOnly)return;const o=cs();if(o.dt===t.dataset.v)delete o.dt;else o.dt=t.dataset.v;queueSave();render();return}
+ if(a==='addS'){nf.samples.push({code:rcode(),roast:'미기재',info:''});render();return}
+ if(a==='rmS'){nf.samples.splice(+t.dataset.i,1);render();return}
+ if(a==='create'){
+  const codes=nf.samples.map(x=>x.code.trim());
+  if(codes.some(c=>!c)){msg='모든 샘플에 코드를 입력하세요.';render();return}
+  if(new Set(codes).size!==codes.length){msg='샘플 코드가 겹칩니다.';render();return}
+  if(codes.some(c=>!/^[A-Za-z0-9-]{1,6}$/.test(c))){msg='샘플 코드는 영문과 숫자 6자 이내로 입력하세요.';render();return}
+  if(!db){msg='Supabase에 연결되지 않아 세션을 만들 수 없습니다.';render();return}
+  const hname=(nf.hname||'').trim();if(!hname){msg='진행자 이름을 입력하세요.';render();return}
+  if(!nf.hpass){msg='진행자 비밀번호를 입력하세요.';render();return}
+  const body={mode:nf.mode==='aff'?'aff':nf.mode==='cls'?'cls':'desc',purpose:nf.mode==='aff'?(nf.purpose||'').trim().slice(0,60):'',ity:nf.mode==='cls'?nf.ity!==false:true,title:nf.title.trim()||'커핑 '+nf.date,date:nf.date,samples:nf.samples.map(x=>({code:x.code.trim(),roast:x.roast}))};
+  const info={};nf.samples.forEach(x=>{info[x.code.trim()]={info:x.info.trim()}});
+  document.querySelectorAll('[data-act=create]').forEach(b=>b.disabled=true);
+  try{const {data,error}=await db.rpc('create_session',{p_pass:nf.hpass,p_name:hname,p_session:body,p_info:info});if(error)throw error;
+   if(data?.error){msg=ERRS[data.error]||'세션을 만들지 못했습니다.';render();return}
+   LS.set('name',hname);LS.set('hpass',nf.hpass);jf.name=hname;nf=null;await loadSess();location.hash='s-'+data.id}
+  catch(e){msg='세션을 만들지 못했습니다. 연결을 확인하세요.';render()}
+  return}
+});
+document.addEventListener('input',ev=>{
+ const t=ev.target;
+ if(t.dataset.k&&view==='session'){const v=+t.value,c=cs(),was=c.done;c[t.dataset.k]=v;c.done=allOk(c);t.classList.remove('unset');t.parentNode.style.setProperty('--p',v/15*100+'%');const o=document.getElementById('o-'+t.dataset.k);if(o)o.textContent=fmt(v);refreshEval();if(was!==c.done){const sh=document.getElementById('shead');if(sh)sh.innerHTML=headV()}queueSave();return}
+ if(t.dataset.q&&view==='session'){const k=t.dataset.q,v=+t.value,c=cs(),was=c.done;if(!qStart||qStart.k!==k)qStart={k,v:c[k]};c[k]=v;c.done=allOk(c);t.classList.remove('unset');t.parentNode.style.setProperty('--p',(v-6)/4*100+'%');const o=document.getElementById('qo-'+k);if(o){o.classList.remove('un');o.innerHTML=qOut(v,c.f0&&typeof c.f0[k]==='number'?c.f0[k]:null)}refreshEval();if(was!==c.done){const sh=document.getElementById('shead');if(sh)sh.innerHTML=headV()}queueSave();return}
+ if(t.dataset.note&&view==='session'){const o=cs();o.n=o.n||{};o.n[t.dataset.note]=t.value.slice(0,1000);queueSave();return}
+ if(t.dataset.sd&&sDraft){sDraft[t.dataset.sd]=t.value;if(sMsg){sMsg='';document.querySelector('.ferr')?.remove()}return}
+ if(t.dataset.nf&&nf){nf[t.dataset.nf]=t.value;return}
+ if(t.dataset.jf){jf[t.dataset.jf]=t.value;if(msg){msg='';document.querySelector('#app .ft.err')?.remove()}return}
+ if(t.dataset.nfs&&nf){nf.samples[+t.dataset.nfs][t.dataset.f]=t.value;return}
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.q&&view==='session'){const k=t.dataset.q;setQ(k,+t.value,true);qStart=null;queueSave();render();return}if(t.dataset.sd&&sDraft)sDraft[t.dataset.sd]=t.value;if(t.dataset.nfs&&nf)nf.samples[+t.dataset.nfs][t.dataset.f]=t.value});
+document.addEventListener('pointerdown',ev=>{drag=null;if(view!=='home'||hBusy)return;const c=ev.target.closest('.swr>.cell');if(!c)return;const w=c.parentNode;
+ drag={w,c,x:ev.clientX,y:ev.clientY,base:w.classList.contains('on')?-88:0,dx:0,on:false,id:ev.pointerId}});
+document.addEventListener('pointermove',ev=>{if(!drag||ev.pointerId!==drag.id)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
+ if(!drag.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return}if(Math.abs(dx)<10)return;drag.on=true;drag.w.classList.add('drag');try{drag.c.setPointerCapture(ev.pointerId)}catch(e){}}
+ drag.dx=dx;drag.c.style.transform=`translateX(${Math.min(0,Math.max(-120,drag.base+dx))}px)`});
+const endDrag=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.on)return;noClick=Date.now();
+ const open=d.base+d.dx<-44,id=d.w.dataset.id;d.w.classList.remove('drag');d.c.style.transform='';
+ document.querySelectorAll('.swr').forEach(e=>{const on=open&&e===d.w;e.classList.toggle('on',on);e.querySelector('.sdel').tabIndex=on?0:-1});
+ hOpen=open?id:null};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('touchstart',ev=>{swipe=null;if(view!=='session'||tab!=='eval'||ev.touches.length!==1)return;const t=ev.target;if(t.closest('input,textarea,select,.scroll,.ehead,.dock'))return;if(!t.closest('#ebody'))return;swipe={x:ev.touches[0].clientX,y:ev.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',ev=>{if(!swipe)return;const p=ev.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;const n=SESS()?.samples.length||0,i=sIdx+(dx<0?1:-1);if(i>=0&&i<n)goTo(step,i)},{passive:true});
+window.addEventListener('hashchange',route);
+window.addEventListener('pagehide',flush);
+
+/* ---------- live sync (Supabase) ---------- */
+async function loadSess(){
+ if(!db)return;
+ let a,b;
+ try{[a,b]=await Promise.all([db.from('sessions').select('*').order('created_at',{ascending:false}).limit(300),db.from('sample_info').select('sid,info')])}catch(e){a={error:e}}
+ if(a.error){sessReady=true;syncFail();soft();return}
+ const inf={};((b&&!b.error&&b.data)||[]).forEach(r=>{inf[r.sid]=r.info||{}});
+ sessions=(a.data||[]).map(v=>({id:v.id,code:v.code,host:v.host,title:v.title,date:v.date,...(v.mode==='aff'||v.mode==='cls'?{mode:v.mode}:{}),purpose:v.purpose||'',ity:v.ity!==false,revealed:!!v.revealed,infoShown:!!v.info_shown,created:Date.parse(v.created_at),
+  samples:(Array.isArray(v.samples)?v.samples:[]).filter(x=>x&&x.code!=null).map(x=>{const i=(inf[v.id]||{})[x.code]||{};return {code:String(x.code),roast:String(x.roast||''),info:String(i.info||''),...(i.ref?{ref:String(i.ref)}:{})}})}));
+ sessReady=true;synced('s');soft();
+}
+const lt={};
+function later(k){clearTimeout(lt[k]);lt[k]=setTimeout(()=>{if(k==='s')loadSess();else if(view==='session'&&sid&&!demo)loadResp()},400)}
+function live(){
+ if(chan){db.removeChannel(chan);chan=null}
+ chan=db.channel('cupping-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'sessions'},()=>later('s'))
+  .on('postgres_changes',{event:'*',schema:'public',table:'sample_info'},()=>later('s'))
+  .on('postgres_changes',{event:'*',schema:'public',table:'members'},()=>later('r'))
+  .on('postgres_changes',{event:'*',schema:'public',table:'responses'},()=>later('r'))
+  .subscribe();
+ clearInterval(pollT); // safety net in case the live channel drops
+ pollT=setInterval(()=>{if(document.visibilityState!=='visible'||demo||syncing)return;if(view==='session'&&sid)loadResp();else loadSess()},20000);
+}
+function resync(loud){ // reload everything; unsaved edits are flushed first and kept
+ if(!db||demo||syncing||dbState!=='ok')return;
+ flush();syncing=true;syncLoud=!!loud;syncErr=false;if(loud)syncMsg='';
+ syncPend=new Set(['s']);if(view==='session'&&sid)syncPend.add('r');
+ clearTimeout(syncT);syncT=setTimeout(syncFail,10000);soft();
+ loadSess();if(syncPend.has('r'))openResp(respReady);
+}
+function synced(k){if(!syncing)return;syncPend.delete(k);if(syncPend.size)return;
+ clearTimeout(syncT);syncing=false;const d=new Date();if(syncLoud)syncMsg=`${pad(d.getHours())}:${pad(d.getMinutes())}에 최신 상태로 맞췄습니다.`;syncErr=false;soft()}
+function syncFail(){if(!syncing)return;clearTimeout(syncT);syncing=false;syncErr=true;syncMsg='최신 내용을 받지 못했습니다. 연결을 확인한 뒤 다시 눌러 주세요.';soft()}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){hiddenAt=Date.now();flush();return}
+ if(hiddenAt&&Date.now()-hiddenAt>20000)resync(false);
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.jf){ev.preventDefault();document.querySelector('.btn[data-act=join]')?.click()}});
+
+/* ---------- boot ---------- */
+route();
+(async()=>{
+ const C=window.CUPPING_CONFIG||{};
+ if(!window.supabase||!/^https:\/\/.+/.test(C.url||'')||!C.anonKey||/여기에/.test(C.anonKey)){dbState='none';render();return}
+ let sb;
+ try{sb=window.supabase.createClient(C.url.trim(),C.anonKey.trim(),{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cupping-auth'}});
+  let {data}=await sb.auth.getSession();let session=data?.session;
+  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  realId=session.user.id}
+ catch(e){dbState='auth';dbErr=e?.message||'';render();return}
+ db=sb;dbState='ok';canWrite=true;
+ if(!demo)myId=realId;
+ live();
+ await loadSess();
+ if(view==='session'&&!demo)openResp();
+ render();
+})();
+}
+</script>
+</body>
+</html>
