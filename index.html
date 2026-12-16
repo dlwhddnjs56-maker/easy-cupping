@@ -1344,7 +1344,7 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('input',ev=>{
  const t=ev.target;
- if(t.dataset.k&&view==='session'){const v=+t.value,c=cs(),was=c.done;c[t.dataset.k]=v;c.done=allOk(c);t.classList.remove('unset');t.parentNode.style.setProperty('--p',v/15*100+'%');const o=document.getElementById('o-'+t.dataset.k);if(o)o.textContent=fmt(v);refreshEval();if(was!==c.done){const sh=document.getElementById('shead');if(sh)sh.innerHTML=headV()}queueSave();return}
+ if(t.dataset.k&&view==='session'){const v=+t.value,c=cs(),was=c.done;c[t.dataset.k]=v;c.done=allOk(c);t.classList.remove('unset');t.parentNode.style.setProperty('--p',v/15*100+'%');const o=document.getElementById('o-'+t.dataset.k);if(o){o.textContent=fmt(v);o.classList.remove('un')}refreshEval();if(was!==c.done){const sh=document.getElementById('shead');if(sh)sh.innerHTML=headV()}queueSave();return}
  if(t.dataset.q&&view==='session'){const k=t.dataset.q,v=+t.value,c=cs(),was=c.done;if(!qStart||qStart.k!==k)qStart={k,v:c[k]};c[k]=v;c.done=allOk(c);t.classList.remove('unset');t.parentNode.style.setProperty('--p',(v-6)/4*100+'%');const o=document.getElementById('qo-'+k);if(o){o.classList.remove('un');o.innerHTML=qOut(v,c.f0&&typeof c.f0[k]==='number'?c.f0[k]:null)}refreshEval();if(was!==c.done){const sh=document.getElementById('shead');if(sh)sh.innerHTML=headV()}queueSave();return}
  if(t.dataset.note&&view==='session'){const o=cs();o.n=o.n||{};o.n[t.dataset.note]=t.value.slice(0,1000);queueSave();return}
  if(t.dataset.sd&&sDraft){sDraft[t.dataset.sd]=t.value;if(sMsg){sMsg='';document.querySelector('.ferr')?.remove()}return}
