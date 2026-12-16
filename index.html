@@ -637,7 +637,7 @@ function homeV(){
   if(past.length)list+=gh('지난 세션')+`<div class="grp">${past.map(row).join('')}</div>`}
  return nav('','',syncBtn()+(can?`<button class="circ" data-act="go" data-h="new" aria-label="새 세션 만들기">${I_PLUS}</button>`:''))+`<h1 class="lt">커핑</h1>${syncLine()}${note}${list}
  ${db?gh('참여')+'<div class="grp"><button class="cell" data-act="go" data-h="join"><span class="tx"><span class="t1">세션 코드로 참여</span><span class="t2">진행자에게 받은 6자리 코드를 입력합니다</span></span>'+I_CHEV+'</button></div>':''}
- ${gh('처음이라면')}<div class="grp"><button class="cell" data-act="go" data-h="demo"><span class="tx"><span class="t1">예시 세션 둘러보기</span><span class="t2">참가자 4명의 결과 화면 미리 보기 · 저장되지 않음</span></span>${I_CHEV}</button></div>
+ ${gh('처음이라면')}<div class="grp"><button class="cell" data-act="go" data-h="demo"><span class="tx"><span class="t1">예시 세션 둘러보기</span><span class="t2">참가자 4명의 결과 화면 미리 보기 · 저장되지 않음</span></span>${I_CHEV}</button><a class="cell" href="guide.html" style="color:inherit;text-decoration:none"><span class="tx"><span class="t1">사용법</span><span class="t2">참가자와 진행자 안내</span></span>${I_CHEV}</a></div>
  <p class="ft">목록에는 내가 만들었거나 코드로 참여한 세션만 보입니다. 같은 휴대폰, 같은 브라우저로 열어야 이어서 평가할 수 있습니다.</p>`;
 }
 function connNote(){

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>팀 커핑 노트 사용법</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sec:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--sep:light-dark(rgba(60,60,67,.22),rgba(84,84,88,.65));--tint:light-dark(#007aff,#0a84ff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:0 auto;padding:12px 0 60px}
+a{color:var(--tint)}
+.back{display:inline-block;padding:10px 16px;text-decoration:none;font-size:17px}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:4px 16px 6px}
+.lede{color:var(--sec);margin:0 16px 8px}
+h2{font-size:13px;font-weight:400;color:var(--sec);margin:26px 32px 7px}
+.card{background:var(--card);border-radius:12px;margin:0 16px;padding:14px 16px}
+.card h3{font-size:17px;margin:0 0 6px}
+.card+.card{margin-top:10px}
+ol,ul{margin:0;padding-left:1.3em}
+li+li{margin-top:6px}
+.note{font-size:14px;color:var(--sec);margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:.5px solid var(--sep);vertical-align:top}
+th{font-size:13px;font-weight:500;color:var(--sec)}
+tr:last-child td{border-bottom:0}
+dt{font-weight:600;margin-top:12px}
+dt:first-child{margin-top:0}
+dd{margin:2px 0 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ 커핑</a>
+<h1>사용법</h1>
+<p class="lede">팀원은 링크와 6자리 코드만 있으면 참여합니다. 회원가입은 없습니다.</p>
+
+<h2>참가자</h2>
+<div class="card">
+<h3>참여하기</h3>
+<ol>
+<li>진행자가 보낸 링크를 엽니다.</li>
+<li>이름과 진행자가 알려 준 6자리 세션 코드를 넣고 참여하기를 누릅니다.</li>
+<li>평가 화면이 열립니다. 입력하는 즉시 자동 저장됩니다.</li>
+</ol>
+<p class="note">나중에 이어서 하려면 같은 휴대폰, 같은 브라우저로 링크를 다시 여세요. 기기를 바꾸면 새 참가자로 들어갑니다.</p>
+</div>
+<div class="card">
+<h3>평가하기</h3>
+<ol>
+<li>위쪽 단계 버튼(향, 맛과 여운, 산미·단맛, 질감)과 그 아래 샘플 코드 버튼으로 이동합니다. 아래쪽 파란 버튼을 누르면 다음 할 곳으로 자동으로 넘어갑니다.</li>
+<li>항목마다 슬라이더로 강도를 매깁니다. 회색 점은 같은 항목에서 내가 다른 샘플에 준 점수입니다.</li>
+<li>향과 맛 단계에서는 플레이버 휠 색 박스를 눌러 노트를 고릅니다. 정확히 모르면 "과일 전반"처럼 넓게 골라도 됩니다.</li>
+<li>메모 칸에는 점수로 남기기 어려운 인상을 적습니다.</li>
+<li>모두 채우면 평가 마치기를 누릅니다. 공개 전까지는 언제든 돌아가 고칠 수 있습니다.</li>
+</ol>
+<p class="note">샘플 코드는 블라인드 번호입니다. 원두 정보와 다른 사람의 점수는 진행자가 공개하기 전까지 보이지 않습니다.</p>
+</div>
+
+<h2>진행자</h2>
+<div class="card">
+<h3>세션 만들기</h3>
+<ol>
+<li>첫 화면 오른쪽 위 + 를 누릅니다.</li>
+<li>평가 방식을 고릅니다.
+ <table>
+ <tr><th>방식</th><th>쓰는 때</th></tr>
+ <tr><td>묘사평가</td><td>무엇이 얼마나 강한지 맞춰 보는 팀 칼리브레이션. 강도 0–15</td></tr>
+ <tr><td>정동평가</td><td>얼마나 좋은지 1–9로 평가하고 컵 점수를 냄. 평가 목적을 함께 정함</td></tr>
+ <tr><td>기존 커핑폼</td><td>SCA 100점 양식. 80점 이상이 스페셜티</td></tr>
+ </table></li>
+<li>내 이름과 진행자 비밀번호를 넣습니다. 비밀번호는 관리자에게 받습니다.</li>
+<li>샘플마다 코드, 로스팅, 원두 정보를 넣고 세션 만들기를 누릅니다. 코드는 자동으로 정해지고 바꿀 수도 있습니다.</li>
+</ol>
+<p class="note">진행자는 세션을 만든 기기와 브라우저로 정해집니다. 커핑 당일에도 같은 기기로 진행하세요.</p>
+</div>
+<div class="card">
+<h3>커핑 진행</h3>
+<ol>
+<li>진행 탭에서 6자리 세션 코드를 확인합니다.</li>
+<li>참여 링크 복사를 눌러 링크를 단톡방에 보내고, 코드는 현장에서 말로 알려 줍니다.</li>
+<li>진행 탭의 참여 현황에서 누가 어디까지 했는지 봅니다.</li>
+<li>모두 끝나면 결과 공개를 켭니다. 블라인드 토론이 끝난 뒤 원두 정보 공개를 켭니다.</li>
+<li>샘플을 누르면 원두 정보와 특징 설명을 고칠 수 있습니다. 이미 점수가 들어간 샘플은 코드를 바꿀 수 없습니다.</li>
+</ol>
+</div>
+<div class="card">
+<h3>결과와 기록</h3>
+<ul>
+<li>결과 탭에서 참가자 이름을 누르면 그 사람의 점수가 모든 차트에서 파랗게 표시됩니다.</li>
+<li>"어디서 점수가 갈렸나"에서 의견이 가장 많이 갈린 항목부터 토론하면 시간이 덜 듭니다.</li>
+<li>색 박스 히트맵의 칸을 누르면 그 샘플·항목의 점수 분포가 열립니다.</li>
+<li>결과 탭 아래 엑셀용으로 전체 응답 복사를 누르고 엑셀 A1 셀에 붙여 넣으면 응답이 표로 들어갑니다.</li>
+<li>다 쓴 세션은 진행 탭 맨 아래 세션 삭제로 지웁니다. 되돌릴 수 없으니 엑셀로 먼저 저장하세요.</li>
+</ul>
+</div>
+
+<h2>자주 묻는 질문</h2>
+<div class="card">
+<dl>
+<dt>첫 화면에 세션이 안 보여요</dt>
+<dd>내가 만들었거나 코드로 참여한 세션만 보입니다. 다른 기기나 브라우저라면 코드로 다시 참여하세요.</dd>
+<dt>"잘못 입력한 횟수가 많아 1시간 동안 막혔습니다"</dt>
+<dd>코드나 진행자 비밀번호를 1시간에 10번 틀리면 막힙니다. 1시간 뒤 다시 시도하세요.</dd>
+<dt>진행자 휴대폰을 잃어버렸어요</dt>
+<dd>그 세션의 공개 설정은 바꿀 수 없습니다. 새 세션을 만들어 다시 진행하세요.</dd>
+<dt>세션 목록이 안 불러와져요</dt>
+<dd>오른쪽 위 새로고침 버튼을 누릅니다. 계속 안 되면 관리자에게 알려 주세요.</dd>
+</dl>
+</div>
+</main>
+</body>
+</html>
