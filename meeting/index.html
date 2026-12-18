@@ -3,96 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#005b45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="회의록">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>회의록</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sec:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--ter:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));--sep:light-dark(rgba(60,60,67,.22),rgba(84,84,88,.65));--fill:light-dark(rgba(120,120,128,.12),rgba(118,118,128,.24));--tint:light-dark(#007aff,#0a84ff);--green:light-dark(#248a3d,#30d158);--red:light-dark(#d70015,#ff453a);--orange:light-dark(#c93400,#ff9f0a)}
+:root{color-scheme:light;--g:#005b45;--g2:#008f69;--mint:#86cab6;--gbg:#e8f3ef;--coral:#ff684d;--coral-d:#d9452b;--cbg:#fff0ec;--bg:#f6f8f8;--card:#fff;--ink:#1a1a1a;--sub:#6b6b6b;--faint:#9a9a9a;--line:#e5e5e5;--line2:#cccccc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
-main{max-width:680px;margin:0 auto;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
-button,input,textarea{font:inherit;color:inherit}
-.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:44px;padding:calc(env(safe-area-inset-top) + 4px) 8px 4px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+main{max-width:640px;margin:0 auto;padding:0 0 calc(48px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:var(--g)}
+/* 상단 바 */
+.nav{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding-top:env(safe-area-inset-top)}
+.nav .in{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 8px 0 12px}
 .nav .sp{flex:1}
-.nav a,.nav button.link{color:var(--tint);text-decoration:none;background:none;border:0;padding:8px;font-size:17px;cursor:pointer}
-h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:2px 16px 10px}
-h2{font-size:13px;font-weight:400;color:var(--sec);margin:24px 32px 7px;text-transform:none}
-.card{background:var(--card);border-radius:12px;margin:0 16px;overflow:hidden}
-.pad{padding:12px 16px}
-.row{display:flex;align-items:center;gap:10px;padding:11px 16px;min-height:44px;color:inherit;text-decoration:none;position:relative}
-.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.nav a,.nav button.link{color:#fff;text-decoration:none;background:none;border:0;padding:8px;font-size:15px;cursor:pointer}
+.nav .brand{font-size:18px;font-weight:700;letter-spacing:-.02em;padding-left:4px}
+.nav .back a::before{content:"‹";font-size:22px;line-height:1;margin-right:6px;position:relative;top:1px}
+h1{font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.03em;color:var(--g);margin:22px 20px 12px}
+h2{font-size:14px;font-weight:700;color:var(--g);margin:26px 20px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 16px;overflow:hidden}
+.pad{padding:14px 16px}
+/* 목록 */
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:52px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
 .row .main{flex:1;min-width:0}
-.row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .s{font-size:14px;color:var(--sec)}
-.chev::after{content:"";width:8px;height:8px;border:solid var(--ter);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:4px}
-.st{font-size:14px;color:var(--sec);white-space:nowrap}
-.st.review{color:var(--orange)}.st.error{color:var(--red)}.st.sent{color:var(--green)}.st.recording{color:var(--red)}
-.note{font-size:14px;color:var(--sec);margin:7px 32px 0}
-.empty{color:var(--sec);text-align:center;padding:28px 16px}
-.btn{display:block;width:calc(100% - 32px);margin:16px;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:600;background:var(--tint);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
-.btn.red{background:var(--red)}
-.btn.sec{background:var(--card);color:var(--tint);font-weight:500}
-.btn.dangerlink{background:none;color:var(--red);font-weight:400}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:13px;color:var(--sub);margin-top:2px}
+.chev::after{content:"";width:7px;height:7px;border:solid var(--line2);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:2px;flex:0 0 auto}
+.st{font-size:12px;font-weight:600;white-space:nowrap;padding:4px 10px;border-radius:20px;background:#f0f0f0;color:var(--sub)}
+.st.review{background:var(--cbg);color:var(--coral-d)}
+.st.error{background:var(--coral-d);color:#fff}
+.st.sent{background:var(--gbg);color:var(--g)}
+.st.recording{background:var(--coral-d);color:#fff}
+.note{font-size:13px;line-height:1.6;color:var(--sub);margin:8px 20px 0}
+.empty{color:var(--faint);text-align:center;padding:32px 16px;margin:0}
+/* 버튼 */
+.btn{display:block;width:calc(100% - 32px);margin:18px 16px;border:1px solid var(--g);border-radius:30px;padding:14px;font-size:16px;font-weight:700;background:var(--g);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn:active{background:var(--g2)}
+.btn.red{background:var(--coral-d);border-color:var(--coral-d)}
+.btn.sec{background:#fff;color:var(--g);font-weight:600}
+.btn.dangerlink{background:none;border-color:transparent;color:var(--coral-d);font-weight:500;font-size:15px}
 .btn:disabled{opacity:.45}
-.btn+.btn{margin-top:-6px}
-.field{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:46px;position:relative}
-.field+.field::before,.field+.ta::before,.ta+.field::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.field label{flex:0 0 auto;min-width:72px}
-.field input{flex:1;min-width:0;border:0;background:none;padding:12px 0;outline:none}
-.field input[type=checkbox]{flex:0 0 auto;width:22px;height:22px;accent-color:var(--green)}
-.ta{position:relative;padding:4px 16px}
-textarea{display:block;width:100%;border:0;background:none;outline:none;resize:vertical;padding:8px 0;min-height:76px;line-height:1.5}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
-.chip{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:16px;padding:6px 12px;background:var(--fill);font-size:15px;cursor:pointer;max-width:100%}
-.chip.on{background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--tint)}
-.chip small{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip .x{color:var(--sec);margin-left:2px}
-.inline{display:flex;gap:8px;padding:8px 16px 12px;flex-wrap:wrap}
-.inline input{flex:1 1 120px;min-width:0;border:0;border-radius:10px;background:var(--fill);padding:10px 12px;outline:none}
-.inline button{border:0;border-radius:10px;background:var(--fill);color:var(--tint);padding:10px 14px;cursor:pointer}
-.big{font-size:56px;font-weight:300;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.02em;margin:26px 0 6px}
-.recdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:middle;animation:blink 1.4s infinite}
+.btn+.btn{margin-top:-8px}
+/* 입력 */
+.field{display:block;padding:12px 16px}
+.field+.field{padding-top:2px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 6px}
+.field input,.ta textarea,.inline input,.ai input,.ag input,.ag textarea{width:100%;border:1px solid var(--line2);border-radius:10px;background:#fff;padding:11px 12px;outline:none}
+.field input:focus,.ta textarea:focus,.inline input:focus,.ai input:focus,.ag input:focus,.ag textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--gbg)}
+.field.check{display:flex;align-items:center;gap:12px}
+.field.check label{flex:1;margin:0;font-size:15px;font-weight:500;color:var(--ink)}
+.field.check input{width:22px;height:22px;padding:0;accent-color:var(--g)}
+.ta{padding:12px 16px}
+textarea{display:block;resize:vertical;min-height:84px;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 4px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:20px;padding:6px 12px;background:#fff;font-size:14px;cursor:pointer;max-width:100%}
+.chip.on{background:var(--gbg);border-color:var(--mint);color:var(--g);font-weight:600}
+.chip small{color:var(--sub);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .x{color:var(--g2);margin-left:2px;font-weight:400}
+.inline{display:flex;gap:8px;padding:10px 16px 16px}
+.inline input{flex:1 1 0;min-width:0}
+.inline input[type=email]{flex-grow:1.6}
+.inline button{border:1px solid var(--g);border-radius:20px;background:#fff;color:var(--g);font-weight:600;padding:10px 16px;cursor:pointer;flex:0 0 auto}
+/* 녹음 */
+.big{font-size:54px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;color:var(--g);margin:34px 0 8px}
+.recdot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--coral);margin-right:12px;vertical-align:middle;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
-.meter{height:6px;border-radius:3px;background:var(--fill);margin:14px 32px 4px;overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
-.center{text-align:center;color:var(--sec);font-size:15px;margin:6px 24px}
-.banner{margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--orange) 14%,var(--card));font-size:15px}
-.banner.err{background:color-mix(in srgb,var(--red) 12%,var(--card))}
-.banner button{margin-top:8px}
-.recbar{display:block;margin:0 16px 4px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--ink);text-decoration:none;font-size:15px}
-.steps{list-style:none;margin:0;padding:6px 0}
-.steps li{display:flex;gap:10px;align-items:center;padding:8px 16px;color:var(--ter)}
-.steps li.done{color:var(--sec)}
-.steps li.now{color:var(--ink);font-weight:600}
-.steps li::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 auto}
-.ai{padding:8px 16px;position:relative}
-.ai+.ai::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.ai input{display:block;width:100%;border:0;background:none;outline:none;padding:5px 0}
-.ai .sub{display:flex;gap:8px}
-.ai .sub input{font-size:15px;color:var(--sec)}
-.ai .del,.ag .del{border:0;background:none;color:var(--red);font-size:14px;padding:4px 0;cursor:pointer}
-.ag{padding:8px 16px;position:relative}
-.ag+.ag::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.ag input{display:block;width:100%;border:0;background:none;outline:none;padding:6px 0;font-weight:600}
-.addrow{display:block;width:100%;border:0;border-top:.5px solid var(--sep);background:none;color:var(--tint);padding:12px 16px;text-align:left;cursor:pointer}
-details.tr summary{padding:12px 16px;cursor:pointer;color:var(--tint);list-style:none}
+.meter{height:8px;border-radius:4px;background:#e9eeed;margin:16px 40px 6px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--g2);transition:width .1s}
+.center{text-align:center;color:var(--sub);font-size:14px;margin:8px 24px}
+.banner{margin:14px 16px 0;padding:14px 16px;border-radius:14px;background:var(--gbg);color:var(--g);font-size:14px;line-height:1.6;border:1px solid #cfe6de}
+.banner.warn,.banner.err{background:var(--cbg);color:#8a2a17;border-color:#ffd3c8}
+.banner .btn{margin:10px 0 0;width:100%}
+.recbar{display:flex;align-items:center;margin:12px 16px 0;padding:11px 16px;border-radius:30px;background:var(--cbg);color:#8a2a17;text-decoration:none;font-size:14px;font-weight:600;border:1px solid #ffd3c8}
+.recbar .recdot{width:10px;height:10px;margin-right:8px}
+/* 진행 단계 */
+.steps{list-style:none;margin:0;padding:10px 0}
+.steps li{display:flex;gap:12px;align-items:center;padding:9px 18px;color:var(--faint);font-size:15px}
+.steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--line2);flex:0 0 auto}
+.steps li.done{color:var(--sub)}
+.steps li.done::before{background:var(--mint);border-color:var(--mint)}
+.steps li.now{color:var(--g);font-weight:700}
+.steps li.now::before{background:var(--g);border-color:var(--g);box-shadow:0 0 0 4px var(--gbg)}
+/* 검토 화면 편집 */
+.ai,.ag{padding:14px 16px;border-top:1px solid var(--line)}
+.ai:first-child,.ag:first-child{border-top:0}
+.ai .sub{display:flex;gap:8px;margin-top:8px;align-items:center}
+.ai .sub input{font-size:14px}
+.ag textarea{margin-top:8px}
+.ai .del,.ag .del{border:0;background:none;color:var(--coral-d);font-size:13px;padding:6px 0 0;cursor:pointer;white-space:nowrap}
+.addrow{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fafcfb;color:var(--g);font-weight:600;padding:13px 16px;text-align:left;cursor:pointer}
+details.tr summary{padding:14px 16px;cursor:pointer;color:var(--g);font-weight:600;list-style:none}
 details.tr summary::-webkit-details-marker{display:none}
-.line{padding:6px 16px;font-size:15px}
-.line b{font-weight:600}
-.line time{color:var(--sec);font-size:13px;font-variant-numeric:tabular-nums;margin-right:6px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:12px 16px;font-size:15px}
-.kv dt{color:var(--sec)}.kv dd{margin:0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:light-dark(rgba(0,0,0,.82),rgba(255,255,255,.9));color:light-dark(#fff,#000);padding:10px 16px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:20}
-.qinfo{font-size:13px;color:var(--sec);text-align:center;margin:8px 16px}
+details.tr[open] summary{border-bottom:1px solid var(--line)}
+.line{padding:8px 16px;font-size:14px;line-height:1.6}
+.line b{font-weight:700;color:var(--g)}
+.line time{color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums;margin-right:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding:14px 16px;font-size:14px;margin:0}
+.kv dt{color:var(--sub)}.kv dd{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--g);color:#fff;padding:11px 18px;border-radius:30px;font-size:14px;max-width:calc(100% - 32px);z-index:20;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.qinfo{font-size:12px;color:var(--faint);text-align:center;margin:10px 16px}
+.link{cursor:pointer}
 </style>
 </head>
 <body>
@@ -330,7 +350,7 @@ function qText() {
   if (!Q.size && !Q.lastError) return '녹음은 1분마다 서버로 자동 저장됩니다.';
   let s = `서버로 올릴 조각 ${Q.size}개 대기 중`;
   if (Q.lastError) s += ` · 재시도 중 (${esc(Q.lastError).slice(0, 80)})${navigator.onLine ? '' : ' · 인터넷 연결 없음'}`;
-  if (Q.fails >= 8 && navigator.onLine) s += ` <button class="link" data-act="qskip" style="border:0;background:none;color:var(--red)">이 조각 건너뛰기</button>`;
+  if (Q.fails >= 8 && navigator.onLine) s += ` <button class="link" data-act="qskip" style="border:0;background:none;color:var(--coral-d)">이 조각 건너뛰기</button>`;
   return s;
 }
 setInterval(() => refreshLive(), 500);
@@ -354,20 +374,20 @@ async function route() {
   }
 }
 function nav(title, left = '', right = '') {
-  return `<div class="nav">${left}<span class="sp"></span>${right}</div>${title ? `<h1>${esc(title)}</h1>` : ''}` +
+  return `<header class="nav"><div class="in">${left ? `<span class="back">${left}</span>` : '<a class="brand" href="#/">회의록</a>'}<span class="sp"></span>${right}</div></header>${title ? `<h1>${esc(title)}</h1>` : ''}` +
     (Rec.active && location.hash !== '#/m/' + Rec.meeting.id
       ? `<a class="recbar" href="#/m/${Rec.meeting.id}"><span class="recdot"></span>녹음 중 <span id="recbar-time">${hms(Date.now() - Rec.startMs)}</span> · 녹음 화면으로</a>` : '');
 }
 
 // ───────────── 로그인 ─────────────
 function renderLogin(msg = '') {
-  app.innerHTML = `<div class="nav"></div><h1>회의록</h1>
-  <form id="login">
+  app.innerHTML = nav('로그인') + `
+  <form id="login" style="margin-top:4px">
   <div class="card">
     <div class="field"><label for="em">이메일</label><input id="em" type="email" autocomplete="username" required></div>
     <div class="field"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required></div>
   </div>
-  ${msg ? `<p class="note" style="color:var(--red)">${esc(msg)}</p>` : ''}
+  ${msg ? `<p class="note" style="color:var(--coral-d)">${esc(msg)}</p>` : ''}
   <button class="btn" type="submit">로그인</button></form>
   <p class="note">계정은 Supabase 대시보드에서 관리자가 만듭니다. 안내서 3단계를 참고하세요.</p>`;
   $('#login').onsubmit = async e => {
@@ -405,7 +425,7 @@ function attEditor() {
   const chosen = new Set(S.att.map(a => a.email.toLowerCase()));
   const sugg = S.contacts.filter(c => !chosen.has(c.email.toLowerCase())).slice(0, 16);
   return `<div class="card">
-    <div class="chips" id="att-list">${S.att.length ? S.att.map((a, i) => `<button type="button" class="chip on" data-act="att-del" data-i="${i}">${esc(a.name || a.email)}${a.name ? ` <small>${esc(a.email)}</small>` : ''}<span class="x">×</span></button>`).join('') : '<span class="s" style="color:var(--sec)">아직 없음</span>'}</div>
+    <div class="chips" id="att-list">${S.att.length ? S.att.map((a, i) => `<button type="button" class="chip on" data-act="att-del" data-i="${i}">${esc(a.name || a.email)}${a.name ? ` <small>${esc(a.email)}</small>` : ''}<span class="x">×</span></button>`).join('') : '<span class="s" style="color:var(--sub)">아직 없음</span>'}</div>
     <div class="inline"><input id="att-name" placeholder="이름" autocomplete="off"><input id="att-email" type="email" placeholder="메일 주소" autocomplete="off" inputmode="email"><button type="button" data-act="att-add">추가</button></div>
   </div>
   ${sugg.length ? `<h2>주소록에서 추가</h2><div class="card"><div class="chips">${sugg.map(c => `<button type="button" class="chip" data-act="att-pick" data-email="${esc(c.email)}">${esc(c.name || c.email)}</button>`).join('')}</div></div>` : ''}`;
@@ -486,9 +506,9 @@ function renderRecording() {
   app.innerHTML = nav('', '<a href="#/">목록</a>') + `
   <h1>${esc(m.title)}</h1>
   ${Rec.interrupted ? `<div class="banner err">녹음이 중단되었습니다. 다른 앱으로 넘어갔거나 전화가 왔을 수 있습니다. 중단 전까지의 녹음은 저장되어 있습니다.<br><button class="btn" style="width:100%;margin:8px 0 0" data-act="resume">이어서 녹음</button></div>` : ''}
-  <div class="big"><span class="recdot" ${Rec.interrupted ? 'style="animation:none;background:var(--ter)"' : ''}></span><span id="rec-time">${hms(Date.now() - Rec.startMs)}</span></div>
+  <div class="big"><span class="recdot" ${Rec.interrupted ? 'style="animation:none;background:var(--line2)"' : ''}></span><span id="rec-time">${hms(Date.now() - Rec.startMs)}</span></div>
   <div class="meter"><i id="meter"></i></div>
-  <p class="center" id="muted" ${Rec.muted ? '' : 'hidden'} style="color:var(--red)">마이크 신호가 끊겼습니다. 다른 앱이 마이크를 쓰고 있는지 확인하세요.</p>
+  <p class="center" id="muted" ${Rec.muted ? '' : 'hidden'} style="color:var(--coral-d)">마이크 신호가 끊겼습니다. 다른 앱이 마이크를 쓰고 있는지 확인하세요.</p>
   <p class="center">참석자 ${m.attendees.length}명</p>
   <button class="btn red" data-act="stop" style="margin-top:28px">녹음 종료</button>
   <p class="qinfo" id="qinfo">${qText()}</p>
@@ -503,7 +523,7 @@ function renderStopped(m) {
   }
   const canResume = st.owner === user.id && st.nextSeg != null;
   app.innerHTML = nav('', '<a href="#/">목록</a>') + `<h1>${esc(m.title)}</h1>
-  <div class="banner">녹음이 중간에 멈춘 회의입니다(앱 종료나 새로고침). ${canResume ? '이어서 녹음하거나, 여기까지의 녹음으로 회의록을 만들 수 있습니다.' : '다른 기기에서 시작한 회의라 이 기기에서는 이어서 녹음할 수 없습니다.'}</div>
+  <div class="banner warn">녹음이 중간에 멈춘 회의입니다(앱 종료나 새로고침). ${canResume ? '이어서 녹음하거나, 여기까지의 녹음으로 회의록을 만들 수 있습니다.' : '다른 기기에서 시작한 회의라 이 기기에서는 이어서 녹음할 수 없습니다.'}</div>
   ${canResume ? '<button class="btn red" data-act="resume-stopped">이어서 녹음</button>' : ''}
   <button class="btn sec" data-act="finish-stopped">여기까지로 회의록 만들기</button>
   <button class="btn dangerlink" data-act="delete">회의 삭제</button>`;
@@ -551,7 +571,7 @@ function renderReview(m) {
   const mn = m.minutes || { summary: '', agenda: [], decisions: [], pending: [], action_items: [], next_meeting: '', speakers: [] };
   const g = guesses();
   const keys = speakerKeys();
-  const sentInfo = m.status === 'sent' ? `<div class="banner" style="background:color-mix(in srgb,var(--green) 12%,var(--card))">${fmtDate(m.sent_at)}에 ${(m.sent_to || []).length}명에게 발송했습니다.</div>` : '';
+  const sentInfo = m.status === 'sent' ? `<div class="banner">${fmtDate(m.sent_at)}에 ${(m.sent_to || []).length}명에게 발송했습니다.</div>` : '';
   const errInfo = m.error ? `<div class="banner err">${esc(m.error)}${m.status === 'error' ? '<button class="btn" style="width:100%;margin:8px 0 0" data-act="retry">다시 시도</button>' : ''}</div>` : '';
   app.innerHTML = nav('', '<a href="#/">목록</a>', '<button class="link" data-act="save">저장</button>') + `
   <h1>${esc(m.title)}</h1>
@@ -618,20 +638,20 @@ async function viewSettings() {
   app.innerHTML = nav('설정', '<a href="#/">목록</a>') + `
   <h2>메일</h2><div class="card">
     <div class="field"><label for="s-name">보내는 사람</label><input id="s-name" value="${esc(S.settings.sender_name)}" placeholder="예: 이종원 매니저"></div>
-    <div class="field"><label for="s-auto" style="flex:1">검토 없이 바로 발송</label><input id="s-auto" type="checkbox" ${S.settings.auto_send ? 'checked' : ''}></div>
+    <div class="field check"><label for="s-auto">검토 없이 바로 발송</label><input id="s-auto" type="checkbox" ${S.settings.auto_send ? 'checked' : ''}></div>
   </div>
   <p class="note">바로 발송을 켜면 회의록이 만들어지는 즉시 참석자에게 메일이 나갑니다. 음성 인식 오류가 그대로 나갈 수 있어 꺼 두는 것을 권합니다.</p>
   <h2>용어집 (한 줄에 하나)</h2><div class="card"><div class="ta"><textarea id="s-gloss" rows="6" placeholder="에티오피아 구지&#10;콜드브루&#10;크래프톤&#10;CJ프레시웨이">${esc(S.settings.glossary)}</textarea></div></div>
   <p class="note">거래처명, 원두명, 메뉴명, 사람 이름을 적어 두면 음성 인식과 회의록 작성에 반영됩니다. 한 글자 단어와 특수문자가 들어간 단어는 음성 인식에는 쓰이지 않습니다.</p>
   <button class="btn" data-act="save-settings">설정 저장</button>
 
-  <h2>연결 점검</h2><div class="card">${c ? `<dl class="kv">${Object.entries(c).map(([k, v]) => `<dt>${esc(LABEL[k] || k)}</dt><dd style="color:${String(v).startsWith('OK') ? 'var(--green)' : 'var(--red)'}">${esc(v)}</dd>`).join('')}</dl>` : '<p class="pad" style="margin:0;color:var(--sec)">설치 후 한 번 눌러 API 키와 메일 설정을 확인하세요.</p>'}</div>
+  <h2>연결 점검</h2><div class="card">${c ? `<dl class="kv">${Object.entries(c).map(([k, v]) => `<dt>${esc(LABEL[k] || k)}</dt><dd style="color:${String(v).startsWith('OK') ? 'var(--g)' : 'var(--coral-d)'}">${esc(v)}</dd>`).join('')}</dl>` : '<p class="pad" style="margin:0;color:var(--sub)">설치 후 한 번 눌러 API 키와 메일 설정을 확인하세요.</p>'}</div>
   <button class="btn sec" data-act="check">연결 점검</button>
   <button class="btn sec" data-act="check-mail">점검 메일 나에게 보내기</button>
 
-  <h2>주소록</h2><div class="card">${S.contacts.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.name || x.email)}</div>${x.name ? `<div class="s">${esc(x.email)}</div>` : ''}</div><button class="link" style="border:0;background:none;color:var(--red)" data-act="contact-del" data-id="${x.id}">삭제</button></div>`).join('') || '<p class="empty">회의를 만들 때 입력한 참석자가 여기에 저장됩니다.</p>'}</div>
+  <h2>주소록</h2><div class="card">${S.contacts.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.name || x.email)}</div>${x.name ? `<div class="s">${esc(x.email)}</div>` : ''}</div><button class="link" style="border:0;background:none;color:var(--coral-d)" data-act="contact-del" data-id="${x.id}">삭제</button></div>`).join('') || '<p class="empty">회의를 만들 때 입력한 참석자가 여기에 저장됩니다.</p>'}</div>
 
-  <h2>계정</h2><div class="card"><div class="row"><div class="main">${esc(user.email)}</div><button class="link" style="border:0;background:none;color:var(--tint)" data-act="logout">로그아웃</button></div></div>
+  <h2>계정</h2><div class="card"><div class="row"><div class="main">${esc(user.email)}</div><button class="link" style="border:0;background:none;color:var(--g)" data-act="logout">로그아웃</button></div></div>
   <p class="qinfo">녹음 형식: ${esc(pickMime() || '이 브라우저는 녹음 미지원')}</p>`;
 }
 
@@ -728,7 +748,7 @@ document.addEventListener('keydown', e => {
 // ───────────── 시작 ─────────────
 (async function init() {
   if (!window.supabase || !/^https:\/\//.test(C.url || '') || /여기에/.test(C.url + C.anonKey) || !C.anonKey) {
-    app.innerHTML = `<div class="nav"></div><h1>회의록</h1><div class="banner">config.js에 Supabase 주소와 Publishable key가 아직 들어가지 않았습니다. 안내서 4단계를 참고하세요.</div>`;
+    app.innerHTML = `<header class="nav"><div class="in"><span class="brand">회의록</span></div></header><div class="banner warn">config.js에 Supabase 주소와 Publishable key가 아직 들어가지 않았습니다. 안내서 4단계를 참고하세요.</div>`;
     return;
   }
   sb = window.supabase.createClient(C.url.trim(), C.anonKey.trim(), { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'meeting-auth' } });

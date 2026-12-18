@@ -358,10 +358,10 @@ const list = (items: string[]) =>
   items.length ? `<ul style="margin:4px 0 0;padding-left:20px">${items.map((x) => `<li style="margin:2px 0">${esc(x)}</li>`).join("")}</ul>` : `<p style="margin:4px 0 0;color:#666">없음</p>`;
 
 export function mailHtml(m: Meeting, mins: Minutes, senderName: string): string {
-  const h = (t: string) => `<h3 style="font-size:15px;margin:22px 0 6px;padding-bottom:4px;border-bottom:1px solid #ddd">${esc(t)}</h3>`;
+  const h = (t: string) => `<h3 style="font-size:15px;margin:22px 0 6px;padding-bottom:4px;border-bottom:1px solid #e5e5e5;color:#005b45">${esc(t)}</h3>`;
   const att = (m.attendees ?? []).map((a) => a.name || a.email).join(", ");
   const td = 'style="padding:6px 8px;border-bottom:1px solid #e5e5e5;vertical-align:top"';
-  const th = 'style="padding:6px 8px;border-bottom:1px solid #bbb;text-align:left;font-weight:600;background:#f6f6f6"';
+  const th = 'style="padding:6px 8px;border-bottom:1px solid #86cab6;text-align:left;font-weight:600;background:#e8f3ef;color:#005b45"';
   const actions = mins.action_items.length
     ? `<table style="border-collapse:collapse;width:100%;font-size:14px"><tr><th ${th}>할 일</th><th ${th}>담당</th><th ${th}>기한</th></tr>${
       mins.action_items.map((a) => `<tr><td ${td}>${esc(a.task)}</td><td ${td}>${esc(a.owner)}</td><td ${td}>${esc(a.due)}</td></tr>`).join("")
@@ -370,7 +370,7 @@ export function mailHtml(m: Meeting, mins: Minutes, senderName: string): string 
   const agenda = mins.agenda.map((a) => `<p style="margin:12px 0 0;font-weight:600">${esc(a.title)}</p>${list(a.points)}`).join("");
   return `<!doctype html><html><body style="margin:0;padding:16px;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:14px;line-height:1.6;color:#111">
 <div style="max-width:720px">
-<h2 style="font-size:19px;margin:0 0 10px">${esc(m.title)}</h2>
+<h2 style="font-size:19px;margin:0 0 10px;color:#005b45">${esc(m.title)}</h2>
 <table style="border-collapse:collapse;font-size:14px">
 <tr><td style="padding:2px 12px 2px 0;color:#666">일시</td><td>${esc(fmtRange(m.started_at, m.ended_at))}</td></tr>
 <tr><td style="padding:2px 12px 2px 0;color:#666;vertical-align:top">참석자</td><td>${esc(att || "-")}</td></tr>
