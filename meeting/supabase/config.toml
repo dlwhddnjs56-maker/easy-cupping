@@ -1,0 +1,7 @@
+# Supabase CLI로 배포할 때만 쓰는 설정입니다. 대시보드로 배포하면 이 파일은 필요 없습니다.
+project_id = "meeting"
+
+[functions.meeting]
+# 스케줄러와 CLOVA가 로그인 없이 이 함수를 부르므로 꺼 둡니다.
+# 메일 발송과 연결 점검은 함수 안에서 로그인 여부를 직접 확인합니다.
+verify_jwt = false

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="회의록">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>회의록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sec:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--ter:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));--sep:light-dark(rgba(60,60,67,.22),rgba(84,84,88,.65));--fill:light-dark(rgba(120,120,128,.12),rgba(118,118,128,.24));--tint:light-dark(#007aff,#0a84ff);--green:light-dark(#248a3d,#30d158);--red:light-dark(#d70015,#ff453a);--orange:light-dark(#c93400,#ff9f0a)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:0 auto;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:44px;padding:calc(env(safe-area-inset-top) + 4px) 8px 4px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav .sp{flex:1}
+.nav a,.nav button.link{color:var(--tint);text-decoration:none;background:none;border:0;padding:8px;font-size:17px;cursor:pointer}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:2px 16px 10px}
+h2{font-size:13px;font-weight:400;color:var(--sec);margin:24px 32px 7px;text-transform:none}
+.card{background:var(--card);border-radius:12px;margin:0 16px;overflow:hidden}
+.pad{padding:12px 16px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 16px;min-height:44px;color:inherit;text-decoration:none;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row .main{flex:1;min-width:0}
+.row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:14px;color:var(--sec)}
+.chev::after{content:"";width:8px;height:8px;border:solid var(--ter);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:4px}
+.st{font-size:14px;color:var(--sec);white-space:nowrap}
+.st.review{color:var(--orange)}.st.error{color:var(--red)}.st.sent{color:var(--green)}.st.recording{color:var(--red)}
+.note{font-size:14px;color:var(--sec);margin:7px 32px 0}
+.empty{color:var(--sec);text-align:center;padding:28px 16px}
+.btn{display:block;width:calc(100% - 32px);margin:16px;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:600;background:var(--tint);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn.red{background:var(--red)}
+.btn.sec{background:var(--card);color:var(--tint);font-weight:500}
+.btn.dangerlink{background:none;color:var(--red);font-weight:400}
+.btn:disabled{opacity:.45}
+.btn+.btn{margin-top:-6px}
+.field{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:46px;position:relative}
+.field+.field::before,.field+.ta::before,.ta+.field::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.field label{flex:0 0 auto;min-width:72px}
+.field input{flex:1;min-width:0;border:0;background:none;padding:12px 0;outline:none}
+.field input[type=checkbox]{flex:0 0 auto;width:22px;height:22px;accent-color:var(--green)}
+.ta{position:relative;padding:4px 16px}
+textarea{display:block;width:100%;border:0;background:none;outline:none;resize:vertical;padding:8px 0;min-height:76px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:16px;padding:6px 12px;background:var(--fill);font-size:15px;cursor:pointer;max-width:100%}
+.chip.on{background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--tint)}
+.chip small{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .x{color:var(--sec);margin-left:2px}
+.inline{display:flex;gap:8px;padding:8px 16px 12px;flex-wrap:wrap}
+.inline input{flex:1 1 120px;min-width:0;border:0;border-radius:10px;background:var(--fill);padding:10px 12px;outline:none}
+.inline button{border:0;border-radius:10px;background:var(--fill);color:var(--tint);padding:10px 14px;cursor:pointer}
+.big{font-size:56px;font-weight:300;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.02em;margin:26px 0 6px}
+.recdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:middle;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.meter{height:6px;border-radius:3px;background:var(--fill);margin:14px 32px 4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
+.center{text-align:center;color:var(--sec);font-size:15px;margin:6px 24px}
+.banner{margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--orange) 14%,var(--card));font-size:15px}
+.banner.err{background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.banner button{margin-top:8px}
+.recbar{display:block;margin:0 16px 4px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--ink);text-decoration:none;font-size:15px}
+.steps{list-style:none;margin:0;padding:6px 0}
+.steps li{display:flex;gap:10px;align-items:center;padding:8px 16px;color:var(--ter)}
+.steps li.done{color:var(--sec)}
+.steps li.now{color:var(--ink);font-weight:600}
+.steps li::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.ai{padding:8px 16px;position:relative}
+.ai+.ai::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.ai input{display:block;width:100%;border:0;background:none;outline:none;padding:5px 0}
+.ai .sub{display:flex;gap:8px}
+.ai .sub input{font-size:15px;color:var(--sec)}
+.ai .del,.ag .del{border:0;background:none;color:var(--red);font-size:14px;padding:4px 0;cursor:pointer}
+.ag{padding:8px 16px;position:relative}
+.ag+.ag::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.ag input{display:block;width:100%;border:0;background:none;outline:none;padding:6px 0;font-weight:600}
+.addrow{display:block;width:100%;border:0;border-top:.5px solid var(--sep);background:none;color:var(--tint);padding:12px 16px;text-align:left;cursor:pointer}
+details.tr summary{padding:12px 16px;cursor:pointer;color:var(--tint);list-style:none}
+details.tr summary::-webkit-details-marker{display:none}
+.line{padding:6px 16px;font-size:15px}
+.line b{font-weight:600}
+.line time{color:var(--sec);font-size:13px;font-variant-numeric:tabular-nums;margin-right:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:12px 16px;font-size:15px}
+.kv dt{color:var(--sec)}.kv dd{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:light-dark(rgba(0,0,0,.82),rgba(255,255,255,.9));color:light-dark(#fff,#000);padding:10px 16px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:20}
+.qinfo{font-size:13px;color:var(--sec);text-align:center;margin:8px 16px}
+</style>
+</head>
+<body>
+<main id="app"><p class="empty">불러오는 중…</p></main>
+<div id="toast" class="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+// ───────────── 공통 ─────────────
+const C = window.MEETING_CONFIG || {};
+const app = document.getElementById('app');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isEmail = s => /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/.test(String(s ?? '').trim());
+const lines = s => String(s ?? '').split('\n').map(x => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
+const fmtDate = iso => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${'일월화수목금토'[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const hms = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t % 3600 / 60))}:${pad(t % 60)}`; };
+const EXT = { 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/webm': 'webm' };
+const baseMime = m => String(m || 'audio/mp4').split(';')[0].trim();
+const extFor = m => EXT[baseMime(m)] || 'm4a';
+const STATUS = { recording: '녹음 중', uploaded: '음성 인식 대기', submitting: '음성 인식 요청 중', transcribing: '음성 인식 중', transcribed: '회의록 작성 대기', summarizing: '회의록 작성 중', review: '검토 대기', sending: '발송 중', sent: '발송 완료', error: '오류' };
+const PROCESSING = ['uploaded', 'submitting', 'transcribing', 'transcribed', 'summarizing', 'sending'];
+const BUCKET = 'recordings';
+
+let sb = null, user = null;
+const S = { list: [], contacts: [], settings: null, cur: null, segs: [], att: [], checks: null, timer: null };
+
+function toast(msg, ms = 2600) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, ms);
+}
+async function fnError(error) {
+  try { const j = await error.context.json(); if (j?.error) return j.error; } catch { /* 무시 */ }
+  return error?.message || String(error);
+}
+function poke() { if (sb && user) sb.functions.invoke('meeting', { body: { action: 'tick' } }).catch(() => {}); }
+
+// 브라우저에 남아 있는 녹음 상태 (새로고침해도 이어서 녹음할 수 있게)
+const local = {
+  get(id) { try { return JSON.parse(localStorage.getItem('rec:' + id)) || {}; } catch { return {}; } },
+  set(id, v) { localStorage.setItem('rec:' + id, JSON.stringify({ ...local.get(id), ...v })); },
+  del(id) { localStorage.removeItem('rec:' + id); },
+};
+
+// ───────────── 업로드 대기열 (IndexedDB) ─────────────
+// 녹음 조각을 먼저 휴대폰에 저장하고 순서대로 서버에 올린다. 인터넷이 끊겨도 연결되면 이어서 올라감.
+const Q = {
+  dbp: null, busy: false, fails: 0, lastError: '', size: 0,
+  open() {
+    return this.dbp ||= new Promise((res, rej) => {
+      const r = indexedDB.open('meeting-queue', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('jobs', { keyPath: 'id', autoIncrement: true });
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  },
+  async op(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('jobs', mode); const r = fn(t.objectStore('jobs'));
+      t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  },
+  async add(job) { await this.op('readwrite', s => s.add(job)); this.size = await this.count(); this.kick(); },
+  async first() {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const r = db.transaction('jobs').objectStore('jobs').openCursor();
+      r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(r.error);
+    });
+  },
+  del(id) { return this.op('readwrite', s => s.delete(id)); },
+  count() { return this.op('readonly', s => s.count()); },
+  async skip() { const j = await this.first(); if (j) await this.del(j.id); this.fails = 0; this.lastError = ''; this.size = await this.count(); this.kick(); },
+  kick() { this.run(); },
+  async run() {
+    if (this.busy || !user) return;
+    this.busy = true;
+    try {
+      for (;;) {
+        const job = await this.first();
+        if (!job) break;
+        try {
+          await doJob(job);
+          await this.del(job.id);
+          this.fails = 0; this.lastError = '';
+        } catch (e) {
+          this.fails++; this.lastError = e?.message || String(e);
+          refreshLive();
+          await sleep(Math.min(60000, 2000 * 2 ** Math.min(this.fails, 5)));
+        }
+        this.size = await this.count();
+        refreshLive();
+      }
+    } finally {
+      this.busy = false; this.size = await this.count().catch(() => 0); refreshLive();
+    }
+  },
+};
+addEventListener('online', () => Q.kick());
+
+async function doJob(j) {
+  if (j.kind === 'meeting') {
+    const { error } = await sb.from('meetings').upsert(j.row, { onConflict: 'id', ignoreDuplicates: true });
+    if (error) throw error;
+  } else if (j.kind === 'seg') {
+    const { error } = await sb.from('meeting_segments')
+      .upsert({ meeting_id: j.meetingId, seg: j.seg, offset_ms: j.offset_ms, mime: j.mime }, { onConflict: 'meeting_id,seg', ignoreDuplicates: true });
+    if (error) throw error;
+  } else if (j.kind === 'part') {
+    const path = `${j.owner}/${j.meetingId}/s${pad(j.seg, 3)}/p${pad(j.part, 5)}.${extFor(j.mime)}`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, new Blob([j.data], { type: baseMime(j.mime) }), { upsert: true, contentType: baseMime(j.mime) });
+    if (error) throw error;
+  } else if (j.kind === 'finish') {
+    const { error } = await sb.from('meetings').update({ status: 'uploaded', ended_at: j.ended_at }).eq('id', j.meetingId).eq('status', 'recording');
+    if (error) throw error;
+    local.del(j.meetingId);
+    poke();
+    if (S.cur?.id === j.meetingId && location.hash.startsWith('#/m/')) route();
+  }
+}
+
+// ───────────── 녹음기 ─────────────
+const MIME_PREFS = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+const pickMime = () => MIME_PREFS.find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+
+const Rec = {
+  active: false, meeting: null, stream: null, mr: null, seg: -1, chain: Promise.resolve(),
+  startMs: 0, wake: null, ac: null, meterTimer: null, level: 0, interrupted: false, stopping: false, muted: false,
+
+  async begin(meeting, ac) {
+    this.meeting = meeting; this.startMs = Date.parse(meeting.started_at);
+    this.seg = (local.get(meeting.id).nextSeg ?? 0) - 1;
+    this.ac = ac; this.active = true; this.stopping = false;
+    try { await this.segment(); } catch (e) { this.active = false; throw e; }
+    this.lockScreen();
+  },
+
+  async segment() {
+    this.interrupted = false; this.muted = false;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    const mime = pickMime();
+    const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : { audioBitsPerSecond: 48000 });
+    this.stream = stream; this.mr = mr;
+    const seg = ++this.seg;
+    const id = this.meeting.id, owner = user.id;
+    local.set(id, { nextSeg: seg + 1, owner });
+    let part = 0;
+    const real = () => mr.mimeType || mime || 'audio/mp4';
+    mr.ondataavailable = e => {
+      if (!e.data || !e.data.size) return;
+      const p = ++part, blob = e.data;
+      this.chain = this.chain.then(async () => Q.add({ kind: 'part', meetingId: id, owner, seg, part: p, mime: real(), data: await blob.arrayBuffer() }))
+        .catch(err => toast('녹음 조각 저장 실패: ' + err.message, 5000));
+    };
+    mr.onstop = () => { if (!this.stopping) this.interrupt(); };
+    mr.onerror = () => this.interrupt();
+    for (const t of stream.getAudioTracks()) {
+      t.onended = () => this.interrupt();
+      t.onmute = () => { this.muted = true; refreshLive(); };
+      t.onunmute = () => { this.muted = false; refreshLive(); };
+    }
+    mr.start(window.REC_SLICE_MS || 60000); // 1분마다 조각 저장
+    const offset = Math.max(0, Date.now() - this.startMs);
+    this.chain = this.chain.then(() => Q.add({ kind: 'seg', meetingId: id, seg, offset_ms: offset, mime: real() }));
+    this.meter(stream);
+  },
+
+  meter(stream) {
+    clearInterval(this.meterTimer);
+    try {
+      if (!this.ac || this.ac.state === 'closed') this.ac = new (window.AudioContext || window.webkitAudioContext)();
+      this.ac.resume?.();
+      const an = this.ac.createAnalyser(); an.fftSize = 1024;
+      this.ac.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize);
+      this.meterTimer = setInterval(() => {
+        an.getFloatTimeDomainData(buf);
+        let sum = 0; for (const v of buf) sum += v * v;
+        this.level = Math.min(1, Math.sqrt(sum / buf.length) * 6);
+        const bar = $('#meter'); if (bar) bar.style.width = (this.level * 100).toFixed(0) + '%';
+      }, 120);
+    } catch { /* 음량 표시는 없어도 녹음에는 지장 없음 */ }
+  },
+
+  interrupt() {
+    if (!this.active || this.stopping || this.interrupted) return;
+    this.interrupted = true;
+    this.stream?.getTracks().forEach(t => t.stop());
+    clearInterval(this.meterTimer);
+    refreshLive(true);
+  },
+
+  async resume() { await this.segment(); this.lockScreen(); refreshLive(true); },
+
+  async lockScreen() { try { if (!this.wake || this.wake.released) this.wake = await navigator.wakeLock?.request('screen'); } catch { /* 지원 안 하는 기기 */ } },
+
+  async finish() {
+    this.stopping = true;
+    const mr = this.mr, id = this.meeting.id;
+    if (mr && mr.state !== 'inactive') await new Promise(r => { mr.addEventListener('stop', r, { once: true }); mr.stop(); });
+    this.stream?.getTracks().forEach(t => t.stop());
+    clearInterval(this.meterTimer);
+    await this.chain;
+    await Q.add({ kind: 'finish', meetingId: id, ended_at: new Date().toISOString() });
+    local.set(id, { finished: true });
+    try { await this.wake?.release(); } catch { /* 무시 */ }
+    try { await this.ac?.close(); } catch { /* 무시 */ }
+    Object.assign(this, { active: false, meeting: null, stream: null, mr: null, ac: null, wake: null, stopping: false, interrupted: false });
+  },
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  Q.kick();
+  if (Rec.active) {
+    Rec.lockScreen();
+    if (!Rec.stopping && !Rec.interrupted && (!Rec.mr || Rec.mr.state === 'inactive' || Rec.stream?.getAudioTracks().some(t => t.readyState === 'ended'))) Rec.interrupt();
+  }
+});
+addEventListener('beforeunload', e => { if (Rec.active) { e.preventDefault(); e.returnValue = ''; } });
+
+// 녹음 화면처럼 계속 바뀌는 부분만 갱신
+function refreshLive(full) {
+  if (full && Rec.active && location.hash === '#/m/' + Rec.meeting?.id) return route();
+  const t = $('#rec-time'); if (t && Rec.active) t.textContent = hms(Date.now() - Rec.startMs);
+  const bt = $('#recbar-time'); if (bt && Rec.active) bt.textContent = hms(Date.now() - Rec.startMs);
+  const q = $('#qinfo');
+  if (q) { const h = qText(); if (q.dataset.v !== h) { q.innerHTML = h; q.dataset.v = h; } }
+  const mu = $('#muted'); if (mu) mu.hidden = !Rec.muted;
+}
+function qText() {
+  if (!Q.size && !Q.lastError) return '녹음은 1분마다 서버로 자동 저장됩니다.';
+  let s = `서버로 올릴 조각 ${Q.size}개 대기 중`;
+  if (Q.lastError) s += ` · 재시도 중 (${esc(Q.lastError).slice(0, 80)})${navigator.onLine ? '' : ' · 인터넷 연결 없음'}`;
+  if (Q.fails >= 8 && navigator.onLine) s += ` <button class="link" data-act="qskip" style="border:0;background:none;color:var(--red)">이 조각 건너뛰기</button>`;
+  return s;
+}
+setInterval(() => refreshLive(), 500);
+
+// ───────────── 화면 이동 ─────────────
+addEventListener('hashchange', route);
+function go(h) { if (location.hash === h) route(); else location.hash = h; }
+
+async function route() {
+  clearInterval(S.timer); S.timer = null;
+  if (!sb) return;
+  if (!user) return renderLogin();
+  const h = location.hash || '#/';
+  try {
+    if (h === '#/new') return await viewNew();
+    if (h === '#/settings') return await viewSettings();
+    if (h.startsWith('#/m/')) return await viewMeeting(h.slice(4));
+    return await viewHome();
+  } catch (e) {
+    app.innerHTML = nav('', '<a href="#/">목록</a>') + `<div class="banner err">${esc(e.message || e)}</div>`;
+  }
+}
+function nav(title, left = '', right = '') {
+  return `<div class="nav">${left}<span class="sp"></span>${right}</div>${title ? `<h1>${esc(title)}</h1>` : ''}` +
+    (Rec.active && location.hash !== '#/m/' + Rec.meeting.id
+      ? `<a class="recbar" href="#/m/${Rec.meeting.id}"><span class="recdot"></span>녹음 중 <span id="recbar-time">${hms(Date.now() - Rec.startMs)}</span> · 녹음 화면으로</a>` : '');
+}
+
+// ───────────── 로그인 ─────────────
+function renderLogin(msg = '') {
+  app.innerHTML = `<div class="nav"></div><h1>회의록</h1>
+  <form id="login">
+  <div class="card">
+    <div class="field"><label for="em">이메일</label><input id="em" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required></div>
+  </div>
+  ${msg ? `<p class="note" style="color:var(--red)">${esc(msg)}</p>` : ''}
+  <button class="btn" type="submit">로그인</button></form>
+  <p class="note">계정은 Supabase 대시보드에서 관리자가 만듭니다. 안내서 3단계를 참고하세요.</p>`;
+  $('#login').onsubmit = async e => {
+    e.preventDefault();
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+    if (error) return renderLogin('이메일 또는 비밀번호가 맞지 않습니다.');
+    user = data.user; Q.kick(); go('#/');
+  };
+}
+
+// ───────────── 목록 ─────────────
+async function viewHome() {
+  const { data, error } = await sb.from('meetings').select('id,title,started_at,status,error,sent_at').order('started_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  S.list = data;
+  const rows = data.map(m => {
+    let st = STATUS[m.status] || m.status, cls = m.status;
+    if (m.status === 'recording' && !(Rec.active && Rec.meeting.id === m.id)) {
+      st = local.get(m.id).finished ? '업로드 대기' : '녹음 중단됨'; cls = 'review';
+    }
+    return `<a class="row chev" href="#/m/${m.id}"><div class="main"><div class="t">${esc(m.title)}</div><div class="s">${fmtDate(m.started_at)}</div></div><span class="st ${cls}">${esc(st)}</span></a>`;
+  }).join('');
+  app.innerHTML = nav('회의록', '', '<a href="#/settings">설정</a>') +
+    (Rec.active ? '' : `<a class="btn" href="#/new">새 회의 녹음</a>`) +
+    `<div class="card">${rows || '<p class="empty">아직 회의가 없습니다.</p>'}</div>` +
+    (Q.size ? `<p class="qinfo" id="qinfo">${qText()}</p>` : '');
+  if (data.some(m => PROCESSING.includes(m.status))) S.timer = setInterval(async () => {
+    const { data: d } = await sb.from('meetings').select('id,status').in('id', data.map(m => m.id));
+    if (d?.some(x => S.list.find(m => m.id === x.id)?.status !== x.status)) route();
+  }, 8000);
+}
+
+// ───────────── 참석자 입력 (새 회의, 검토 화면 공용) ─────────────
+function attEditor() {
+  const chosen = new Set(S.att.map(a => a.email.toLowerCase()));
+  const sugg = S.contacts.filter(c => !chosen.has(c.email.toLowerCase())).slice(0, 16);
+  return `<div class="card">
+    <div class="chips" id="att-list">${S.att.length ? S.att.map((a, i) => `<button type="button" class="chip on" data-act="att-del" data-i="${i}">${esc(a.name || a.email)}${a.name ? ` <small>${esc(a.email)}</small>` : ''}<span class="x">×</span></button>`).join('') : '<span class="s" style="color:var(--sec)">아직 없음</span>'}</div>
+    <div class="inline"><input id="att-name" placeholder="이름" autocomplete="off"><input id="att-email" type="email" placeholder="메일 주소" autocomplete="off" inputmode="email"><button type="button" data-act="att-add">추가</button></div>
+  </div>
+  ${sugg.length ? `<h2>주소록에서 추가</h2><div class="card"><div class="chips">${sugg.map(c => `<button type="button" class="chip" data-act="att-pick" data-email="${esc(c.email)}">${esc(c.name || c.email)}</button>`).join('')}</div></div>` : ''}`;
+}
+function attHandle(act, el) {
+  if (act === 'att-del') S.att.splice(+el.dataset.i, 1);
+  else if (act === 'att-pick') { const c = S.contacts.find(x => x.email === el.dataset.email); if (c) S.att.push({ name: c.name, email: c.email }); }
+  else if (act === 'att-add') {
+    const name = $('#att-name').value.trim(), email = $('#att-email').value.trim();
+    if (!isEmail(email)) { toast('메일 주소를 확인해 주세요.'); $('#att-email').focus(); return false; }
+    if (S.att.some(a => a.email.toLowerCase() === email.toLowerCase())) { toast('이미 추가된 주소입니다.'); return false; }
+    S.att.push({ name, email });
+  } else return false;
+  const box = $('#att-box'); if (box) box.innerHTML = attEditor();
+  return true;
+}
+async function loadContacts() {
+  const { data } = await sb.from('contacts').select('id,name,email,last_used_at').order('last_used_at', { ascending: false }).limit(200);
+  S.contacts = data || [];
+}
+
+// ───────────── 새 회의 ─────────────
+async function viewNew() {
+  if (Rec.active) return go('#/m/' + Rec.meeting.id);
+  await loadContacts();
+  S.att = [];
+  const d = new Date();
+  app.innerHTML = nav('새 회의', '<a href="#/">취소</a>') + `
+  <h2>회의명</h2><div class="card"><div class="field"><input id="title" value="회의 ${d.getMonth() + 1}/${d.getDate()}" aria-label="회의명"></div></div>
+  <h2>참석자 (회의록을 받을 사람)</h2><div id="att-box">${attEditor()}</div>
+  <p class="note">참석자는 녹음 후 검토 화면에서도 고칠 수 있습니다.</p>
+  <button class="btn red" data-act="start">녹음 시작</button>
+  <p class="note">시작 전에 참석자에게 회의록 작성을 위해 녹음한다고 알려 주세요. 휴대폰은 테이블 가운데에 두고, 녹음 중에는 화면을 켠 채로 이 화면에 두세요.</p>`;
+}
+
+async function startMeeting(btn) {
+  if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return toast('이 브라우저는 녹음을 지원하지 않습니다. 사파리나 크롬 최신 버전을 쓰세요.', 5000);
+  const title = $('#title').value.trim() || '회의';
+  const name = $('#att-name')?.value.trim(), email = $('#att-email')?.value.trim();
+  if (email && isEmail(email) && !S.att.some(a => a.email === email)) S.att.push({ name, email });
+  btn.disabled = true;
+  let ac = null;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* 음량 표시 생략 */ }
+  const row = { id: crypto.randomUUID(), owner: user.id, title, attendees: S.att, started_at: new Date().toISOString(), status: 'recording' };
+  try {
+    await Q.add({ kind: 'meeting', row });
+    await Rec.begin(row, ac);
+  } catch (e) {
+    btn.disabled = false;
+    return toast(e?.name === 'NotAllowedError' ? '마이크 권한을 허용해 주세요. 휴대폰 설정에서 브라우저의 마이크 권한을 켜야 합니다.' : '녹음을 시작하지 못했습니다: ' + (e.message || e), 6000);
+  }
+  if (S.att.length) sb.from('contacts').upsert(S.att.map(a => ({ owner: user.id, name: a.name, email: a.email, last_used_at: new Date().toISOString() })), { onConflict: 'owner,email' }).then(() => {}, () => {});
+  go('#/m/' + row.id);
+}
+
+// ───────────── 회의 화면 ─────────────
+async function viewMeeting(id) {
+  if (Rec.active && Rec.meeting.id === id) return renderRecording();
+  const { data: m, error } = await sb.from('meetings').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!m) {
+    // 아직 서버에 올라가지 않은 회의일 수 있음
+    app.innerHTML = nav('', '<a href="#/">목록</a>') + `<p class="empty">회의 정보를 아직 서버에 올리는 중이거나, 삭제된 회의입니다.</p><p class="qinfo" id="qinfo">${qText()}</p>`;
+    return;
+  }
+  S.cur = m;
+  if (m.status === 'recording') return renderStopped(m);
+  if (PROCESSING.includes(m.status)) return renderProcessing(m);
+  if (m.status === 'error' && !m.minutes) return renderError(m);
+  const [{ data: segs }] = await Promise.all([sb.from('meeting_segments').select('seg,transcript').eq('meeting_id', id).order('seg'), loadContacts()]);
+  S.segs = segs || [];
+  S.att = (m.attendees || []).map(a => ({ name: a.name || '', email: a.email || '' }));
+  renderReview(m);
+}
+
+function renderRecording() {
+  const m = Rec.meeting;
+  app.innerHTML = nav('', '<a href="#/">목록</a>') + `
+  <h1>${esc(m.title)}</h1>
+  ${Rec.interrupted ? `<div class="banner err">녹음이 중단되었습니다. 다른 앱으로 넘어갔거나 전화가 왔을 수 있습니다. 중단 전까지의 녹음은 저장되어 있습니다.<br><button class="btn" style="width:100%;margin:8px 0 0" data-act="resume">이어서 녹음</button></div>` : ''}
+  <div class="big"><span class="recdot" ${Rec.interrupted ? 'style="animation:none;background:var(--ter)"' : ''}></span><span id="rec-time">${hms(Date.now() - Rec.startMs)}</span></div>
+  <div class="meter"><i id="meter"></i></div>
+  <p class="center" id="muted" ${Rec.muted ? '' : 'hidden'} style="color:var(--red)">마이크 신호가 끊겼습니다. 다른 앱이 마이크를 쓰고 있는지 확인하세요.</p>
+  <p class="center">참석자 ${m.attendees.length}명</p>
+  <button class="btn red" data-act="stop" style="margin-top:28px">녹음 종료</button>
+  <p class="qinfo" id="qinfo">${qText()}</p>
+  <p class="note">녹음 중에는 화면을 켠 채로 이 화면에 두세요. 다른 앱으로 넘어가거나 화면이 꺼지면 휴대폰에 따라 녹음이 멈출 수 있습니다.</p>`;
+}
+
+function renderStopped(m) {
+  const st = local.get(m.id);
+  if (st.finished) {
+    app.innerHTML = nav('', '<a href="#/">목록</a>') + `<h1>${esc(m.title)}</h1><div class="banner">녹음은 끝났고 서버로 올리는 중입니다. 인터넷이 연결되어 있으면 자동으로 진행됩니다.</div><p class="qinfo" id="qinfo">${qText()}</p>`;
+    return;
+  }
+  const canResume = st.owner === user.id && st.nextSeg != null;
+  app.innerHTML = nav('', '<a href="#/">목록</a>') + `<h1>${esc(m.title)}</h1>
+  <div class="banner">녹음이 중간에 멈춘 회의입니다(앱 종료나 새로고침). ${canResume ? '이어서 녹음하거나, 여기까지의 녹음으로 회의록을 만들 수 있습니다.' : '다른 기기에서 시작한 회의라 이 기기에서는 이어서 녹음할 수 없습니다.'}</div>
+  ${canResume ? '<button class="btn red" data-act="resume-stopped">이어서 녹음</button>' : ''}
+  <button class="btn sec" data-act="finish-stopped">여기까지로 회의록 만들기</button>
+  <button class="btn dangerlink" data-act="delete">회의 삭제</button>`;
+}
+
+const STEPS = [['uploaded', '녹음 업로드 완료'], ['transcribing', '음성 인식 (CLOVA Speech)'], ['summarizing', '회의록 작성 (Claude)'], ['review', '검토 후 발송']];
+function stepIndex(s) { return { uploaded: 1, submitting: 1, transcribing: 1, transcribed: 2, summarizing: 2, sending: 3 }[s] ?? 0; }
+
+function renderProcessing(m) {
+  const k = stepIndex(m.status);
+  app.innerHTML = nav('', '<a href="#/">목록</a>') + `<h1>${esc(m.title)}</h1>
+  <div class="card"><ul class="steps">${STEPS.map(([, t], i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}">${t}${i === k ? ' …' : ''}</li>`).join('')}</ul></div>
+  <p class="note">1시간 회의 기준 몇 분 정도 걸립니다. 앱을 닫아도 서버에서 계속 진행되고, 끝나면 목록에 "검토 대기"로 표시됩니다.</p>
+  <div class="card" style="margin-top:20px"><dl class="kv"><dt>일시</dt><dd>${fmtDate(m.started_at)}${m.ended_at ? ' ~ ' + fmtDate(m.ended_at).slice(-5) : ''}</dd><dt>참석자</dt><dd>${esc((m.attendees || []).map(a => a.name || a.email).join(', ') || '-')}</dd></dl></div>`;
+  let n = 0;
+  S.timer = setInterval(async () => {
+    if (++n % 6 === 0) poke();
+    const { data } = await sb.from('meetings').select('status').eq('id', m.id).maybeSingle();
+    if (data && data.status !== m.status) route();
+  }, 5000);
+  poke();
+}
+
+function renderError(m) {
+  app.innerHTML = nav('', '<a href="#/">목록</a>') + `<h1>${esc(m.title)}</h1>
+  <div class="banner err">${esc(m.error || '처리 중 오류가 났습니다.')}</div>
+  <button class="btn" data-act="retry">다시 시도</button>
+  <button class="btn dangerlink" data-act="delete">회의 삭제</button>
+  <p class="note">같은 오류가 반복되면 설정 화면의 "연결 점검"으로 API 키와 주소를 확인하세요.</p>`;
+}
+
+// 녹취록 화자 정리
+function speakerKeys() {
+  const keys = [];
+  for (const s of S.segs) for (const l of s.transcript || []) {
+    const k = S.segs.length > 1 ? `${s.seg + 1}-${l.spk}` : l.spk;
+    if (!keys.includes(k)) keys.push(k);
+  }
+  return keys;
+}
+function guesses() { const g = {}; for (const s of S.cur.minutes?.speakers || []) if (s.name) g[s.label] = s.name; return g; }
+function spkName(k) { return (S.cur.speaker_names?.[k] || '').trim() || guesses()[k] || `화자 ${k}`; }
+
+function renderReview(m) {
+  const mn = m.minutes || { summary: '', agenda: [], decisions: [], pending: [], action_items: [], next_meeting: '', speakers: [] };
+  const g = guesses();
+  const keys = speakerKeys();
+  const sentInfo = m.status === 'sent' ? `<div class="banner" style="background:color-mix(in srgb,var(--green) 12%,var(--card))">${fmtDate(m.sent_at)}에 ${(m.sent_to || []).length}명에게 발송했습니다.</div>` : '';
+  const errInfo = m.error ? `<div class="banner err">${esc(m.error)}${m.status === 'error' ? '<button class="btn" style="width:100%;margin:8px 0 0" data-act="retry">다시 시도</button>' : ''}</div>` : '';
+  app.innerHTML = nav('', '<a href="#/">목록</a>', '<button class="link" data-act="save">저장</button>') + `
+  <h1>${esc(m.title)}</h1>
+  <p class="note" style="margin-top:-6px">${fmtDate(m.started_at)}${m.ended_at ? ' ~ ' + fmtDate(m.ended_at).slice(-5) : ''}</p>
+  ${sentInfo}${errInfo}
+  <p class="note">음성 인식과 AI로 작성한 초안입니다. 이름, 숫자, 결정 사항을 확인하고 고친 뒤 발송하세요.</p>
+
+  <h2>요약</h2><div class="card"><div class="ta"><textarea id="f-summary" rows="4">${esc(mn.summary)}</textarea></div></div>
+  <h2>결정 사항 (한 줄에 하나)</h2><div class="card"><div class="ta"><textarea id="f-decisions" rows="3">${esc(mn.decisions.join('\n'))}</textarea></div></div>
+  <h2>보류 · 추가 검토 (한 줄에 하나)</h2><div class="card"><div class="ta"><textarea id="f-pending" rows="2">${esc(mn.pending.join('\n'))}</textarea></div></div>
+  <h2>실행 항목</h2><div class="card" id="f-ai">${mn.action_items.map(a => `<div class="ai"><input data-f="task" value="${esc(a.task)}" placeholder="할 일"><div class="sub"><input data-f="owner" value="${esc(a.owner)}" placeholder="담당"><input data-f="due" value="${esc(a.due)}" placeholder="기한"><button class="del" data-act="ai-del">삭제</button></div></div>`).join('')}<button class="addrow" data-act="ai-add">실행 항목 추가</button></div>
+  <h2>안건별 논의</h2><div class="card" id="f-ag">${mn.agenda.map(a => `<div class="ag"><input data-f="title" value="${esc(a.title)}" placeholder="안건"><textarea data-f="points" rows="3">${esc(a.points.join('\n'))}</textarea><button class="del" data-act="ag-del">안건 삭제</button></div>`).join('')}<button class="addrow" data-act="ag-add">안건 추가</button></div>
+  <h2>다음 회의</h2><div class="card"><div class="field"><input id="f-next" value="${esc(mn.next_meeting)}" placeholder="언급 없음"></div></div>
+
+  <h2>받는 사람</h2><div id="att-box">${attEditor()}</div>
+
+  ${keys.length ? `<h2>화자 이름</h2><div class="card">${keys.map(k => `<div class="field"><label>화자 ${esc(k)}</label><input data-spk="${esc(k)}" value="${esc(m.speaker_names?.[k] || '')}" placeholder="${esc(g[k] ? g[k] + ' (추정)' : '이름')}"></div>`).join('')}</div>
+  <p class="note">비워 두면 AI가 추정한 이름(회색 글씨)이 쓰입니다. 이름을 고친 뒤 아래 "다시 정리"를 누르면 회의록에도 반영됩니다.</p>` : ''}
+
+  <button class="btn" data-act="send" style="margin-top:24px">${m.status === 'sent' ? '메일 다시 보내기' : '참석자에게 메일 보내기'}</button>
+  <button class="btn sec" data-act="save">수정 내용 저장</button>
+  <button class="btn sec" data-act="resummarize">화자 이름·용어집 반영해서 다시 정리</button>
+
+  <h2>녹취록</h2><div class="card"><details class="tr"><summary>전체 녹취록 보기</summary>${S.segs.flatMap(s => (s.transcript || []).map(l => {
+    const k = S.segs.length > 1 ? `${s.seg + 1}-${l.spk}` : l.spk;
+    return `<div class="line"><time>${hms(l.s)}</time><b>${esc(spkName(k))}</b> ${esc(l.t)}</div>`;
+  })).join('') || '<p class="empty">녹취록이 없습니다.</p>'}</details></div>
+
+  <button class="btn dangerlink" data-act="delete" style="margin-top:28px">회의 삭제</button>`;
+}
+
+// 검토 화면의 입력값을 모아 S.cur에 반영
+function collect() {
+  const m = S.cur; if (!m || !$('#f-summary')) return;
+  m.minutes = {
+    ...(m.minutes || {}),
+    summary: $('#f-summary').value.trim(),
+    decisions: lines($('#f-decisions').value),
+    pending: lines($('#f-pending').value),
+    action_items: $$('#f-ai .ai').map(r => ({ task: $('[data-f=task]', r).value.trim(), owner: $('[data-f=owner]', r).value.trim() || '미정', due: $('[data-f=due]', r).value.trim() || '미정' })).filter(a => a.task),
+    agenda: $$('#f-ag .ag').map(r => ({ title: $('[data-f=title]', r).value.trim(), points: lines($('[data-f=points]', r).value) })).filter(a => a.title || a.points.length),
+    next_meeting: $('#f-next').value.trim(),
+    speakers: m.minutes?.speakers || [],
+  };
+  const names = {};
+  for (const i of $$('[data-spk]')) if (i.value.trim()) names[i.dataset.spk] = i.value.trim();
+  m.speaker_names = names;
+  m.attendees = S.att.map(a => ({ name: a.name, email: a.email }));
+}
+async function saveCur() {
+  collect();
+  const m = S.cur;
+  const { error } = await sb.from('meetings').update({ minutes: m.minutes, speaker_names: m.speaker_names, attendees: m.attendees }).eq('id', m.id);
+  if (error) throw error;
+  if (m.attendees.length) await sb.from('contacts').upsert(m.attendees.map(a => ({ owner: user.id, name: a.name, email: a.email, last_used_at: new Date().toISOString() })), { onConflict: 'owner,email' });
+}
+
+// ───────────── 설정 ─────────────
+async function viewSettings() {
+  const [{ data: st }] = await Promise.all([sb.from('settings').select('*').eq('owner', user.id).maybeSingle(), loadContacts()]);
+  S.settings = st || { sender_name: '', glossary: '', auto_send: false };
+  const c = S.checks;
+  const LABEL = { secrets: '비밀값', claude: 'Claude', clova: 'CLOVA Speech', gmail: 'Gmail 발송' };
+  app.innerHTML = nav('설정', '<a href="#/">목록</a>') + `
+  <h2>메일</h2><div class="card">
+    <div class="field"><label for="s-name">보내는 사람</label><input id="s-name" value="${esc(S.settings.sender_name)}" placeholder="예: 이종원 매니저"></div>
+    <div class="field"><label for="s-auto" style="flex:1">검토 없이 바로 발송</label><input id="s-auto" type="checkbox" ${S.settings.auto_send ? 'checked' : ''}></div>
+  </div>
+  <p class="note">바로 발송을 켜면 회의록이 만들어지는 즉시 참석자에게 메일이 나갑니다. 음성 인식 오류가 그대로 나갈 수 있어 꺼 두는 것을 권합니다.</p>
+  <h2>용어집 (한 줄에 하나)</h2><div class="card"><div class="ta"><textarea id="s-gloss" rows="6" placeholder="에티오피아 구지&#10;콜드브루&#10;크래프톤&#10;CJ프레시웨이">${esc(S.settings.glossary)}</textarea></div></div>
+  <p class="note">거래처명, 원두명, 메뉴명, 사람 이름을 적어 두면 음성 인식과 회의록 작성에 반영됩니다. 한 글자 단어와 특수문자가 들어간 단어는 음성 인식에는 쓰이지 않습니다.</p>
+  <button class="btn" data-act="save-settings">설정 저장</button>
+
+  <h2>연결 점검</h2><div class="card">${c ? `<dl class="kv">${Object.entries(c).map(([k, v]) => `<dt>${esc(LABEL[k] || k)}</dt><dd style="color:${String(v).startsWith('OK') ? 'var(--green)' : 'var(--red)'}">${esc(v)}</dd>`).join('')}</dl>` : '<p class="pad" style="margin:0;color:var(--sec)">설치 후 한 번 눌러 API 키와 메일 설정을 확인하세요.</p>'}</div>
+  <button class="btn sec" data-act="check">연결 점검</button>
+  <button class="btn sec" data-act="check-mail">점검 메일 나에게 보내기</button>
+
+  <h2>주소록</h2><div class="card">${S.contacts.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.name || x.email)}</div>${x.name ? `<div class="s">${esc(x.email)}</div>` : ''}</div><button class="link" style="border:0;background:none;color:var(--red)" data-act="contact-del" data-id="${x.id}">삭제</button></div>`).join('') || '<p class="empty">회의를 만들 때 입력한 참석자가 여기에 저장됩니다.</p>'}</div>
+
+  <h2>계정</h2><div class="card"><div class="row"><div class="main">${esc(user.email)}</div><button class="link" style="border:0;background:none;color:var(--tint)" data-act="logout">로그아웃</button></div></div>
+  <p class="qinfo">녹음 형식: ${esc(pickMime() || '이 브라우저는 녹음 미지원')}</p>`;
+}
+
+// ───────────── 버튼 처리 ─────────────
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  if (act.startsWith('att-')) { e.preventDefault(); collect(); attHandle(act, el); return; }
+  try {
+    switch (act) {
+      case 'start': return await startMeeting(el);
+      case 'stop':
+        if (!confirm('녹음을 끝내고 회의록 작성을 시작할까요?')) return;
+        el.disabled = true; el.textContent = '저장 중…';
+        { const id = Rec.meeting.id; await Rec.finish(); go('#/m/' + id); }
+        return;
+      case 'resume': return await Rec.resume();
+      case 'resume-stopped': {
+        let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* 무시 */ }
+        await Rec.begin(S.cur, ac); return route();
+      }
+      case 'finish-stopped':
+        if (!confirm('지금까지 녹음된 부분으로 회의록을 만들까요?')) return;
+        await Q.add({ kind: 'finish', meetingId: S.cur.id, ended_at: new Date().toISOString() });
+        local.set(S.cur.id, { finished: true });
+        return route();
+      case 'qskip':
+        if (confirm('올라가지 않는 녹음 조각 하나를 버리고 다음으로 넘어갈까요? 그 부분의 녹음은 회의록에서 빠집니다.')) await Q.skip();
+        return;
+      case 'retry': {
+        const m = S.cur;
+        await sb.from('meetings').update({ status: m.retry_status || 'uploaded', error: null, attempts: 0 }).eq('id', m.id).eq('status', 'error');
+        poke(); return route();
+      }
+      case 'ai-add': collect(); S.cur.minutes.action_items.push({ task: '', owner: '', due: '' }); renderReview(S.cur); $$('#f-ai .ai').at(-1)?.querySelector('input')?.focus(); return;
+      case 'ai-del': el.closest('.ai').remove(); return;
+      case 'ag-add': collect(); S.cur.minutes.agenda.push({ title: '', points: [] }); renderReview(S.cur); $$('#f-ag .ag').at(-1)?.querySelector('input')?.focus(); return;
+      case 'ag-del': el.closest('.ag').remove(); return;
+      case 'save': await saveCur(); toast('저장했습니다.'); return;
+      case 'send': {
+        await saveCur();
+        const to = S.cur.attendees.filter(a => isEmail(a.email));
+        if (!to.length) return toast('받는 사람 메일 주소를 먼저 추가하세요.', 4000);
+        if (!confirm(`아래 ${to.length}명에게 회의록을 보낼까요?\n\n${to.map(a => (a.name ? a.name + ' ' : '') + a.email).join('\n')}`)) return;
+        el.disabled = true; el.textContent = '보내는 중…';
+        const { data, error } = await sb.functions.invoke('meeting', { body: { action: 'send', meeting_id: S.cur.id } });
+        if (error) { toast('발송 실패: ' + await fnError(error), 7000); return route(); }
+        toast(`${data.sent_to}명에게 보냈습니다.`, 4000); return route();
+      }
+      case 'resummarize':
+        if (!confirm('화자 이름과 용어집을 반영해 회의록을 새로 작성합니다. 지금 화면에서 고친 회의록 내용은 새로 작성된 내용으로 바뀝니다. 진행할까요?')) return;
+        await saveCur();
+        await sb.from('meetings').update({ status: 'transcribed', attempts: 0, error: null }).eq('id', S.cur.id);
+        poke(); return route();
+      case 'delete': {
+        const m = S.cur;
+        if (!confirm(`"${m.title}" 회의와 녹음 파일을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+        const { data: segs } = await sb.from('meeting_segments').select('seg').eq('meeting_id', m.id);
+        for (const s of segs || []) {
+          const folder = `${m.owner}/${m.id}/s${pad(s.seg, 3)}`;
+          const { data: files } = await sb.storage.from(BUCKET).list(folder, { limit: 1000 });
+          if (files?.length) await sb.storage.from(BUCKET).remove(files.map(f => `${folder}/${f.name}`));
+        }
+        const { error } = await sb.from('meetings').delete().eq('id', m.id);
+        if (error) throw error;
+        local.del(m.id); toast('삭제했습니다.'); return go('#/');
+      }
+      case 'save-settings': {
+        const row = { owner: user.id, sender_name: $('#s-name').value.trim(), glossary: $('#s-gloss').value.trim(), auto_send: $('#s-auto').checked };
+        const { error } = await sb.from('settings').upsert(row, { onConflict: 'owner' });
+        if (error) throw error;
+        toast('설정을 저장했습니다.'); return;
+      }
+      case 'check': case 'check-mail': {
+        el.disabled = true; el.textContent = '확인 중…';
+        const { data, error } = await sb.functions.invoke('meeting', { body: { action: 'check', send_test: act === 'check-mail' } });
+        S.checks = error ? { 서버함수: '연결 실패: ' + await fnError(error) + ' (서버 함수 배포와 Verify JWT 설정을 확인하세요)' } : data;
+        return route();
+      }
+      case 'contact-del': await sb.from('contacts').delete().eq('id', +el.dataset.id); return route();
+      case 'logout':
+        if (Rec.active) return toast('녹음 중에는 로그아웃할 수 없습니다.');
+        await sb.auth.signOut(); user = null; return go('#/');
+    }
+  } catch (err) {
+    toast(err?.message || String(err), 6000);
+    if (el.disabled) { el.disabled = false; }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'att-email' || e.target.id === 'att-name')) { e.preventDefault(); collect(); attHandle('att-add', e.target); setTimeout(() => $('#att-name')?.focus(), 0); }
+});
+
+// ───────────── 시작 ─────────────
+(async function init() {
+  if (!window.supabase || !/^https:\/\//.test(C.url || '') || /여기에/.test(C.url + C.anonKey) || !C.anonKey) {
+    app.innerHTML = `<div class="nav"></div><h1>회의록</h1><div class="banner">config.js에 Supabase 주소와 Publishable key가 아직 들어가지 않았습니다. 안내서 4단계를 참고하세요.</div>`;
+    return;
+  }
+  sb = window.supabase.createClient(C.url.trim(), C.anonKey.trim(), { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'meeting-auth' } });
+  const { data: { session } } = await sb.auth.getSession();
+  user = session?.user ?? null;
+  sb.auth.onAuthStateChange((_e, s) => { user = s?.user ?? null; if (user) Q.kick(); });
+  Q.size = await Q.count().catch(() => 0);
+  if (user) Q.kick();
+  route();
+})();
+</script>
+</body>
+</html>
