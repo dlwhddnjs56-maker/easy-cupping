@@ -22,7 +22,7 @@ body{background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMac
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-.nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:52px;padding:env(safe-area-inset-top) 4px 0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.nav{position:sticky;top:var(--tb,0px);z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:52px;padding:env(safe-area-inset-top) 4px 0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .nav .ttl{font-weight:600;font-size:17px;max-width:min(52vw,380px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
 .nav .r{justify-self:end;display:flex;align-items:center}
 .nav .r .circ+.circ{margin-left:0}
@@ -119,7 +119,7 @@ select.fi{color:var(--sec);direction:rtl}
 .pg{padding:10px 0 4px;border-top:.5px solid var(--sep);margin-top:6px}
 .pg h5{font-size:13px;font-weight:600;color:var(--sec);margin:0 0 7px;display:flex;align-items:center;gap:6px}
 .pg table td{padding-left:0}
-.ehead{position:sticky;top:0;z-index:18;margin-top:10px;padding:calc(8px + env(safe-area-inset-top)) 0 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+.ehead{position:sticky;top:var(--tb,0px);z-index:18;margin-top:10px;padding:calc(8px + env(safe-area-inset-top)) 0 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 16px}
 .steps.s5{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .steps.s5 .stp b{font-size:12.5px;letter-spacing:-.03em}
@@ -262,7 +262,7 @@ details[open] summary .chev{transform:rotate(90deg)}
 .r-st{background:var(--card);border-radius:14px;padding:12px}
 .r-st b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
 .r-st span{display:block;font-size:13px;color:var(--sec);margin-top:3px;line-height:1.35}
-.r-who{position:sticky;top:0;z-index:18;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);margin-top:18px;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+.r-who{position:sticky;top:var(--tb,0px);z-index:18;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);margin-top:18px;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
 .r-who p{font-size:12px;color:var(--sec);margin:0 16px 6px}
 .r-chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
 .r-chips::-webkit-scrollbar{display:none}
@@ -326,6 +326,37 @@ details[open] summary .chev{transform:rotate(90deg)}
 .r-memo b{font-weight:600}
 .r-foot{font-size:12.5px;color:var(--sec);margin:24px 16px 0;line-height:1.45}
 @media(max-width:380px){.r-st b{font-size:19px}.r-dr,.r-axis{grid-template-columns:60px minmax(0,1fr) 32px}.rp h1{font-size:27px}}
+#tbar{position:sticky;top:0;z-index:21;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.tin{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;min-height:48px;padding:4px 16px;border-bottom:.5px solid var(--sep)}
+.tl{font-size:13px;color:var(--sec)}
+#tclk{font-size:26px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1}
+#tclk.off{color:var(--sec)}
+.tb{display:flex;gap:6px;justify-content:flex-end}
+.tb button{border:0;border-radius:99px;min-height:36px;padding:0 13px;font-size:14px;font-weight:600;background:var(--tint);color:#fff;white-space:nowrap}
+.tb button.g{background:var(--fill);color:var(--tint)}
+.codev{font-size:22px;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.wt{overflow-x:auto;margin:0 -16px;padding:0 16px}
+.wt table{border-collapse:separate;border-spacing:0 3px;font-size:15px;font-variant-numeric:tabular-nums}
+.wt th,.wt td{padding:0 2px;border:0;text-align:center;vertical-align:middle;min-width:42px}
+.wt th{font-size:12px;padding-bottom:4px}
+.wt th span{display:block;max-width:64px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt th.on{color:var(--tint);font-weight:700}
+.wt td i{font-style:normal;display:grid;place-items:center;min-height:36px;border-radius:7px;padding:0 1px}
+.wt td.on i{box-shadow:inset 0 0 0 1.5px var(--tint)}
+.wt td.na{color:var(--ter)}
+.wt .nmc{position:sticky;left:-16px;z-index:1;background:var(--card);text-align:left;font-size:13px;font-weight:600;white-space:nowrap;padding:0 8px 0 0;min-width:0}
+.wt th.nmc{font-weight:500}
+.wt .mdc{font-weight:700}
+.wt tr.tot td{padding-top:6px;font-weight:700}
+.cmp .nmc{position:sticky;left:0;z-index:1;background:var(--card);white-space:nowrap;font-size:14px}
+.cmp td,.cmp th{padding-left:8px;padding-right:8px;vertical-align:middle}
+.cmp th{vertical-align:bottom}
+.cmp .nmc{padding-left:16px}
+.bn{display:block;white-space:normal;font-size:12px;line-height:1.3;min-width:92px;margin-top:2px}
+.tm{display:grid;grid-template-columns:44px 46px;justify-content:end;align-items:center;gap:4px;text-align:center}
+.tm b{border-radius:7px;padding:5px 2px;font-weight:700}
+th .tm{margin-top:4px;font-size:12px}th .tm b{color:var(--tint);padding:0}
+.tm b.na{color:var(--ter);font-weight:400}
 [hidden]{display:none!important}
 .af{padding:14px 16px 12px}
 .af+.af{border-top:.5px solid var(--sep)}
@@ -470,37 +501,27 @@ const SECS_D=[
 let SECS=SECS_D;
 const ROASTS=['미기재','Light','Medium-Light','Medium','Medium-Dark','Dark'];
 
-/* ---------- example session (not stored) ---------- */
-const DEMO=(()=>{
- const samples=[{code:'317',roast:'Light',info:'에티오피아 예가체프 G1 워시드'},{code:'842',roast:'Medium-Light',info:'콜롬비아 우일라 워시드'},{code:'506',roast:'Medium',info:'브라질 세하도 내추럴'}];
- const V={317:[[10,9.5,9,7,11,8,5.5],[11,10,9.5,6.5,13,7,5],[9,9,8,7.5,7,9.5,6],[10.5,9,9.5,6,12,8,5]],842:[[8.5,8,8.5,7.5,8.5,9,7.5],[8,8.5,9,7,9,8,7],[9,7.5,8,8,8,10,8],[7.5,8,8.5,6.5,9.5,9,6]],506:[[9,8,8,8.5,5,8,9],[9.5,8.5,8.5,9,4.5,7,9.5],[8,7,7.5,7,6,9,8.5],[9,8,8,8,5,6.5,10]]};
- const C={317:[{ca:['floral','fruity','citrus','sweet'],cf:['floral','fruity','citrus','sweet'],mt:['sour','sweet'],cm:['smooth'],wa:['jasmine','lemon'],wf:['jasmine','lemon','honey'],n:{a:'재스민이 확실함',f:'식으면서 레몬 산미가 또렷해짐'}},
-   {ca:['floral','fruity','berry','citrus'],cf:['fruity','berry','citrus','sourferm','sour'],mt:['sour'],cm:['smooth'],wa:['blueberry','lemon'],wf:['blueberry','grapefruit'],n:{f:'산미가 꽤 강하고 자몽 껍질 같은 쓴맛',s:'산미가 단맛을 덮음'}},
-   {ca:['floral','sweet','brownsugar'],cf:['floral','sweet','brownsugar','fruity'],mt:['sweet','sour'],cm:['smooth'],wa:['blacktea','honey'],wf:['blacktea','honey','peach'],n:{s:'산미는 부드럽고 단맛이 먼저 느껴짐'}},
-   {ca:['floral','fruity','citrus'],cf:['floral','fruity','citrus','sweet'],mt:['sour','sweet'],cm:['smooth','drying'],wa:['jasmine','lime'],wf:['jasmine','lime'],n:{m:'끝에 살짝 마르는 느낌'}}],
-  842:[{ca:['sweet','brownsugar','nutcocoa','cocoa'],cf:['sweet','brownsugar','fruity','nutcocoa','cocoa'],mt:['sweet','sour'],cm:['smooth'],wa:['caramel','chocolate'],wf:['caramel','apple','chocolate'],n:{f:'붉은 사과와 캐러멜'}},
-   {ca:['sweet','brownsugar','fruity'],cf:['fruity','sweet','brownsugar'],mt:['sweet','sour'],cm:['smooth'],wa:['caramel','orange'],wf:['orange','caramel'],n:{}},
-   {ca:['nutcocoa','cocoa','sweet'],cf:['nutcocoa','cocoa','sweet','brownsugar'],mt:['sweet'],cm:['smooth','oily'],wa:['chocolate','honey'],wf:['chocolate','molasses'],n:{m:'묵직하고 매끈함'}},
-   {ca:['fruity','sweet','brownsugar'],cf:['fruity','sweet','roasted','cereal'],mt:['sweet','bitter'],cm:['smooth'],wa:['apple','caramel'],wf:['apple','malt'],n:{a:'곡물 향이 약간'}}],
-  506:[{ca:['nutcocoa','nutty','cocoa','sweet'],cf:['nutcocoa','nutty','cocoa','fruity','dried'],mt:['sweet','bitter'],cm:['oily','smooth'],wa:['peanuts','chocolate'],wf:['peanuts','darkchoc','raisin'],n:{f:'건포도 같은 말린 과일'}},
-   {ca:['nutcocoa','cocoa','roasted'],cf:['nutcocoa','cocoa','roasted','burnt'],mt:['bitter','sweet'],cm:['oily'],wa:['darkchoc','smoky'],wf:['darkchoc','smoky'],n:{f:'쓴맛이 길게 남음'}},
-   {ca:['nutcocoa','nutty','sweet','brownsugar'],cf:['nutcocoa','nutty','sweet','brownsugar'],mt:['sweet'],cm:['smooth'],wa:['hazelnut','caramel'],wf:['hazelnut','caramel'],n:{}},
-   {ca:['nutcocoa','cocoa','roasted','cereal'],cf:['nutcocoa','cocoa','fruity','dried','roasted'],mt:['bitter','sweet'],cm:['oily','rough'],wa:['chocolate','malt'],wf:['chocolate','prune'],n:{m:'약간 분필 같은 질감'}}]};
- const resp={};const ids=['d1','d2','d3','d4'];
- ids.forEach((u,i)=>{const s={};samples.forEach(sm=>{const v=V[sm.code][i];const o={...clone(C[sm.code][i]),done:true};
-  [['ca','wa'],['cf','wf']].forEach(([cs2,ws])=>{const w=o[ws]||[];[...o[cs2]].sort((a,b)=>(PARENT[b]?1:0)-(PARENT[a]?1:0)).forEach(id=>{if(!derive(w).includes(id))w.push(PARENT[id]?SUBPICK[id]:'c-'+id)});o[ws]=w;o[cs2]=derive(w)});ATTR.forEach((a,k)=>o[a[0]]=v[k]);s[sm.code]=o});resp[u]={uid:u,sid:'demo',s}});
- return {sess:{id:'demo',title:'예시 세션: 싱글 오리진 3종',date:today(),host:'d1',samples,revealed:true,infoShown:true},resp,names:{d2:'지은',d3:'태호',d4:'수빈'}};
-})();
-
 /* ---------- state ---------- */
 let db=null,myId=null,canWrite=null,isOwner=false,dbState='wait',dbErr='';
-let members={},jf={name:'',code:''},jBusy=false,chan=null,pollT=null;
+let members={},jf={name:'',code:'',link:false},jBusy=false,chan=null,pollT=null;
 const LS={get:k=>{try{return localStorage.getItem('cup-'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('cup-'+k,v)}catch(e){}}};
 jf.name=LS.get('name');
 const ERRS={bad_pass:'진행자 비밀번호가 맞지 않습니다.',bad_code:'세션 코드가 맞지 않습니다. 진행자에게 6자리 코드를 다시 확인하세요.',bad_name:'이름을 입력하세요.',too_many:'잘못 입력한 횟수가 많아 1시간 동안 막혔습니다. 잠시 뒤 다시 시도하세요.',login:'접속 정보가 없습니다. 페이지를 새로고침하세요.'};
+let clkOff=0; // server clock minus this device's clock, so every phone shows the same time
+const tNow=()=>Date.now()+clkOff;
+const tMs=s=>(s.tAcc||0)+(s.tAt?Math.max(0,tNow()-s.tAt):0);
+const tFmt=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600);return (h?h+':':'')+pad(Math.floor(t/60)%60)+':'+pad(t%60)};
+function tbarV(){
+ const s=view==='session'?SESS():null;if(!s||!s.joined||(s.revealed&&!s.tAt))return '';
+ const ms=tMs(s),run=!!s.tAt,host=isHost();
+ return `<div class="tin"><span class="tl">${run?'타이머':ms?'일시정지':host?'타이머':'타이머 대기'}</span><b id="tclk" role="timer" class="${run?'':'off'}">${tFmt(ms)}</b><span class="tb">${host?`${!run&&ms?'<button data-act="tzero" class="g">초기화</button>':''}<button data-act="tgo" class="${run?'g':''}">${run?'일시정지':ms?'계속':'시작'}</button>`:''}</span></div>`;
+}
+function drawT(){const e=document.getElementById('tbar');if(!e)return;const h=tbarV();if(e.dataset.h!==h.replace(/\d+:\d\d(:\d\d)?/,'')){e.innerHTML=h;e.dataset.h=h.replace(/\d+:\d\d(:\d\d)?/,'')}app.style.setProperty('--tb',e.offsetHeight+'px')}
+const tbH=()=>document.getElementById('tbar')?.offsetHeight||0;
+setInterval(()=>{const e=document.getElementById('tclk'),s=e&&SESS();if(s&&s.tAt)e.textContent=tFmt(tMs(s))},250);
 const pplIds=()=>[...new Set([...Object.keys(members),...Object.keys(resp)])];
 let sessions=[],sessReady=false,unsubSess=null;
-let view='home',sid=null,demo=false,tab='eval',sIdx=0,confirmDel=false,msg='';
+let view='home',sid=null,tab='eval',sIdx=0,confirmDel=false,msg='';
 let resp={},respIds=[],respReady=false,unsubResp=null,respTimer=null,respSlow=false;
 let mine={},saving=false,dirty=false,pend=false,saveT=null,readOnly=false,lastSaved='';
 let names={},asked=new Set();
@@ -512,8 +533,8 @@ let rView='all',hiU=null,rSel=null;
 let rstConf=false,sEdit=null,sDraft=null,sMsg='';
 let syncing=false,syncPend=new Set(),syncT=null,syncMsg='',syncErr=false,syncLoud=false,hiddenAt=0;
 
-const SESS=()=>demo?DEMO.sess:sessions.find(s=>s.id===sid);
-const isHost=()=>{const s=SESS();return !!s&&(demo||s.host===myId||isOwner)};
+const SESS=()=>sessions.find(s=>s.id===sid);
+const isHost=()=>{const s=SESS();return !!s&&(s.host===myId||isOwner)};
 const nm=u=>u===myId?(names[u]?names[u]+' (나)':'나'):(names[u]||'참가자');
 const cs=()=>{const s=SESS();const code=s.samples[sIdx].code;if(!mine[code])mine[code]={};return mine[code]};
 const arr=(o,k)=>Array.isArray(o[k])?o[k]:(o[k]=[]);
@@ -531,10 +552,11 @@ function route(){
  flush();const h=location.hash.slice(1);
  if(unsubResp&&!(h==='s-'+sid)){unsubResp();unsubResp=null}
  confirmDel=false;msg='';warn='';hOpen=null;hConf=null;rstConf=false;sEdit=null;sDraft=null;sMsg='';syncMsg='';syncErr=false;
- if(h==='demo'){demo=true;view='session';sid='demo';resp=DEMO.resp;names={...DEMO.names};myId='d1';mine=clone(DEMO.resp.d1.s);respReady=true;tab='res';sIdx=0;rIdx=0;step=0;posInit=false;fin=false}
- else{if(demo){demo=false;names={};myId=realId;resp={};mine={}}
-  if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab='eval';sIdx=0;rIdx=0;rView='all';hiU=null;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
-  else if(h==='join'){view='join'}
+ {
+  jf.link=false;
+  if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab=sessions.find(x=>x.id===id)?.revealed?'res':'eval';sIdx=0;rIdx=0;rView='all';hiU=null;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
+  else if(h==='join'){view='join';sid=null;jf.code=''}
+  else if(/^j-\d{6}$/.test(h)){view='join';sid=null;jf.code=h.slice(2);jf.link=true;if(db&&jf.name)setTimeout(doJoin)}
   else if(h==='new'){view='new';nf=nf||{hname:LS.get('name'),hpass:LS.get('hpass'),mode:'desc',purpose:'',title:'커핑 '+today(),date:today(),samples:[0,1,2].map(()=>({code:rcode(),roast:'미기재',info:''}))}}
   else{view='home';sid=null}}
  render();window.scrollTo(0,0);
@@ -550,10 +572,10 @@ function openResp(keep){
  loadResp();
 }
 async function loadResp(){
- const my=sid;if(!db||demo||!my)return;
+ const my=sid;if(!db||!my)return;
  let r,m;
  try{[r,m]=await Promise.all([db.from('responses').select('uid,s,at').eq('sid',my),db.from('members').select('uid,name').eq('sid',my)])}catch(e){r={error:e}}
- if(sid!==my||demo)return;
+ if(sid!==my)return;
  if(r.error){respSlow=true;clearTimeout(respTimer);syncFail();soft();return}
  resp={};respIds=[];
  (r.data||[]).forEach(v=>{if(v&&typeof v.uid==='string'){respIds.push(v.uid);resp[v.uid]={uid:v.uid,sid:my,s:v.s||{},at:v.at}}});
@@ -564,9 +586,9 @@ async function loadResp(){
 }
 
 /* ---------- saving ---------- */
-function queueSave(){if(demo||readOnly||!db||!respReady)return;dirty=true;setSave('저장 대기');clearTimeout(saveT);saveT=setTimeout(flush,700)}
+function queueSave(){if(readOnly||!db||!respReady)return;dirty=true;setSave('저장 대기');clearTimeout(saveT);saveT=setTimeout(flush,700)}
 async function flush(){
- clearTimeout(saveT);if(demo||!db||!dirty||!sid)return;if(saving){pend=true;return}
+ clearTimeout(saveT);if(!db||!dirty||!sid)return;if(saving){pend=true;return}
  dirty=false;saving=true;setSave('저장 중');
  const body={sid,uid:myId,s:clone(mine),at:Date.now()};
  try{const {error}=await db.from('responses').upsert(body,{onConflict:'sid,uid'});if(error)throw error;const d=new Date();lastSaved=pad(d.getHours())+':'+pad(d.getMinutes());setSave('저장됨 '+lastSaved)}
@@ -595,7 +617,7 @@ const I_BACK='<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 
 const I_CHEV='<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const I_PLUS='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const I_SYNC='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M15.6 2.4v3.8h-3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const syncBtn=()=>db&&!demo?`<button class="circ${syncing?' spin':''}" data-act="sync" aria-label="새로고침"${syncing?' aria-busy="true"':''}>${I_SYNC}</button>`:'';
+const syncBtn=()=>db?`<button class="circ${syncing?' spin':''}" data-act="sync" aria-label="새로고침"${syncing?' aria-busy="true"':''}>${I_SYNC}</button>`:'';
 const syncLine=()=>syncMsg?`<p class="sync${syncErr?' err':''}" role="status">${esc(syncMsg)}</p>`:'';
 const ICO=`<span class="ico" aria-hidden="true">${WHEEL.map(c=>`<i style="background:${c.c}"></i>`).join('')}</span>`;
 const nav=(l,t,r)=>`<nav class="nav"><div>${l}</div><div class="ttl">${t}</div><div class="r">${r}</div></nav>`;
@@ -610,9 +632,10 @@ function render(){
  else if(view==='new')app.innerHTML=newV();
  else if(view==='join')app.innerHTML=joinV();
  else app.innerHTML=sessV();
+ drawT();
 }
 function soft(){ // refresh without breaking an input in use
- syncMode();
+ syncMode();drawT();
  if(view==='session'&&tab==='eval'){const h=document.getElementById('shead');if(h){h.innerHTML=headV();return}}
  if(view==='session'&&tab==='host'&&sEdit!==null){const h=document.getElementById('shead');if(h){h.innerHTML=headV();return}}
  if(view==='new'||view==='join'||document.getElementById('jf-code'))return;render();
@@ -626,7 +649,7 @@ function homeV(){
  if(msg)note+=`<p class="ft err">${esc(msg)}</p>`;
  const row=s=>{const id=esc(s.id);
   if(hConf===s.id)return `<div class="cell"><span class="tx"><span class="t1">${esc(s.title||'제목 없음')} 삭제</span><span class="t2">세션과 모든 참가자의 평가가 함께 지워집니다. 되돌릴 수 없습니다.</span></span></div><button class="cell danger" data-act="hdelok" data-id="${id}" style="font-weight:600"${hBusy?' disabled':''}>${hBusy?'삭제하는 중입니다':'삭제'}</button><button class="cell tint" data-act="hdelno" style="justify-content:center"${hBusy?' disabled':''}>취소</button>`;
-  const b=`<button class="cell" data-act="open" data-id="${id}">${ICO}<span class="tx"><span class="t1">${esc(s.title||'제목 없음')}</span><span class="t2">${dateK(s.date)} · 샘플 ${(s.samples||[]).length} · ${modeName(s)}</span></span><span class="badge ${s.revealed?'':'live'}">${s.revealed?'결과 공개':'평가 중'}</span>${I_CHEV}</button>`;
+  const b=`<button class="cell" data-act="open" data-id="${id}">${ICO}<span class="tx"><span class="t1">${esc(s.title||'제목 없음')}</span><span class="t2">${dateK(s.date)} · 샘플 ${(s.samples||[]).length} · ${modeName(s)}</span></span>${s.revealed?(s.joined?'<span class="badge">참여함</span>':''):'<span class="badge live">평가 중</span>'}${I_CHEV}</button>`;
   if(!canDel(s))return b;
   return `<div class="swr${hOpen===s.id?' on':''}" data-id="${id}"><button class="sdel" data-act="hdel" data-id="${id}" tabindex="${hOpen===s.id?0:-1}">삭제</button>${b}</div>`};
  let list='';
@@ -637,8 +660,8 @@ function homeV(){
   if(past.length)list+=gh('지난 세션')+`<div class="grp">${past.map(row).join('')}</div>`}
  return nav('','',syncBtn()+(can?`<button class="circ" data-act="go" data-h="new" aria-label="새 세션 만들기">${I_PLUS}</button>`:''))+`<h1 class="lt">커핑</h1>${syncLine()}${note}${list}
  ${db?gh('참여')+'<div class="grp"><button class="cell" data-act="go" data-h="join"><span class="tx"><span class="t1">세션 코드로 참여</span><span class="t2">진행자에게 받은 6자리 코드를 입력합니다</span></span>'+I_CHEV+'</button></div>':''}
- ${gh('처음이라면')}<div class="grp"><button class="cell" data-act="go" data-h="demo"><span class="tx"><span class="t1">예시 세션 둘러보기</span><span class="t2">참가자 4명의 결과 화면 미리 보기 · 저장되지 않음</span></span>${I_CHEV}</button><a class="cell" href="guide.html" style="color:inherit;text-decoration:none"><span class="tx"><span class="t1">사용법</span><span class="t2">참가자와 진행자 안내</span></span>${I_CHEV}</a></div>
- <p class="ft">목록에는 내가 만들었거나 코드로 참여한 세션만 보입니다. 같은 휴대폰, 같은 브라우저로 열어야 이어서 평가할 수 있습니다.</p>`;
+ ${gh('도움말')}<div class="grp"><a class="cell" href="guide.html" style="color:inherit;text-decoration:none"><span class="tx"><span class="t1">사용법</span><span class="t2">참가자와 진행자 안내</span></span>${I_CHEV}</a></div>
+ <p class="ft">지난 세션은 결과가 공개된 뒤 팀원 모두에게 보입니다. 진행 중인 세션은 참여한 사람에게만 보입니다. 같은 휴대폰, 같은 브라우저로 열어야 이어서 평가할 수 있습니다.</p>`;
 }
 function connNote(){
  if(dbState==='none')return '<p class="ft">아직 Supabase가 연결되지 않았습니다. config.js에 Project URL과 Publishable key를 넣어야 합니다. 예시 세션은 지금도 볼 수 있습니다.</p>';
@@ -647,8 +670,8 @@ function connNote(){
 }
 function joinV(){
  if(!db)return nav(backBtn('커핑',''),'','')+(dbState==='wait'?'<p class="ft">저장소에 연결하는 중입니다.</p>':connNote());
- return nav(backBtn('커핑',''),'',`<button class="nb b" data-act="join"${jBusy?' disabled':''}>참여</button>`)+`<h1 class="lt">세션 참여</h1><p class="ft" style="padding-top:0">진행자에게 받은 6자리 세션 코드와 내 이름을 입력하세요. 이름은 결과 화면에서 팀원에게 보입니다.</p>`+
-  gh('참여 정보')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="jf-name" data-jf="name" value="${esc(jf.name)}" maxlength="20" placeholder="예: 지은" autocomplete="nickname"></label><label class="fl"><span>세션 코드</span><input class="fi" id="jf-code" data-jf="code" value="${esc(jf.code)}" inputmode="numeric" maxlength="6" placeholder="6자리 숫자" autocomplete="off"></label></div>`+
+ return nav(backBtn('커핑',''),'',`<button class="nb b" data-act="join"${jBusy?' disabled':''}>참여</button>`)+`<h1 class="lt">세션 참여</h1><p class="ft" style="padding-top:0">${jf.link?(jBusy?'세션에 들어가는 중입니다.':'이름만 넣으면 바로 시작합니다.'):'진행자에게 받은 6자리 세션 코드와 내 이름을 입력하세요.'} 이름은 결과 화면에서 팀원에게 보입니다.</p>`+
+  gh('참여 정보')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="jf-name" data-jf="name" value="${esc(jf.name)}" maxlength="20" placeholder="예: 지은" autocomplete="nickname"></label>${jf.link?'':`<label class="fl"><span>세션 코드</span><input class="fi" id="jf-code" data-jf="code" value="${esc(jf.code)}" inputmode="numeric" maxlength="6" placeholder="6자리 숫자" autocomplete="off"></label>`}</div>`+
   (msg?`<p class="ft err">${esc(msg)}</p>`:'')+`<div class="pad" style="margin-top:12px"><button class="btn" data-act="join"${jBusy?' disabled':''}>${jBusy?'확인하는 중입니다':'참여하기'}</button></div>`;
 
 }
@@ -674,18 +697,18 @@ function headV(){
  const tot=s.samples.length;const done=s.samples.filter(x=>allOk(mine[x.code])).length;
  const ppl=pplIds();
  return nav(backBtn('커핑',''),esc(s.title||'제목 없음'),syncBtn())+
- `<div class="seg big" role="group" aria-label="보기"><button data-act="tab" data-t="eval" aria-pressed="${tab==='eval'}">평가</button><button data-act="tab" data-t="res" aria-pressed="${tab==='res'}">결과</button>${isHost()?`<button data-act="tab" data-t="host" aria-pressed="${tab==='host'}">진행</button>`:''}</div>
- <p class="meta">${isAffS(s)||isClsS(s)?modeName(s)+' · ':''}${dateK(s.date)} · 참여 ${ppl.length}명 · 내 진행 ${done}/${tot} · ${s.revealed?'결과 공개됨':'평가 중'}</p>${syncLine()}
- ${demo?'<p class="ft" style="text-align:center;padding:4px 32px 0">예시 데이터입니다. 입력해도 저장되지 않습니다.</p>':''}
+ (s.joined?`<div class="seg big" role="group" aria-label="보기"><button data-act="tab" data-t="eval" aria-pressed="${tab==='eval'}">평가</button><button data-act="tab" data-t="res" aria-pressed="${tab==='res'}">결과</button>${isHost()?`<button data-act="tab" data-t="host" aria-pressed="${tab==='host'}">진행</button>`:''}</div>`:'')+`
+ <p class="meta">${isAffS(s)||isClsS(s)?modeName(s)+' · ':''}${dateK(s.date)} · 참여 ${ppl.length}명 · ${s.joined?`내 진행 ${done}/${tot} · `:''}${s.revealed?'결과 공개됨':'평가 중'}</p>${syncLine()}
  ${readOnly?'<p class="ft err" style="text-align:center">보기 권한만 있어 평가가 저장되지 않습니다.</p>':''}
  ${msg?`<p class="ft err" style="text-align:center">${esc(msg)}</p>`:''}`;
 }
 
 function sessV(){
  const s=SESS();
- if(!s){if(db&&sessReady&&!demo)return joinV();return nav(backBtn('커핑',''),'','')+(dbState==='none'||dbState==='auth'?connNote():(!db||!sessReady)?'<p class="ft">세션을 불러오는 중입니다.</p>':'<h1 class="lt">세션을 찾을 수 없습니다</h1><p class="ft">삭제되었거나 링크가 잘못되었습니다.</p>')}
+ if(!s){if(db&&sessReady)return joinV();return nav(backBtn('커핑',''),'','')+(dbState==='none'||dbState==='auth'?connNote():(!db||!sessReady)?'<p class="ft">세션을 불러오는 중입니다.</p>':'<h1 class="lt">세션을 찾을 수 없습니다</h1><p class="ft">삭제되었거나 링크가 잘못되었습니다.</p>')}
+ if(!s.joined)tab='res'; // a past session I did not take part in: results only
  if(sIdx>=s.samples.length)sIdx=0;if(rIdx>=s.samples.length)rIdx=0;
- return `<div id="shead">${headV()}</div><div id="sbody">${tab==='eval'?evalV():tab==='res'?resV():hostV()}</div>`;
+ return `<div id="tbar"></div><div id="shead">${headV()}</div><div id="sbody">${tab==='eval'?evalV():tab==='res'?resV():hostV()}</div>`;
 }
 
 /* ----- evaluation ----- */
@@ -725,7 +748,7 @@ function finV(){
 }
 function evalV(){
  const s=SESS();
- if(!demo&&!respReady)return `<p class="ft" style="padding-top:20px">${respSlow?'저장소에 연결하지 못했습니다. 연결되면 자동으로 열립니다.':'내 이전 평가를 불러오는 중입니다.'}</p>`;
+ if(!respReady)return `<p class="ft" style="padding-top:20px">${respSlow?'저장소에 연결하지 못했습니다. 연결되면 자동으로 열립니다.':'내 이전 평가를 불러오는 중입니다.'}</p>`;
  if(!posInit){posInit=true;const g=firstGap(false);if(g){step=g.i;sIdx=g.j}}
  const o=cs();const dis=readOnly?' disabled':'';const sm=s.samples[sIdx];
  const intro=`<p class="ft">${sm.roast&&sm.roast!=='미기재'?'로스팅 '+esc(sm.roast)+'. ':''}${isAffS(s)?'정동평가는 이 커피가 얼마나 좋은지 내 인상을 1–9로 기록합니다. 강도는 묻지 않습니다.':isClsS(s)?'기존 커핑폼은 항목마다 품질을 6.00–10.00으로 매기고, 컵 단위 감점과 결점을 빼서 최종 점수를 냅니다. 80점 이상을 스페셜티로 봅니다.':'묘사평가는 좋고 나쁨이 아니라 얼마나 강한지와 무엇이 느껴지는지만 기록합니다.'}</p>`;
@@ -962,17 +985,17 @@ function affResV(s){
   const fl=flags.filter(f=>f.c===c);
   return `<article class="r-samp" id="cup-${esc(c)}"><div class="r-code">${esc(c)}${x.roast&&x.roast!=='미기재'?' · '+esc(x.roast):''} · ${P.length}명 응답${md[c]!=null?' · 중앙값 '+f2(md[c])+'점':''}</div><h3>${esc(bean(x))}</h3>
   ${s.infoShown&&x.ref?`<p class="r-ref"><b>흔히 이야기되는 특징</b> ${esc(x.ref)}</p>`:''}
-  ${P.length?AX9+rows:'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
-  ${sc.length?`<div class="r-h4">컵 점수</div><div class="r-tags">${sc.map(([u,v])=>`<span class="r-tag${u===hi?' me':''}">${esc(rn(u))} <small>${f2(v)}</small></span>`).join('')}</div>`:''}
+  ${P.length?(cupV==='who'?whoT(P,hi,[...AFK.map(k=>[AB[k][1],amd[c+k],u=>O(u,c)[k],fmt,3]),['컵 점수',md[c],u=>scr[c+'|'+u],f2,6,1]]):AX9+rows):'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
+  ${sc.length&&cupV==='dot'?`<div class="r-h4">컵 점수</div><div class="r-tags">${sc.map(([u,v])=>`<span class="r-tag${u===hi?' me':''}">${esc(rn(u))} <small>${f2(v)}</small></span>`).join('')}</div>`:''}
   ${fl.length?`<div class="r-h4">결점과 다른 컵</div>${fl.map(f=>`<p class="r-memo">${f.n}번 컵 · ${esc(f.txt)}</p>`).join('')}`:''}
   ${noteSum(P,c,hi,O)}
   ${memos?`<div class="r-h4">점수 이유</div>${memos}`:''}</article>`}).join('');
- h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">점은 한 사람의 1–9 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다.</p><div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
+ h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">${cupSub()}</p>${cupSeg()}<div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
  <p class="r-foot">컵 점수 = 0.65625 × 8개 항목 합 + 52.75 − 2 × 다른 컵 수 − 4 × 결점 컵 수, 0.25점 단위 반올림(SCA 104 5.5). 결점은 종류를 고른 경우만 감점하고, 결점 컵은 다른 컵으로도 셉니다.${s.infoShown?'':' 원두 정보는 진행자가 공개하면 보입니다.'}</p></div>`;
  // compare table + copy
- h+=gh('샘플 비교 · 중앙값')+`<div class="grp plain"><div class="scroll"><table><thead><tr><th>항목</th>${SM.map(x=>`<th class="num">${esc(x.code)}${s.infoShown&&x.info?'<br>'+esc(x.info):''}</th>`).join('')}</tr></thead><tbody>
- ${AFK.map(k=>`<tr><td>${AT[k].ko}</td>${C.map(c=>`<td class="num">${fmt(amd[c+k])}</td>`).join('')}</tr>`).join('')}
- <tr><td>컵 점수</td>${C.map(c=>`<td class="num">${f2(md[c])}</td>`).join('')}</tr><tr><td>응답 수</td>${C.map(c=>`<td class="num">${cupS(c).length}명</td>`).join('')}</tr></tbody></table></div></div>
+ h+=gh('샘플 비교 · 중앙값')+cmpNote(U.includes(myId))+`<div class="grp plain"><div class="scroll cmp"><table>${cmpHead(s,U.includes(myId))}<tbody>
+ ${AFK.map(k=>`<tr><td class="nmc">${AT[k].ko}</td>${C.map(c=>cmpCell(amd[c+k],O(myId,c)?.[k],fmt,3,U.includes(myId))).join('')}</tr>`).join('')}
+ <tr><td class="nmc">컵 점수</td>${C.map(c=>cmpCell(md[c],scr[c+'|'+myId],f2,6,U.includes(myId))).join('')}</tr><tr><td class="nmc">응답 수</td>${C.map(c=>`<td class="num">${cupS(c).length}명</td>`).join('')}</tr></tbody></table></div></div>
  <div style="height:20px"></div><div class="grp"><button class="cell tint" data-act="copy">엑셀용으로 전체 응답 복사</button></div><p class="ft" id="copyst">탭으로 구분된 표라 엑셀 A1 셀에 그대로 붙여 넣으면 됩니다.</p>
  <div class="grp" style="margin-top:8px"><textarea id="copybox" hidden readonly aria-label="복사할 응답"></textarea></div>`;
  return h;
@@ -1041,16 +1064,16 @@ function clsResV(s){
   const fl=flags.filter(f=>f.c===c&&f.lab!=='80점');
   return `<article class="r-samp" id="cup-${esc(c)}"><div class="r-code">${esc(c)}${x.roast&&x.roast!=='미기재'?' · '+esc(x.roast):''} · ${P.length}명 응답${md[c]!=null?' · 중앙값 '+f2(md[c])+'점':''}</div><h3>${esc(bean(x))}</h3>
   ${s.infoShown&&x.ref?`<p class="r-ref"><b>흔히 이야기되는 특징</b> ${esc(x.ref)}</p>`:''}
-  ${P.length?AX6+rows:'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
-  ${sc.length?`<div class="r-h4">최종 점수</div><div class="r-tags">${sc.map(([u,v])=>`<span class="r-tag${u===hi?' me':''}">${esc(rn(u))} <small>${f2(v)}</small></span>`).join('')}</div>`:''}
+  ${P.length?(cupV==='who'?whoT(P,hi,[...CLK.map(k=>[CLA[k][0],amd[c+k],u=>O(u,c)[k],f2,1]),['최종 점수',md[c],u=>scr[c+'|'+u],f2,5,1]]):AX6+rows):'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
+  ${sc.length&&cupV==='dot'?`<div class="r-h4">최종 점수</div><div class="r-tags">${sc.map(([u,v])=>`<span class="r-tag${u===hi?' me':''}">${esc(rn(u))} <small>${f2(v)}</small></span>`).join('')}</div>`:''}
   ${fl.length?`<div class="r-h4">컵 감점과 결점</div>${fl.map(f=>`<p class="r-memo">${f.lab} · ${esc(f.txt)}</p>`).join('')}`:''}
   ${noteSum(P,c,hi,O)}
   ${memos?`<div class="r-h4">메모</div>${memos}`:''}</article>`}).join('');
- h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">점은 한 사람의 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다. 노트는 향과 맛에서 고른 것을 합쳐 몇 명이 골랐는지 셌습니다.</p><div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
+ h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">${cupSub()}</p>${cupSeg()}<div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
  <p class="r-foot">최종 점수 = 7개 항목(6.00–10.00) 합 + 균일성·클린컵·단맛(컵당 2점, 각 10점) − 결점(테인트 2점, 폴트 4점 × 컵 수). SCA(A) 커핑 양식 기준이며 80점 이상을 스페셜티로 봅니다.${s.infoShown?'':' 원두 정보는 진행자가 공개하면 보입니다.'}</p></div>`;
- h+=gh('샘플 비교 · 중앙값')+`<div class="grp plain"><div class="scroll"><table><thead><tr><th>항목</th>${SM.map(x=>`<th class="num">${esc(x.code)}${s.infoShown&&x.info?'<br>'+esc(x.info):''}</th>`).join('')}</tr></thead><tbody>
- ${CLK.map(k=>`<tr><td>${CLA[k][0]}</td>${C.map(c=>`<td class="num">${f2(amd[c+k])}</td>`).join('')}</tr>`).join('')}
- <tr><td>최종 점수</td>${C.map(c=>`<td class="num">${f2(md[c])}</td>`).join('')}</tr><tr><td>응답 수</td>${C.map(c=>`<td class="num">${cupS(c).length}명</td>`).join('')}</tr></tbody></table></div></div>
+ h+=gh('샘플 비교 · 중앙값')+cmpNote(U.includes(myId))+`<div class="grp plain"><div class="scroll cmp"><table>${cmpHead(s,U.includes(myId))}<tbody>
+ ${CLK.map(k=>`<tr><td class="nmc">${CLA[k][0]}</td>${C.map(c=>cmpCell(amd[c+k],O(myId,c)?.[k],f2,1,U.includes(myId))).join('')}</tr>`).join('')}
+ <tr><td class="nmc">최종 점수</td>${C.map(c=>cmpCell(md[c],scr[c+'|'+myId],f2,5,U.includes(myId))).join('')}</tr><tr><td class="nmc">응답 수</td>${C.map(c=>`<td class="num">${cupS(c).length}명</td>`).join('')}</tr></tbody></table></div></div>
  <div style="height:20px"></div><div class="grp"><button class="cell tint" data-act="copy">엑셀용으로 전체 응답 복사</button></div><p class="ft" id="copyst">탭으로 구분된 표라 엑셀 A1 셀에 그대로 붙여 넣으면 됩니다.</p>
  <div class="grp" style="margin-top:8px"><textarea id="copybox" hidden readonly aria-label="복사할 응답"></textarea></div>`;
  return h;
@@ -1078,6 +1101,16 @@ const divBg=d=>{const p=Math.min(1,Math.abs(d)/3);return `color-mix(in oklab, va
 const shortNm=u=>u===myId?'나':(names[u]||'참가자');
 function teamU(s){return Object.keys(resp).filter(u=>s.samples.some(x=>hasAny(resp[u]?.s?.[x.code])))}
 function hiUser(s){if(hiU==='')return null;const U=teamU(s);return hiU&&U.includes(hiU)?hiU:(U.includes(myId)?myId:null)}
+let cupV='who';
+const cupSeg=()=>`<div class="seg" style="margin:0 0 12px" role="group" aria-label="컵별 보기 방식"><button data-act="cupv" data-v="who" aria-pressed="${cupV==='who'}">누가 몇 점</button><button data-act="cupv" data-v="dot" aria-pressed="${cupV==='dot'}">분포 그래프</button></div>`;
+const cupSub=()=>cupV==='who'?'칸은 그 사람이 준 점수입니다. 팀 중앙값보다 높으면 빨강, 낮으면 파랑이고 차이가 클수록 진합니다.':'점은 한 사람의 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다. 이름은 위에서 누르면 파랗게 표시됩니다.';
+function whoT(us,hi,rows){ // rows: [label, median, score(user), format, difference that counts as full colour, bold?]
+ const U=[...us].sort((a,b)=>(b===myId)-(a===myId));
+ return `<div class="wt"><table><thead><tr><th class="nmc">항목</th><th class="mdc">팀</th>${U.map(u=>`<th class="${u===hi?'on':''}"><span>${u===myId?'나':esc(names[u]||'참가자')}</span></th>`).join('')}</tr></thead><tbody>${rows.map(([lab,m,get,f,full,tot])=>`<tr class="${tot?'tot':''}"><td class="nmc">${lab}</td><td class="mdc">${m==null?'–':f(m)}</td>${U.map(u=>{const v=get(u);return typeof v==='number'?`<td class="${u===hi?'on':''}"><i style="background:${divBg((v-m)/full*3)}">${f(v)}</i></td>`:'<td class="na">–</td>'}).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const cmpHead=(s,me)=>`<thead><tr><th class="nmc">항목</th>${s.samples.map(x=>`<th class="num">${esc(x.code)}${s.infoShown&&x.info?`<span class="bn">${esc(x.info)}</span>`:''}${me?'<span class="tm"><span>팀</span><b>나</b></span>':''}</th>`).join('')}</tr></thead>`;
+const cmpCell=(m,v,f,full,me)=>me?`<td class="num"><span class="tm"><span>${f(m)}</span>${typeof v==='number'?`<b style="background:${divBg((v-m)/full*3)}">${f(v)}</b>`:'<b class="na">–</b>'}</span></td>`:`<td class="num">${f(m)}</td>`;
+const cmpNote=me=>me?'<p class="ft" style="padding-top:0;padding-bottom:10px">왼쪽은 팀 중앙값, 오른쪽 칸은 내 점수입니다. 팀보다 높으면 빨강, 낮으면 파랑이고 차이가 클수록 진합니다. 내 점수는 내 화면에만 이렇게 나옵니다.</p>':'';
 function calV(s){
  const U=teamU(s),hi=hiUser(s),SM=s.samples,C=SM.map(x=>x.code),K=ATTR.map(a=>a[0]);
  const rn=u=>names[u]||(u===myId?'나':'참가자');
@@ -1142,13 +1175,13 @@ function calV(s){
   const memos=rs.map(([u,o])=>[u,SECS.map(z=>(o.n||{})[z.note]).filter(t=>t&&t.trim()).map(t=>t.trim()).join(' / ')]).filter(z=>z[1]).map(([u,t])=>`<p class="r-memo"><b>${esc(rn(u))}</b> ${esc(t)}</p>`).join('');
   return `<article class="r-samp" id="cup-${esc(c)}"><div class="r-code">${esc(c)}${x.roast&&x.roast!=='미기재'?' · '+esc(x.roast):''} · ${n}명 응답</div><h3>${esc(bean(x))}</h3>
   ${s.infoShown&&x.ref?`<p class="r-ref"><b>흔히 이야기되는 특징</b> ${esc(x.ref)}</p>`:''}
-  ${n?AX+rows+q:'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
+  ${n?(cupV==='who'?whoT(rs.map(z=>z[0]),hi,K.map(k=>[AB[k][1],md[c+k],u=>sc(u,c,k),fmt,4])):AX+rows)+q:'<p class="r-sub" style="margin:0">이 샘플에 저장된 평가가 없습니다.</p>'}
   ${cats.length?`<div class="r-h4">팀이 고른 계열</div>${cats.map(z=>`<div class="r-cb"><span>${esc(CNAME[z][0])}</span><span class="r-bar"><i style="width:${catN[z]/n*100}%;background:${WCAT[z].c}"></i></span><span>${catN[z]}/${n}</span></div>`).join('')}`:''}
   ${leaves.length?`<div class="r-h4">구체적인 노트</div><div class="r-tags">${leaves.map(id=>`<span class="r-tag${leafMe.has(id)?' me':''}"><i style="background:${LEAF[id].col}"></i>${esc(LEAF[id].ko)}${leafN[id]>1?` <small>${leafN[id]}명</small>`:''}</span>`).join('')}</div>`:''}
   ${mt?`<div class="r-h4">기본 맛</div><div class="r-tags">${mt}</div>`:''}
   ${cm?`<div class="r-h4">질감</div><div class="r-tags">${cm}</div>`:''}
   ${memos?`<div class="r-h4">메모</div>${memos}`:''}</article>`}).join('');
- h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">점은 한 사람의 점수, 회색 막대는 팀 중앙값, 오른쪽 숫자도 중앙값입니다. 노트는 향과 맛에서 고른 것을 합쳐 몇 명이 골랐는지 셌습니다.</p>
+ h+=`<section class="r-sec"><h2>컵별로 보기</h2><p class="r-sub">${cupSub()}</p>${cupSeg()}
  <div class="r-jump">${C.map(c=>`<button data-act="rjump" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>${cups}</section>
  <p class="r-foot">점수 차이는 같은 컵 안에서 가장 높은 점수와 가장 낮은 점수의 차이입니다. 사람별 기울기는 그 사람을 뺀 나머지 사람들의 중앙값과 비교했습니다.${U.length-nFull?` ${U.length-nFull}명은 일부 항목만 입력해 입력한 항목만 계산했습니다.`:''}${hasRef?' 컵 설명의 "흔히 이야기되는 특징"은 품종·가공에 대한 일반적인 경향이고, 이 로트를 측정한 값이 아닙니다.':''}${s.infoShown?'':' 원두 정보는 진행자가 공개하면 보입니다.'}</p></div>`;
  return h+compareV(s);
@@ -1175,10 +1208,11 @@ function resV(){
 function compareV(s){
  const cols=s.samples.map(x=>({x,P:people(x.code)}));
  const top=(P,set)=>CATA.map(([id,ko])=>[ko,cnt(P,set,id)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]+' '+a[1]).join(', ')||'–';
- return gh('샘플 비교 · 중앙값')+`<div class="grp plain"><div class="scroll"><table><thead><tr><th>항목</th>${cols.map(c=>`<th class="num">${esc(c.x.code)}${s.infoShown&&c.x.info?'<br>'+esc(c.x.info):''}</th>`).join('')}</tr></thead><tbody>
- ${ATTR.map(([k,ko])=>`<tr><td>${ko}</td>${cols.map(c=>`<td class="num">${fmt(median(c.P.filter(p=>typeof p.o[k]==='number').map(p=>p.o[k])))}</td>`).join('')}</tr>`).join('')}
- <tr><td>향 상위 계열</td>${cols.map(c=>`<td>${esc(top(c.P,'ca'))}</td>`).join('')}</tr><tr><td>맛 상위 계열</td>${cols.map(c=>`<td>${esc(top(c.P,'cf'))}</td>`).join('')}</tr>
- <tr><td>응답 수</td>${cols.map(c=>`<td class="num">${c.P.length}명</td>`).join('')}</tr></tbody></table></div></div>
+ const me=cols.some(c=>c.P.some(p=>p.u===myId));
+ return gh('샘플 비교 · 중앙값')+cmpNote(me)+`<div class="grp plain"><div class="scroll cmp"><table>${cmpHead(s,me)}<tbody>
+ ${ATTR.map(([k,ko])=>`<tr><td class="nmc">${ko}</td>${cols.map(c=>cmpCell(median(c.P.filter(p=>typeof p.o[k]==='number').map(p=>p.o[k])),c.P.find(p=>p.u===myId)?.o[k],fmt,4,me)).join('')}</tr>`).join('')}
+ <tr><td class="nmc">향 상위 계열</td>${cols.map(c=>`<td>${esc(top(c.P,'ca'))}</td>`).join('')}</tr><tr><td class="nmc">맛 상위 계열</td>${cols.map(c=>`<td>${esc(top(c.P,'cf'))}</td>`).join('')}</tr>
+ <tr><td class="nmc">응답 수</td>${cols.map(c=>`<td class="num">${c.P.length}명</td>`).join('')}</tr></tbody></table></div></div>
  <div style="height:20px"></div><div class="grp"><button class="cell tint" data-act="copy">엑셀용으로 전체 응답 복사</button></div><p class="ft" id="copyst">탭으로 구분된 표라 엑셀 A1 셀에 그대로 붙여 넣으면 됩니다.</p>
  <div class="grp" style="margin-top:8px"><textarea id="copybox" hidden readonly aria-label="복사할 응답"></textarea></div>`;
 }
@@ -1213,8 +1247,8 @@ function hostV(){
  return gh('진행')+`<div class="grp">${swc('reveal',!!s.revealed,'결과 공개','켜면 참가자 모두의 결과 탭이 열립니다')}${swc('info',!!s.infoShown,'원두 정보 공개','결과와 따로 켤 수 있어 블라인드 토론 뒤에 공개할 수 있습니다')}</div>`+
  gh('샘플',sEdit===null?'<span class="en" style="font-size:13px">누르면 고칠 수 있습니다</span>':'')+`<div class="grp">${s.samples.map((x,i)=>sEdit===i?sampEditV(x,i,s):`<button class="cell" data-act="sedit" data-i="${i}"><span class="tx"><span class="t1">${esc(x.code)}${x.roast&&x.roast!=='미기재'?' <span class="en">'+esc(x.roast)+'</span>':''}</span><span class="t2">${esc(x.info||'원두 정보 없음')}</span></span>${I_CHEV}</button>`).join('')}${sEdit==='new'?sampEditV(null,'new',s):''}${sEdit===null&&s.samples.length<10?'<button class="cell tint" data-act="sadd">샘플 추가</button>':''}</div>`+
  gh('참여 현황')+`<div class="grp plain">${ppl.length?`<div class="scroll"><table><thead><tr><th>참가자</th>${s.samples.map(x=>`<th class="num">${esc(x.code)}</th>`).join('')}</tr></thead><tbody>${ppl.map(u=>`<tr><td>${esc(nm(u))}</td>${s.samples.map(x=>{const o=resp[u]?.s?.[x.code];const c=SECS.filter((z,i)=>stepOk(o,i)).length;return `<td class="num">${c===SECS.length?'완료':hasAny(o)?c+'/'+SECS.length+' 단계':'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="cell"><span class="t2" style="margin:0">아직 입력을 시작한 사람이 없습니다.</span></div>'}</div>
- `+gh('참가 방법')+`<div class="grp"><div class="cell"><span class="tx"><span class="t2" style="margin:0">세션 코드</span><span class="t1" style="font-size:34px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums">${esc(s.code||'예시')}</span></span></div><button class="cell tint" data-act="copylink">참여 링크 복사</button></div>
- <p class="ft" id="linkst">참가자는 링크를 열고 이름과 이 코드를 입력합니다. 코드를 모르는 사람은 세션을 보거나 점수를 넣을 수 없습니다. 링크는 단톡방에 보내고 코드는 현장에서 불러 주면 가장 안전합니다.</p>
+ `+gh('참가 방법')+`<div class="grp"><button class="cell tint" data-act="copylink" style="font-weight:600">참여 링크 복사</button><div class="cell"><span class="tx"><span class="t1">세션 코드</span><span class="t2">링크를 못 받은 사람은 첫 화면에서 이 코드로 참여</span></span><span class="codev">${esc(s.code||'')}</span></div></div>
+ <p class="ft" id="linkst">링크를 열면 코드 없이 바로 참여합니다. 처음 온 사람만 이름을 넣습니다. 링크를 받은 사람은 누구나 참여할 수 있으니 팀 단톡방에만 보내세요.</p>
  <div style="height:28px"></div>`+(confirmDel?`<div class="grp"><div class="cell"><span class="t2" style="margin:0">이 세션과 응답 ${respIds.length}건을 모두 삭제합니다. 되돌릴 수 없습니다.</span></div><button class="cell danger" data-act="delok" style="font-weight:600">삭제</button><button class="cell tint" data-act="delno" style="justify-content:center">취소</button></div>`:`<div class="grp"><button class="cell danger" data-act="del">세션 삭제</button></div>`);
 }
 
@@ -1223,14 +1257,24 @@ function goTo(st,si,k){
  flush();fresh.clear();const ch=st!==step;step=st;sIdx=si;warn='';fin=false;rstConf=false;render();
  const h=document.getElementById('ehead'),b=document.getElementById('ebody');if(!h||!b)return;
  const r=k&&(document.getElementById('r-'+k)||document.getElementById('q-'+k));
- if(r){const el=r.closest('.att');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-h.offsetHeight-8));return}
- const want=Math.max(0,b.offsetTop-h.offsetHeight-4);
+ if(r){const el=r.closest('.att');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-h.offsetHeight-tbH()-8));return}
+ const want=Math.max(0,b.offsetTop-h.offsetHeight-tbH()-4);
  if(ch||window.scrollY>want)window.scrollTo(0,want);
 }
+async function doJoin(){ // joins with jf.name + jf.code; an invite link fills in the code
+ if(jBusy||!db)return;const name=(jf.name||'').trim(),code=(jf.code||'').replace(/\D/g,'');
+ jBusy=true;msg='';render();
+ try{const {data,error}=await db.rpc('join_session',{p_code:code,p_name:name});if(error)throw error;
+  if(data?.error){msg=jf.link&&data.error==='bad_code'?'이 링크의 세션을 찾을 수 없습니다. 삭제되었을 수 있으니 진행자에게 확인하세요.':ERRS[data.error]||'참여하지 못했습니다.';jBusy=false;render();return}
+  LS.set('name',name);jf.code='';await loadSess();jBusy=false;
+  if(view==='session'&&sid===data.id){openResp();render()}else location.replace('#s-'+data.id)}
+ catch(e){msg='참여하지 못했습니다. 연결을 확인하세요.';jBusy=false;render()}
+}
 async function setSess(patch){
- const s=SESS();if(demo){Object.assign(DEMO.sess,patch);render();return}
+ const s=SESS();
  try{
   const up={};if('revealed' in patch)up.revealed=!!patch.revealed;if('infoShown' in patch)up.info_shown=!!patch.infoShown;
+  if('tAt' in patch){up.timer_at=patch.tAt;up.timer_acc=Math.round(patch.tAcc||0)}
   if(patch.samples){up.samples=patch.samples.map(x=>({code:x.code,roast:x.roast||'미기재'}));const info={};patch.samples.forEach(x=>{info[x.code]={info:x.info||'',...(x.ref?{ref:x.ref}:{})}});
    const r1=await db.from('sample_info').upsert({sid:s.id,info},{onConflict:'sid'});if(r1.error)throw r1.error}
   const r=await db.from('sessions').update(up).eq('id',s.id).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new Error('denied');
@@ -1250,14 +1294,11 @@ document.addEventListener('click',async ev=>{
  if(a==='sync'){resync(true);return}
  if(a==='join'){if(jBusy||!db)return;const name=(jf.name||'').trim(),code=(jf.code||'').replace(/\D/g,'');
   if(!name){msg='이름을 입력하세요.';render();return}if(code.length!==6){msg='세션 코드 6자리를 입력하세요.';render();return}
-  jBusy=true;msg='';render();
-  try{const {data,error}=await db.rpc('join_session',{p_code:code,p_name:name});if(error)throw error;
-   if(data?.error){msg=ERRS[data.error]||'참여하지 못했습니다.';jBusy=false;render();return}
-   LS.set('name',name);jf.code='';await loadSess();jBusy=false;
-   if(view==='session'&&sid===data.id){openResp();render()}else location.hash='s-'+data.id}
-  catch(e){msg='참여하지 못했습니다. 연결을 확인하세요.';jBusy=false;render()}return}
- if(a==='copylink'){const s=SESS(),u=location.origin+location.pathname+'#s-'+s.id,st=document.getElementById('linkst');
-  try{await navigator.clipboard.writeText(u);st.textContent='링크를 복사했습니다. 코드 '+(s.code||'')+'는 따로 알려 주세요.'}catch(e){st.textContent=u}return}
+  doJoin();return}
+ if(a==='tgo'||a==='tzero'){const s=SESS();if(!s||!isHost())return;const p=a==='tzero'?{tAt:null,tAcc:0}:s.tAt?{tAt:null,tAcc:tMs(s)}:{tAt:Math.round(tNow()),tAcc:s.tAcc||0};
+  Object.assign(s,p);drawT();await setSess(p);return}
+ if(a==='copylink'){const s=SESS(),u=location.origin+location.pathname+'#j-'+s.code,st=document.getElementById('linkst');
+  try{await navigator.clipboard.writeText(u);st.textContent='링크를 복사했습니다. 단톡방에 붙여 넣으세요.'}catch(e){st.textContent=u}return}
  if(a==='rst'){rstConf=true;render();const el=document.querySelector('[data-act=rstok]');if(el)el.scrollIntoView({block:'center'});return}
  if(a==='rstno'){rstConf=false;render();return}
  if(a==='sedit'){const x=SESS().samples[+t.dataset.i];sEdit=+t.dataset.i;sDraft={code:x.code,roast:x.roast||'미기재',info:x.info||'',ref:x.ref||''};sMsg='';render();document.getElementById('sd-info')?.focus();return}
@@ -1272,7 +1313,7 @@ document.addEventListener('click',async ev=>{
    if(i==='new'){if(list.length>=10)return;list.push(v)}else list[i]=v}
   sEdit=null;sDraft=null;sMsg='';await setSess({samples:list});return}
  if(a==='rstok'){if(readOnly)return;mine={};rstConf=false;fin=false;step=0;sIdx=0;warn='';wOpen={wa:null,wf:null};
-  if(!demo&&db&&respReady){dirty=true;await flush()}
+  if(db&&respReady){dirty=true;await flush()}
   render();window.scrollTo(0,0);return}
  if(a==='go'){location.hash=t.dataset.h;if(!t.dataset.h)route();return}
  if(a==='open'){location.hash='s-'+t.dataset.id;return}
@@ -1291,7 +1332,8 @@ document.addEventListener('click',async ev=>{
  if(a==='rsamp'){rIdx=+t.dataset.i;rCat=null;render();return}
  if(a==='rview'){rView=t.dataset.v;render();return}
  if(a==='hiu'){hiU=t.dataset.u;render();return}
- if(a==='rjump'){const el=document.getElementById('cup-'+t.dataset.c);if(el){const w=document.querySelector('.r-who');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(w?w.offsetHeight:0)-12))}return}
+ if(a==='cupv'){cupV=t.dataset.v;render();return}
+ if(a==='rjump'){const el=document.getElementById('cup-'+t.dataset.c);if(el){const w=document.querySelector('.r-who');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(w?w.offsetHeight:0)-tbH()-12))}return}
  if(a==='cel'){rSel={c:t.dataset.c,k:t.dataset.k};render();return}
  if(a==='rcup'){rIdx=+t.dataset.i;rCat=null;rView='cup';render();const b=document.getElementById('sbody');if(b)window.scrollTo(0,Math.max(0,b.offsetTop-60));return}
  if(a==='rset'){rSet=t.dataset.s;render();return}
@@ -1303,7 +1345,7 @@ document.addEventListener('click',async ev=>{
  if(a==='info'){setSess({infoShown:!SESS().infoShown});return}
  if(a==='del'){confirmDel=true;render();return}
  if(a==='delno'){confirmDel=false;render();return}
- if(a==='delok'){if(demo){confirmDel=false;render();return}
+ if(a==='delok'){
   try{const r=await db.from('sessions').delete().eq('id',sid).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new Error('denied');sessions=sessions.filter(x=>x.id!==sid);location.hash=''}
   catch(e){msg='삭제하지 못했습니다. 권한을 확인하세요.';confirmDel=false;render()}return}
  if(a==='nfmode'){nf.mode=t.dataset.m;render();return}
@@ -1372,16 +1414,17 @@ window.addEventListener('pagehide',flush);
 /* ---------- live sync (Supabase) ---------- */
 async function loadSess(){
  if(!db)return;
- let a,b;
- try{[a,b]=await Promise.all([db.from('sessions').select('*').order('created_at',{ascending:false}).limit(300),db.from('sample_info').select('sid,info')])}catch(e){a={error:e}}
+ let a,b,m;
+ try{[a,b,m]=await Promise.all([db.from('sessions').select('*').order('created_at',{ascending:false}).limit(300),db.from('sample_info').select('sid,info'),db.from('members').select('sid').eq('uid',realId)])}catch(e){a={error:e}}
  if(a.error){sessReady=true;syncFail();soft();return}
+ const mem=new Set(((m&&!m.error&&m.data)||[]).map(x=>x.sid));
  const inf={};((b&&!b.error&&b.data)||[]).forEach(r=>{inf[r.sid]=r.info||{}});
- sessions=(a.data||[]).map(v=>({id:v.id,code:v.code,host:v.host,title:v.title,date:v.date,...(v.mode==='aff'||v.mode==='cls'?{mode:v.mode}:{}),purpose:v.purpose||'',ity:v.ity!==false,revealed:!!v.revealed,infoShown:!!v.info_shown,created:Date.parse(v.created_at),
+ sessions=(a.data||[]).map(v=>({id:v.id,code:v.code,host:v.host,title:v.title,date:v.date,...(v.mode==='aff'||v.mode==='cls'?{mode:v.mode}:{}),purpose:v.purpose||'',ity:v.ity!==false,revealed:!!v.revealed,infoShown:!!v.info_shown,created:Date.parse(v.created_at),tAt:v.timer_at==null?null:+v.timer_at,tAcc:+v.timer_acc||0,joined:v.host===realId||mem.has(v.id),
   samples:(Array.isArray(v.samples)?v.samples:[]).filter(x=>x&&x.code!=null).map(x=>{const i=(inf[v.id]||{})[x.code]||{};return {code:String(x.code),roast:String(x.roast||''),info:String(i.info||''),...(i.ref?{ref:String(i.ref)}:{})}})}));
  sessReady=true;synced('s');soft();
 }
 const lt={};
-function later(k){clearTimeout(lt[k]);lt[k]=setTimeout(()=>{if(k==='s')loadSess();else if(view==='session'&&sid&&!demo)loadResp()},400)}
+function later(k){clearTimeout(lt[k]);lt[k]=setTimeout(()=>{if(k==='s')loadSess();else if(view==='session'&&sid)loadResp()},400)}
 function live(){
  if(chan){db.removeChannel(chan);chan=null}
  chan=db.channel('cupping-live')
@@ -1391,10 +1434,10 @@ function live(){
   .on('postgres_changes',{event:'*',schema:'public',table:'responses'},()=>later('r'))
   .subscribe();
  clearInterval(pollT); // safety net in case the live channel drops
- pollT=setInterval(()=>{if(document.visibilityState!=='visible'||demo||syncing)return;if(view==='session'&&sid)loadResp();else loadSess()},20000);
+ pollT=setInterval(()=>{if(document.visibilityState!=='visible'||syncing)return;if(view==='session'&&sid)loadResp();loadSess()},20000);
 }
 function resync(loud){ // reload everything; unsaved edits are flushed first and kept
- if(!db||demo||syncing||dbState!=='ok')return;
+ if(!db||syncing||dbState!=='ok')return;
  flush();syncing=true;syncLoud=!!loud;syncErr=false;if(loud)syncMsg='';
  syncPend=new Set(['s']);if(view==='session'&&sid)syncPend.add('r');
  clearTimeout(syncT);syncT=setTimeout(syncFail,10000);soft();
@@ -1421,10 +1464,12 @@ route();
   realId=session.user.id}
  catch(e){dbState='auth';dbErr=e?.message||'';render();return}
  db=sb;dbState='ok';canWrite=true;
- if(!demo)myId=realId;
+ myId=realId;
  live();
+ try{const t0=Date.now(),r=await db.rpc('server_ms',{}),t1=Date.now();if(!r.error&&r.data)clkOff=+r.data-(t0+t1)/2}catch(e){}
  await loadSess();
- if(view==='session'&&!demo)openResp();
+ if(view==='session'){if(SESS()?.revealed)tab='res';openResp()}
+ if(view==='join'&&jf.link&&jf.name)doJoin();
  render();
 })();
 }
