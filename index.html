@@ -331,6 +331,16 @@ details[open] summary .chev{transform:rotate(90deg)}
 .tl{font-size:13px;color:var(--sec)}
 #tclk{font-size:26px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1}
 #tclk.off{color:var(--sec)}
+.tl b{display:block;font-size:16px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.tin.hot{background:var(--tint);color:#fff}
+.tin.hot .tl b{color:#fff;font-size:17px}
+.tb button.ic{width:36px;padding:0;display:grid;place-items:center}
+.tb button.ic[aria-pressed=false]{color:var(--sec)}
+.tin.hot .tb button{background:rgba(255,255,255,.22);color:#fff}
+.cst{display:flex;align-items:center;gap:6px}
+.cst b{min-width:52px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
+.cst button{width:40px;height:40px;border:0;border-radius:99px;background:var(--fill);color:var(--tint);font-size:20px;font-weight:600}
+.cst button:disabled{opacity:.35}
 .tb{display:flex;gap:6px;justify-content:flex-end}
 .tb button{border:0;border-radius:99px;min-height:36px;padding:0 13px;font-size:14px;font-weight:600;background:var(--tint);color:#fff;white-space:nowrap}
 .tb button.g{background:var(--fill);color:var(--tint)}
@@ -519,14 +529,44 @@ let clkOff=0; // server clock minus this device's clock, so every phone shows th
 const tNow=()=>Date.now()+clkOff;
 const tMs=s=>(s.tAcc||0)+(s.tAt?Math.max(0,tNow()-s.tAt):0);
 const tFmt=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600);return (h?h+':':'')+pad(Math.floor(t/60)%60)+':'+pad(t%60)};
+/* timer cues: seconds after the pour. Stored on the first sample row, so no extra column is needed. */
+const CUE0=[240,600],CUEN=['브레이크','맛보기'],CUEMSG=['지금 브레이크','맛보기 시작'],CUEHOLD=30;
+const cueOf=v=>{const c=(Array.isArray(v)?v:[]).map(x=>x&&x.cue).find(Array.isArray);return c&&c.length===2&&c.every(x=>Number.isFinite(x)&&x>0)&&c[0]<c[1]?c:CUE0.slice()};
+const cueNow=s=>{const t=tMs(s)/1000,c=s.cue||CUE0;const on=c.findIndex((x,i)=>t>=x&&t<x+CUEHOLD&&!(c[i+1]<=t));return {t,on,next:c.findIndex(x=>t<x)}};
+const cueLeft=s=>{const q=cueNow(s);return q.next<0?'':tFmt(Math.ceil((s.cue||CUE0)[q.next]-q.t)*1000)};
+const I_SND=on=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>${on?'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
+const sndOn=()=>{const v=LS.get('snd');return v?v==='1':isHost()}; // host rings by default, others stay silent
+let actx=null,wlock=null,wlT=0,cueT=null,cueK='';
+const unlockA=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx=actx||new C();if(actx.state!=='running')actx.resume()}catch(e){}}; // phones only allow sound after a tap
+function ring(n){try{if(!actx||actx.state!=='running')return;for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+.05+i*.32;o.frequency.value=880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.28)}}catch(e){}}
+function cueFire(i){if(sndOn())ring(i?3:2);try{navigator.vibrate&&navigator.vibrate(i?[250,120,250,120,250]:[250,120,250])}catch(e){}}
+function keepOn(want){ // keeps the screen awake until the last cue has passed
+ if(!want){if(wlock){wlock.release().catch(()=>{});wlock=null}return}
+ if(wlock||!navigator.wakeLock||document.visibilityState!=='visible'||Date.now()-wlT<5000)return;wlT=Date.now();
+ navigator.wakeLock.request('screen').then(w=>{wlock=w;w.addEventListener('release',()=>{if(wlock===w)wlock=null})}).catch(()=>{});
+}
 function tbarV(){
  const s=view==='session'?SESS():null;if(!s||!s.joined||(s.revealed&&!s.tAt))return '';
- const ms=tMs(s),run=!!s.tAt,host=isHost();
- return `<div class="tin"><span class="tl">${run?'타이머':ms?'일시정지':host?'타이머':'타이머 대기'}</span><b id="tclk" role="timer" class="${run?'':'off'}">${tFmt(ms)}</b><span class="tb">${host?`${!run&&ms?'<button data-act="tzero" class="g">초기화</button>':''}<button data-act="tgo" class="${run?'g':''}">${run?'일시정지':ms?'계속':'시작'}</button>`:''}</span></div>`;
+ const ms=tMs(s),run=!!s.tAt,host=isHost(),q=cueNow(s),hot=run&&q.on>=0;
+ const lab=hot?`<b role="alert">${CUEMSG[q.on]}</b>`:run&&q.next>=0?`${CUEN[q.next]}까지<b id="tcue">${cueLeft(s)}</b>`:run?'타이머':ms?'일시정지':host?'타이머':'타이머 대기';
+ return `<div class="tin${hot?' hot':''}"><span class="tl">${lab}</span><b id="tclk" role="timer" class="${run?'':'off'}">${tFmt(ms)}</b><span class="tb">${host&&!run&&ms?'<button data-act="tzero" class="g">초기화</button>':`<button data-act="tsnd" class="g ic" aria-pressed="${sndOn()}" aria-label="알림 소리">${I_SND(sndOn())}</button>`}${host?`<button data-act="tgo" class="${run?'g':''}">${run?'일시정지':ms?'계속':'시작'}</button>`:''}</span></div>`;
 }
-function drawT(){const e=document.getElementById('tbar');if(!e)return;const h=tbarV();if(e.dataset.h!==h.replace(/\d+:\d\d(:\d\d)?/,'')){e.innerHTML=h;e.dataset.h=h.replace(/\d+:\d\d(:\d\d)?/,'')}app.style.setProperty('--tb',e.offsetHeight+'px')}
+const tKey=h=>h.replace(/\d+:\d\d(:\d\d)?/g,'');
+function drawT(){const e=document.getElementById('tbar');if(!e)return;const h=tbarV(),k=tKey(h);if(e.dataset.h!==k){e.innerHTML=h;e.dataset.h=k}app.style.setProperty('--tb',e.offsetHeight+'px')}
 const tbH=()=>document.getElementById('tbar')?.offsetHeight||0;
-setInterval(()=>{const e=document.getElementById('tclk'),s=e&&SESS();if(s&&s.tAt)e.textContent=tFmt(tMs(s))},250);
+setInterval(()=>{
+ const e=document.getElementById('tclk'),s=e&&SESS();if(!s||!s.tAt){cueT=null;keepOn(false);return}
+ const c=s.cue||CUE0,t=tMs(s)/1000,k=s.id+'|'+s.tAt+'|'+c;
+ if(cueK===k&&cueT!=null)c.forEach((x,i)=>{if(cueT<x&&t>=x&&t<x+5)cueFire(i)}); // a phone that wakes up late shows the bar but does not ring
+ cueK=k;cueT=t;keepOn(t<c[1]+60);
+ const q=document.getElementById('tbar');if(q.dataset.h!==tKey(tbarV()))drawT();
+ const e2=document.getElementById('tclk'),l=document.getElementById('tcue');if(e2)e2.textContent=tFmt(tMs(s));if(l)l.textContent=cueLeft(s);
+},250);
+document.addEventListener('click',()=>{if(view!=='session'||sndOn())unlockA()},true);
+function cueV(s){const c=s.cue||CUE0;
+ return gh('타이머 알림')+`<div class="grp">${c.map((x,i)=>`<div class="cell"><span class="tx"><span class="t1">${CUEN[i]}</span><span class="t2">물 붓고 ${Math.floor(x/60)}분${x%60?' '+x%60+'초':''} 뒤</span></span><span class="cst"><button data-act="cue" data-i="${i}" data-d="-30" aria-label="${CUEN[i]} 30초 당기기" ${x-30<(i?c[0]+30:30)?'disabled':''}>−</button><b>${tFmt(x*1000)}</b><button data-act="cue" data-i="${i}" data-d="30" aria-label="${CUEN[i]} 30초 늦추기" ${x+30>(i?3600:c[1]-30)?'disabled':''}>+</button></span></div>`).join('')}</div>
+ <p class="ft">시간이 되면 모두의 화면 위쪽 막대가 파랗게 바뀝니다. 소리는 진행자 기기에서만 나고, 참가자는 막대의 스피커 버튼으로 켤 수 있습니다.</p>`;
+}
 const pplIds=()=>[...new Set([...Object.keys(members),...Object.keys(resp)])];
 let sessions=[],sessReady=false,unsubSess=null;
 let view='home',sid=null,tab='eval',sIdx=0,confirmDel=false,msg='';
@@ -1260,7 +1300,7 @@ function hostV(){
  const s=SESS();const ppl=pplIds();
  const swc=(act,on,t1,t2)=>`<button class="cell swc" role="switch" aria-checked="${on}" data-act="${act}"><span class="tx"><span class="t1">${t1}</span><span class="t2">${t2}</span></span><span class="tg" aria-hidden="true"></span></button>`;
  return gh('진행')+`<div class="grp">${swc('reveal',!!s.revealed,'결과 공개','켜면 참가자 모두의 결과 탭이 열립니다')}${swc('info',!!s.infoShown,'원두 정보 공개','결과와 따로 켤 수 있어 블라인드 토론 뒤에 공개할 수 있습니다')}</div>`+
- gh('샘플',sEdit===null?'<span class="en" style="font-size:13px">누르면 고칠 수 있습니다</span>':'')+`<div class="grp">${s.samples.map((x,i)=>sEdit===i?sampEditV(x,i,s):`<button class="cell" data-act="sedit" data-i="${i}"><span class="tx"><span class="t1">${esc(x.code)}${x.roast&&x.roast!=='미기재'?' <span class="en">'+esc(x.roast)+'</span>':''}</span><span class="t2">${esc(x.info||'원두 정보 없음')}</span></span>${I_CHEV}</button>`).join('')}${sEdit==='new'?sampEditV(null,'new',s):''}${sEdit===null&&s.samples.length<10?'<button class="cell tint" data-act="sadd">샘플 추가</button>':''}</div>`+
+ cueV(s)+gh('샘플',sEdit===null?'<span class="en" style="font-size:13px">누르면 고칠 수 있습니다</span>':'')+`<div class="grp">${s.samples.map((x,i)=>sEdit===i?sampEditV(x,i,s):`<button class="cell" data-act="sedit" data-i="${i}"><span class="tx"><span class="t1">${esc(x.code)}${x.roast&&x.roast!=='미기재'?' <span class="en">'+esc(x.roast)+'</span>':''}</span><span class="t2">${esc(x.info||'원두 정보 없음')}</span></span>${I_CHEV}</button>`).join('')}${sEdit==='new'?sampEditV(null,'new',s):''}${sEdit===null&&s.samples.length<10?'<button class="cell tint" data-act="sadd">샘플 추가</button>':''}</div>`+
  gh('참여 현황')+`<div class="grp plain">${ppl.length?`<div class="scroll"><table><thead><tr><th>참가자</th>${s.samples.map(x=>`<th class="num">${esc(x.code)}</th>`).join('')}</tr></thead><tbody>${ppl.map(u=>`<tr><td>${esc(nm(u))}</td>${s.samples.map(x=>{const o=resp[u]?.s?.[x.code];const c=SECS.filter((z,i)=>stepOk(o,i)).length;return `<td class="num">${c===SECS.length?'완료':hasAny(o)?c+'/'+SECS.length+' 단계':'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="cell"><span class="t2" style="margin:0">아직 입력을 시작한 사람이 없습니다.</span></div>'}</div>
  `+gh('참가 방법')+`<div class="grp"><button class="cell tint" data-act="copylink" style="font-weight:600">참여 링크 복사</button><div class="cell"><span class="tx"><span class="t1">세션 코드</span><span class="t2">링크를 못 받은 사람은 첫 화면에서 이 코드로 참여</span></span><span class="codev">${esc(s.code||'')}</span></div></div>
  <p class="ft" id="linkst">링크를 열면 코드 없이 바로 참여합니다. 처음 온 사람만 이름을 넣습니다. 링크를 받은 사람은 누구나 참여할 수 있으니 팀 단톡방에만 보내세요.</p>
@@ -1285,12 +1325,14 @@ async function doJoin(){ // joins with jf.name + jf.code; an invite link fills i
   if(view==='session'&&sid===data.id){openResp();render()}else location.replace('#s-'+data.id)}
  catch(e){msg='참여하지 못했습니다. 연결을 확인하세요.';jBusy=false;render()}
 }
+let cueSave=null;
 async function setSess(patch){
  const s=SESS();
  try{
   const up={};if('revealed' in patch)up.revealed=!!patch.revealed;if('infoShown' in patch)up.info_shown=!!patch.infoShown;
   if('tAt' in patch){up.timer_at=patch.tAt;up.timer_acc=Math.round(patch.tAcc||0)}
-  if(patch.samples){up.samples=patch.samples.map(x=>({code:x.code,roast:x.roast||'미기재'}));const info={};patch.samples.forEach(x=>{info[x.code]={info:x.info||'',...(x.ref?{ref:x.ref}:{})}});
+  if(patch.samples||patch.cue){up.samples=(patch.samples||s.samples).map(x=>({code:x.code,roast:x.roast||'미기재'}));if(up.samples[0])up.samples[0].cue=patch.cue||s.cue||CUE0}
+  if(patch.samples){const info={};patch.samples.forEach(x=>{info[x.code]={info:x.info||'',...(x.ref?{ref:x.ref}:{})}});
    const r1=await db.from('sample_info').upsert({sid:s.id,info},{onConflict:'sid'});if(r1.error)throw r1.error}
   const r=await db.from('sessions').update(up).eq('id',s.id).select('id');if(r.error)throw r.error;if(!r.data?.length)throw new Error('denied');
   Object.assign(s,patch);render();loadSess();
@@ -1310,6 +1352,9 @@ document.addEventListener('click',async ev=>{
  if(a==='join'){if(jBusy||!db)return;const name=(jf.name||'').trim(),code=(jf.code||'').replace(/\D/g,'');
   if(!name){msg='이름을 입력하세요.';render();return}if(code.length!==6){msg='세션 코드 6자리를 입력하세요.';render();return}
   doJoin();return}
+ if(a==='tsnd'){const on=!sndOn();LS.set('snd',on?'1':'0');drawT();if(on){unlockA();setTimeout(()=>ring(1),120)}return}
+ if(a==='cue'){const s=SESS(),i=+t.dataset.i,c=[...(s.cue||CUE0)];c[i]+=+t.dataset.d;if(c[0]<30||c[1]>3600||c[1]-c[0]<30)return;
+  s.cue=c;const y=scrollY;render();window.scrollTo(0,y);clearTimeout(cueSave);cueSave=setTimeout(()=>setSess({cue:s.cue}),700);return}
  if(a==='tgo'||a==='tzero'){const s=SESS();if(!s||!isHost())return;const p=a==='tzero'?{tAt:null,tAcc:0}:s.tAt?{tAt:null,tAcc:tMs(s)}:{tAt:Math.round(tNow()),tAcc:s.tAcc||0};
   Object.assign(s,p);drawT();await setSess(p);return}
  if(a==='copylink'){const s=SESS(),u=location.origin+location.pathname+'#j-'+s.code,st=document.getElementById('linkst');
@@ -1440,7 +1485,7 @@ async function loadSess(){
  const mem=new Set(((m&&!m.error&&m.data)||[]).map(x=>x.sid));
  const inf={};((b&&!b.error&&b.data)||[]).forEach(r=>{inf[r.sid]=r.info||{}});
  sessions=(a.data||[]).map(v=>({id:v.id,code:v.code,host:v.host,title:v.title,date:v.date,...(v.mode==='aff'||v.mode==='cls'?{mode:v.mode}:{}),purpose:v.purpose||'',ity:v.ity!==false,revealed:!!v.revealed,infoShown:!!v.info_shown,created:Date.parse(v.created_at),tAt:v.timer_at==null?null:+v.timer_at,tAcc:+v.timer_acc||0,joined:v.host===realId||mem.has(v.id),
-  samples:(Array.isArray(v.samples)?v.samples:[]).filter(x=>x&&x.code!=null).map(x=>{const i=(inf[v.id]||{})[x.code]||{};return {code:String(x.code),roast:String(x.roast||''),info:String(i.info||''),...(i.ref?{ref:String(i.ref)}:{})}})}));
+  cue:cueOf(v.samples),samples:(Array.isArray(v.samples)?v.samples:[]).filter(x=>x&&x.code!=null).map(x=>{const i=(inf[v.id]||{})[x.code]||{};return {code:String(x.code),roast:String(x.roast||''),info:String(i.info||''),...(i.ref?{ref:String(i.ref)}:{})}})}));
  sessReady=true;synced('s');soft();
 }
 const lt={};
