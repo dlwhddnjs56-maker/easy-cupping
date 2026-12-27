@@ -555,7 +555,7 @@ function tbarV(){
  return `<div class="tin${hot?' hot':''}"><span class="tl">${lab}</span><b id="tclk" role="timer" class="${run?'':'off'}">${tFmt(ms)}</b><span class="tb">${host&&!run&&ms?'<button data-act="tzero" class="g">초기화</button>':`<button data-act="tsnd" class="g ic" aria-pressed="${sndOn()}" aria-label="알림 소리">${I_SND(sndOn())}</button>`}${host?`<button data-act="tgo" class="${run?'g':''}">${run?'일시정지':ms?'계속':'시작'}</button>`:''}</span></div>`;
 }
 const tKey=h=>h.replace(/\d+:\d\d(:\d\d)?/g,'');
-function drawT(){const e=document.getElementById('tbar');if(!e)return;const h=tbarV(),k=tKey(h);if(e.dataset.h!==k){e.innerHTML=h;e.dataset.h=k}app.style.setProperty('--tb',e.offsetHeight+'px')}
+function drawT(){const e=document.getElementById('tbar');if(!e){app.style.setProperty('--tb','0px');return}const h=tbarV(),k=tKey(h);if(e.dataset.h!==k){e.innerHTML=h;e.dataset.h=k}app.style.setProperty('--tb',e.offsetHeight+'px')}
 const tbH=()=>document.getElementById('tbar')?.offsetHeight||0;
 setInterval(()=>{
  const e=document.getElementById('tclk'),s=e&&SESS();if(!s||!s.tAt){cueT=null;keepOn(false);return}
