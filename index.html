@@ -442,17 +442,18 @@ output.q.un{color:var(--sec);font-weight:400}
 .pch .chip[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--tint);font-weight:600}
 @media(max-width:360px){.bub{gap:3px}.bub button{height:38px;font-size:15px}.cups button{width:36px}}
 /* theme picker: colours are fixed so each choice shows its own look */
-.thp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 10px}
+.thp{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:12px 10px}
 .thp button{border:0;background:none;padding:6px 2px;min-height:76px;border-radius:14px;font-size:13px;line-height:1.3;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
 .thp i{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.18);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%) border-box}
+@media(max-width:350px){.thp{grid-template-columns:repeat(3,1fr)}}
 .thp button[aria-pressed=true]{background:var(--fill);font-weight:600}
 .thp button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 </style>
-<link rel="stylesheet" href="themes.css?v=3">
+<link rel="stylesheet" href="themes.css?v=4">
 <script>
 /* before first paint, so the chosen theme does not flash in late */
 const THF='https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&display=swap';
-function setTheme(k){const r=document.documentElement;if(!/^[defg]$/.test(k)){delete r.dataset.ds;return}r.dataset.ds=k;if(!document.getElementById('thf')){const l=document.createElement('link');l.id='thf';l.rel='stylesheet';l.href=THF;document.head.append(l)}}
+function setTheme(k){const r=document.documentElement;if(!/^[defgi]$/.test(k)){delete r.dataset.ds;return}r.dataset.ds=k;if(!document.getElementById('thf')){const l=document.createElement('link');l.id='thf';l.rel='stylesheet';l.href=THF;document.head.append(l)}}
 try{localStorage.removeItem('cup-pics');setTheme(localStorage.getItem('cup-theme')||'')}catch(e){}
 </script>
 </head>
@@ -709,7 +710,7 @@ function soft(){ // refresh without breaking an input in use
  if(view==='new'||view==='join'||view==='claim'||document.getElementById('jf-code'))return;render();
 }
 
-const THEMES=[['','기본','#f2f2f7','#007aff'],['d','콩','#ffd84d','#8a4a22'],['e','컵','#ffd6e2','#c42860'],['f','고양이','#fff','#fff07a'],['g','꼬마들','#d9effa','#ffb7ad']];
+const THEMES=[['','기본','#f2f2f7','#007aff'],['d','콩','#ffd84d','#8a4a22'],['e','컵','#ffd6e2','#c42860'],['f','고양이','#fff','#fff07a'],['g','꼬마들','#d9effa','#ffb7ad'],['i','빵집','#a9dcc8','#ff9fb8']];
 const themeV=()=>{const c=document.documentElement.dataset.ds||'';return gh('화면 테마')+`<div class="grp"><div class="thp" role="group" aria-label="화면 테마">${THEMES.map(t=>`<button data-act="theme" data-k="${t[0]}" aria-pressed="${t[0]===c}"><i style="--a:${t[2]};--b:${t[3]}"></i>${t[1]}</button>`).join('')}</div></div><p class="ft">내 화면에만 적용됩니다. 다른 사람의 화면은 바뀌지 않습니다.</p>`};
 function homeV(){
  const can=db&&canWrite!==false;
