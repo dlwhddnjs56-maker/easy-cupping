@@ -97,6 +97,8 @@
 
 업데이트 1 (2026년 12월) 이전에 설치했다면 supabase-update-1.sql 내용을 SQL Editor에 붙여 넣고 한 번 실행합니다. 새로 설치할 때는 supabase-setup.sql에 이미 들어 있습니다.
 
+업데이트 2 (공개하면 점수 잠금, 새 참여 마감, 진행자 권한 되찾기) 이전에 설치했다면 supabase-update-2.sql도 같은 방법으로 한 번 실행합니다. 저장된 점수와 비밀번호는 그대로입니다.
+
 진행자 비밀번호 바꾸기 (퇴사자가 생겼을 때 등)
 1. Supabase 프로젝트 → 왼쪽 메뉴 SQL Editor → 위쪽 + 로 새 쿼리를 엽니다.
 2. 아래 두 줄을 붙여 넣고 `새비밀번호` 부분만 바꾼 뒤 Run을 누릅니다.
@@ -104,4 +106,4 @@
    insert into private.settings (key, value) values ('host_pass', '새비밀번호')
    on conflict (key) do update set value = excluded.value;
    ```
-3. 이미 만든 세션은 그대로 쓸 수 있습니다. 새 세션을 만들 때만 새 비밀번호가 필요합니다.
+3. 이미 만든 세션은 그대로 쓸 수 있습니다. 새 세션을 만들거나 진행자 권한을 되찾을 때만 새 비밀번호가 필요합니다.
