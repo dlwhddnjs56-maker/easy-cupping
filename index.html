@@ -449,7 +449,20 @@ output.q.un{color:var(--sec);font-weight:400}
 .pch .chip{min-height:34px;font-size:14px}
 .pch .chip[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--tint);font-weight:600}
 @media(max-width:360px){.bub{gap:3px}.bub button{height:38px;font-size:15px}.cups button{width:36px}}
+/* theme picker: colours are fixed so each choice shows its own look */
+.thp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 10px}
+.thp button{border:0;background:none;padding:6px 2px;min-height:76px;border-radius:14px;font-size:13px;line-height:1.3;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.thp i{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.18);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%) border-box}
+.thp button[aria-pressed=true]{background:var(--fill);font-weight:600}
+.thp button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 </style>
+<link rel="stylesheet" href="themes.css?v=1">
+<script>
+/* before first paint, so the chosen theme does not flash in late */
+const THF='https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&display=swap';
+function setTheme(k){const r=document.documentElement;if(!/^[defg]$/.test(k)){delete r.dataset.ds;return}r.dataset.ds=k;if(!document.getElementById('thf')){const l=document.createElement('link');l.id='thf';l.rel='stylesheet';l.href=THF;document.head.append(l)}}
+try{setTheme(localStorage.getItem('cup-theme')||'')}catch(e){}
+</script>
 </head>
 <body>
 <main id="app"><p class="ft">불러오는 중입니다.</p></main>
@@ -692,6 +705,8 @@ function soft(){ // refresh without breaking an input in use
  if(view==='new'||view==='join'||document.getElementById('jf-code'))return;render();
 }
 
+const THEMES=[['','기본','#f2f2f7','#007aff'],['d','콩','#ffd84d','#8a4a22'],['e','컵','#ffd6e2','#c42860'],['f','고양이','#fff','#fff07a'],['g','꼬마들','#d9effa','#ffb7ad']];
+const themeV=()=>{const c=document.documentElement.dataset.ds||'';return gh('화면 테마')+`<div class="grp"><div class="thp" role="group" aria-label="화면 테마">${THEMES.map(t=>`<button data-act="theme" data-k="${t[0]}" aria-pressed="${t[0]===c}"><i style="--a:${t[2]};--b:${t[3]}"></i>${t[1]}</button>`).join('')}</div></div><p class="ft">내 화면에만 적용됩니다. 다른 사람의 화면은 바뀌지 않습니다.</p>`};
 function homeV(){
  const can=db&&canWrite!==false;
  let note='';
@@ -711,6 +726,7 @@ function homeV(){
   if(past.length)list+=gh('지난 세션')+`<div class="grp">${past.map(row).join('')}</div>`}
  return nav('','',syncBtn()+(can?`<button class="circ" data-act="go" data-h="new" aria-label="새 세션 만들기">${I_PLUS}</button>`:''))+`<h1 class="lt">커핑</h1>${syncLine()}${note}${list}
  ${db?gh('참여')+'<div class="grp"><button class="cell" data-act="go" data-h="join"><span class="tx"><span class="t1">세션 코드로 참여</span><span class="t2">진행자에게 받은 6자리 코드를 입력합니다</span></span>'+I_CHEV+'</button></div>':''}
+ ${themeV()}
  ${gh('도움말')}<div class="grp"><a class="cell" href="guide.html" style="color:inherit;text-decoration:none"><span class="tx"><span class="t1">사용법</span><span class="t2">참가자와 진행자 안내</span></span>${I_CHEV}</a></div>
  <p class="ft">지난 세션은 결과가 공개된 뒤 팀원 모두에게 보입니다. 진행 중인 세션은 참여한 사람에게만 보입니다. 같은 휴대폰, 같은 브라우저로 열어야 이어서 평가할 수 있습니다.</p>`;
 }
@@ -1355,6 +1371,7 @@ document.addEventListener('click',async ev=>{
  if(a==='join'){if(jBusy||!db)return;const name=(jf.name||'').trim(),code=(jf.code||'').replace(/\D/g,'');
   if(!name){msg='이름을 입력하세요.';render();return}if(code.length!==6){msg='세션 코드 6자리를 입력하세요.';render();return}
   doJoin();return}
+ if(a==='theme'){const k=t.dataset.k;LS.set('theme',k);setTheme(k);document.querySelectorAll('.thp button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawT();return}
  if(a==='tsnd'){const on=!sndOn();LS.set('snd',on?'1':'0');drawT();if(on){unlockA();setTimeout(()=>ring(1),120)}return}
  if(a==='cue'){const s=SESS(),i=+t.dataset.i,c=[...(s.cue||CUE0)];c[i]+=+t.dataset.d;if(c[0]<30||c[1]>3600||c[1]-c[0]<30)return;
   s.cue=c;const y=scrollY;render();window.scrollTo(0,y);clearTimeout(cueSave);cueSave=setTimeout(()=>setSess({cue:s.cue}),700);return}

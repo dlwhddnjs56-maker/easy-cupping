@@ -1,3 +1,4 @@
+/* 테마 네 가지. 고른 사람의 화면에만 적용됩니다 (html data-ds). */
 /* ===== shared rules: few sizes, readable greys, 44px targets ===== */
 [data-ds]{--ds-s:13px;--ds-m:15px;--ds-l:17px;--ds-x:30px}
 [data-ds] #app :is(.gh,.gh .en,.ft,.badge,.seg button,.seg button small,.seg.samp small,.meta,.hint,.scale,.stp small,.stp b i,.gl,.leg,.r-kick,.r-st span,.r-who p,.r-gh,.r-gl,.r-gl small,.r-cell,.r-scale,.r-dr b,.r-axis,.r-names,.r-code,.r-ref,.r-h4,.r-cb,.r-tag,.r-tag small,.r-foot,.r-rl small,.wt th,.wt .nmc,.cmp th,.cmp .nmc,.bn,.tl,.dock .row,.dock .row span,.r-cb em,.sync,.t span,.t .n,.tm,.warn){font-size:var(--ds-s)}
@@ -29,7 +30,7 @@
 [data-ds] .tin.hot{background:var(--hot,var(--tint))}
 [data-ds] #app .gl{color:var(--sec)}
 
-:is([data-ds=d],[data-ds=e],[data-ds=f],[data-ds=g]){color-scheme:light!important}
+:root:is([data-ds=d],[data-ds=e],[data-ds=f],[data-ds=g]){color-scheme:light!important}
 [data-ds] #app :is(.lt){font-size:46px!important}
 [data-ds] #app .nav{position:relative;top:0}
 [data-ds] #app>.lt{margin:-50px 0 0;padding:4px 20px calc(min(100vw,680px)*.5);background:var(--hero) 50% 100%/100% auto no-repeat;line-height:1.1}
@@ -135,9 +136,14 @@
 [data-ds=g] #app .rw .tk{--tint:#f58f84}
 [data-ds=g] #app #sbody:has(#ehead) .gh:first-of-type{background-size:137px 85px;background-position:right 14px bottom -7px;padding-right:166px;min-height:88px}
 [data-ds=g] #app #sbody:has(#ehead) .gh:first-of-type .en{display:none}
-.pv,.pv *{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,sans-serif!important}
-.pv .seg button{padding:4px 2px;font-size:14px}
-#mine{display:none;padding:12px 16px 0}[data-ds=g] #mine{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#mine button,#mine label{border:0;border-radius:99px;min-height:44px;padding:0 16px;background:var(--fill);color:var(--ink);font-size:15px;display:inline-flex;align-items:center;cursor:pointer}
-#mine input{position:absolute;opacity:0;width:1px;height:1px}#mine label:focus-within{outline:2px solid var(--ink)}
-#mine p{flex-basis:100%;padding:0;margin:0}
+
+/* fixes for the screens outside the mock-up */
+[data-ds] #app>.nav:has(.nb)+.lt{margin-top:0;padding-top:0;font-size:34px!important}
+[data-ds] #app .mode{border-radius:16px}
+[data-ds=d] #app .mode{border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink)}
+[data-ds=e] #app .mode{border-radius:30px}
+[data-ds=f] #app .mode{border:2.5px solid #222;border-radius:24px 10px 22px 12px/12px 22px 10px 24px}
+[data-ds=g] #app .mode{border:2px solid var(--ink);border-radius:26px 30px 24px 32px}
+[data-ds=d] #app .grp+.ft,[data-ds=d] #app .mode+.ft{padding-top:14px}
+@media(max-width:350px){[data-ds] #app .tb button:not(.ic){padding-left:9px;padding-right:9px}[data-ds] #app #tclk{font-size:26px}}
+@media(max-width:350px){[data-ds=f] #app .t span{font-size:13px;letter-spacing:-.03em;overflow-wrap:anywhere}}
