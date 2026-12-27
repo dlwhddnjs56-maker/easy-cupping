@@ -442,17 +442,25 @@ output.q.un{color:var(--sec);font-weight:400}
 .pch .chip[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--tint);font-weight:600}
 @media(max-width:360px){.bub{gap:3px}.bub button{height:38px;font-size:15px}.cups button{width:36px}}
 /* theme picker: colours are fixed so each choice shows its own look */
-.thp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 10px}
+.thp{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:12px 10px}
 .thp button{border:0;background:none;padding:6px 2px;min-height:76px;border-radius:14px;font-size:13px;line-height:1.3;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
 .thp i{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.18);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%) border-box}
+@media(max-width:350px){.thp{grid-template-columns:repeat(3,1fr)}}
+.thp i.pic{background:var(--a) center/cover #fff}
 .thp button[aria-pressed=true]{background:var(--fill);font-weight:600}
 .thp button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 </style>
-<link rel="stylesheet" href="themes.css?v=1">
+<link rel="stylesheet" href="themes.css?v=2">
 <script>
 /* before first paint, so the chosen theme does not flash in late */
 const THF='https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&display=swap';
-function setTheme(k){const r=document.documentElement;if(!/^[defg]$/.test(k)){delete r.dataset.ds;return}r.dataset.ds=k;if(!document.getElementById('thf')){const l=document.createElement('link');l.id='thf';l.rel='stylesheet';l.href=THF;document.head.append(l)}}
+const PICV=['--p1','--p2','--p3','--res','--ic1','--ic2','--ic3','--m1','--m2','--m3','--m4'];
+function myPics(){try{const a=JSON.parse(localStorage.getItem('cup-pics')||'[]');return Array.isArray(a)?a.filter(x=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(x)).slice(0,3):[]}catch(e){return []}}
+function setTheme(k){const r=document.documentElement,P=k==='h'?myPics():[];PICV.forEach(v=>r.style.removeProperty(v));delete r.dataset.mine;
+if(!/^[defgh]$/.test(k)||(k==='h'&&!P.length)){delete r.dataset.ds;return}
+r.dataset.ds=k==='h'?'g':k; // own pictures sit on the sky and meadow of theme g
+if(P.length){r.dataset.mine='';const u=i=>`url("${P[i%P.length]}")`,set=(v,x)=>r.style.setProperty(v,x);[0,1,2].forEach(i=>{set('--p'+(i+1),u(i));set('--ic'+(i+1),u(i))});set('--res',u(0));[0,1,2,3].forEach(i=>set('--m'+(i+1),`var(--b${i+1}),${u(i)}`))}
+if(!document.getElementById('thf')){const l=document.createElement('link');l.id='thf';l.rel='stylesheet';l.href=THF;document.head.append(l)}}
 try{setTheme(localStorage.getItem('cup-theme')||'')}catch(e){}
 </script>
 </head>
@@ -710,7 +718,9 @@ function soft(){ // refresh without breaking an input in use
 }
 
 const THEMES=[['','기본','#f2f2f7','#007aff'],['d','콩','#ffd84d','#8a4a22'],['e','컵','#ffd6e2','#c42860'],['f','고양이','#fff','#fff07a'],['g','꼬마들','#d9effa','#ffb7ad']];
-const themeV=()=>{const c=document.documentElement.dataset.ds||'';return gh('화면 테마')+`<div class="grp"><div class="thp" role="group" aria-label="화면 테마">${THEMES.map(t=>`<button data-act="theme" data-k="${t[0]}" aria-pressed="${t[0]===c}"><i style="--a:${t[2]};--b:${t[3]}"></i>${t[1]}</button>`).join('')}</div></div><p class="ft">내 화면에만 적용됩니다. 다른 사람의 화면은 바뀌지 않습니다.</p>`};
+const themeNow=()=>{const r=document.documentElement;return 'mine' in r.dataset?'h':r.dataset.ds||''};
+let picMsg='';
+const themeV=()=>{const c=themeNow(),P=myPics();return gh('화면 테마')+`<div class="grp"><div class="thp" role="group" aria-label="화면 테마">${THEMES.map(t=>`<button data-act="theme" data-k="${t[0]}" aria-pressed="${t[0]===c}"><i style="--a:${t[2]};--b:${t[3]}"></i>${t[1]}</button>`).join('')}<button data-act="theme" data-k="h" aria-pressed="${c==='h'}"><i${P.length?` class="pic" style='--a:url("${P[0]}")'`:' style="--a:#e9e9ee;--b:#fff"'}></i>내 그림</button></div>${c==='h'?'<button class="cell tint" data-act="picset">그림 바꾸기</button><button class="cell tint" data-act="picdel">그림 지우기</button>':''}</div>${picMsg?`<p class="ft" role="status">${esc(picMsg)}</p>`:''}<p class="ft">내 그림은 사진첩에서 3장까지 고릅니다. 그림은 이 기기에만 저장되고 어디에도 올라가지 않습니다.</p><p class="ft">내 화면에만 적용됩니다. 다른 사람의 화면은 바뀌지 않습니다.</p>`};
 function homeV(){
  const can=db&&canWrite!==false;
  let note='';
@@ -1407,7 +1417,9 @@ document.addEventListener('click',async ev=>{
   if(!name){msg='이름을 입력하세요.';render();return}if(code.length!==6){msg='세션 코드 6자리를 입력하세요.';render();return}
   doJoin();return}
  if(a==='claim'){doClaim();return}
- if(a==='theme'){const k=t.dataset.k;LS.set('theme',k);setTheme(k);document.querySelectorAll('.thp button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawT();return}
+ if(a==='picset'||(a==='theme'&&t.dataset.k==='h'&&!myPics().length)){picIn.click();return} // must stay inside the tap
+ if(a==='picdel'){LS.del('pics');LS.set('theme','');setTheme('');picMsg='그림을 지웠습니다.';reTheme();return}
+ if(a==='theme'){const k=t.dataset.k;LS.set('theme',k);setTheme(k);picMsg='';reTheme();return}
  if(a==='tsnd'){const on=!sndOn();LS.set('snd',on?'1':'0');drawT();if(on){unlockA();setTimeout(()=>ring(1),120)}return}
  if(a==='cue'){const s=SESS(),i=+t.dataset.i,c=[...(s.cue||CUE0)];c[i]+=+t.dataset.d;if(c[0]<30||c[1]>3600||c[1]-c[0]<30)return;
   s.cue=c;const y=scrollY;render();window.scrollTo(0,y);clearTimeout(cueSave);cueSave=setTimeout(()=>setSess({cue:s.cue}),700);return}
@@ -1527,6 +1539,18 @@ document.addEventListener('touchend',ev=>{if(!swipe)return;const p=ev.changedTou
 window.addEventListener('hashchange',route);
 window.addEventListener('pagehide',flush);
 window.addEventListener('online',()=>{retryN=0;if(dirty)flush();else sweep()});
+
+/* ---------- own pictures: kept on this device only ---------- */
+const reTheme=()=>{const y=scrollY;render();window.scrollTo(0,y)};
+const picIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/*',multiple:true,hidden:true});picIn.id='picin';document.body.append(picIn); // outside #app, so a refresh cannot remove it
+async function picSq(f,n){ // fits the whole picture into a square, standing on the bottom edge
+ const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=n/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(im,(n-w)/2,n-h,w,h);return c.toDataURL('image/png')}finally{URL.revokeObjectURL(u)}}
+picIn.addEventListener('change',async()=>{const F=[...picIn.files].slice(0,3);picIn.value='';if(!F.length)return;
+ try{const P=[];for(const f of F)P.push(await picSq(f,320));
+  try{localStorage.setItem('cup-pics',JSON.stringify(P))}catch(e){picMsg='저장 공간이 부족해 그림을 넣지 못했습니다.';reTheme();return}
+  LS.set('theme','h');setTheme('h');picMsg=`그림 ${P.length}장을 넣었습니다.`}
+ catch(e){picMsg='이 그림은 읽지 못했습니다. PNG나 JPG로 다시 골라 주세요.'}
+ if(view==='home')reTheme()});
 
 /* ---------- live sync (Supabase) ---------- */
 async function loadSess(){
