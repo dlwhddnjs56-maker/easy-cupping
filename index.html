@@ -267,6 +267,10 @@ details[open] summary .chev{transform:rotate(90deg)}
 .r-st span{display:block;font-size:13px;color:var(--sec);margin-top:3px;line-height:1.35}
 .r-who{position:sticky;top:var(--tb,0px);z-index:18;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);margin-top:18px;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
 .r-who p{font-size:12px;color:var(--sec);margin:0 16px 6px}
+.r-wl{display:flex;align-items:center;gap:8px;margin:0 16px 6px}.r-wl p{flex:1;margin:0}
+.r-cm{flex:none;border:0;border-radius:99px;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:inherit;font-size:13px;padding:0 12px;min-height:32px;position:relative}
+.r-cm::after{content:'';position:absolute;inset:-6px 0}
+.r-cm[aria-pressed=true]{background:var(--tint);color:#fff;font-weight:600}
 .r-chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
 .r-chips::-webkit-scrollbar{display:none}
 .r-chip{flex:none;border:0;border-radius:99px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;min-height:36px;white-space:nowrap}
@@ -587,7 +591,7 @@ let wOpen={wa:null,wf:null},warn='';
 let nf=null;
 let step=0,posInit=false,fin=false,swipe=null;
 let hOpen=null,hConf=null,hBusy=false,drag=null,noClick=0;
-let cmpU=null,rSel=null;
+let cmpU=null,cmpM=false,rSel=null;
 let rstConf=false,sEdit=null,sDraft=null,sMsg='';
 let syncing=false,syncPend=new Set(),syncT=null,syncMsg='',syncErr=false,syncLoud=false,hiddenAt=0;
 
@@ -611,7 +615,7 @@ function route(){
  confirmDel=false;msg='';warn='';hOpen=null;hConf=null;rstConf=false;sEdit=null;sDraft=null;sMsg='';syncMsg='';syncErr=false;
  {
   jf.link=false;
-  if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab=sessions.find(x=>x.id===id)?.revealed?'res':'eval';sIdx=0;cmpU=null;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
+  if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab=sessions.find(x=>x.id===id)?.revealed?'res':'eval';sIdx=0;cmpU=null;cmpM=false;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
   else if(h==='join'){view='join';sid=null;jf.code=''}
   else if(/^j-\d{6}$/.test(h)){view='join';sid=null;jf.code=h.slice(2);jf.link=true;if(db&&jf.name)setTimeout(doJoin)}
   else if(h==='claim'){view='claim';sid=null;jf.pass=jf.pass||LS.get('hpass')}
@@ -1055,7 +1059,7 @@ function affResV(s){
  <h1>${ranked.length?`가장 높은 컵은 ${esc(ranked[0])}, 팀 중앙값 ${f2(md[ranked[0]])}점입니다`:'8개 항목을 모두 매긴 응답이 아직 없습니다'}</h1>
  <p class="r-lede">${ranked.length>1?`컵 점수 중앙값은 ${f2(md[ranked[ranked.length-1]])}점에서 ${f2(md[ranked[0]])}점 사이입니다. `:''}점수는 8개 항목을 모두 매긴 응답만 계산했습니다. 정동평가는 사람마다 차이가 나는 게 정상이라, 점수를 맞추기보다 왜 다르게 느꼈는지 점수 이유를 함께 보세요.</p></header>`;
  h+=`<div class="r-stats">${[[ranked.length?f2(md[ranked[0]]):'–',`팀 중앙값 1위<br>${ranked.length?esc(ranked[0]):'–'}`],[spr!=null?fmt(spr)+'점':'–','같은 컵 점수 폭<br>평균'],[nDef+'건','결점 표시<br>컵 번호 기준']].map(([b,a])=>`<div class="r-st"><b>${b}</b><span>${a}</span></div>`).join('')}</div>`;
- h+=whoBar(U)+whoOne(s,U,[...AFK.map(k=>[AT[k].ko,(u,c)=>O(u,c)?.[k],c=>amd[c+k],fmt,3]),['컵 점수',(u,c)=>scr[c+'|'+u],c=>md[c],f2,6,1]],SECS_A);
+ const one=whoOne(s,U,[...AFK.map(k=>[AT[k].ko,(u,c)=>O(u,c)?.[k],c=>amd[c+k],fmt,3]),['컵 점수',(u,c)=>scr[c+'|'+u],c=>md[c],f2,6,1]],SECS_A,moreA);h+=whoBar(U)+one;if(one)return h+'</div>'+EXPV;
  h+=`<section class="r-sec"><h2>컵 점수</h2><p class="r-sub">점 하나가 한 사람의 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다. 58점은 모든 항목 1, 79점은 모든 항목 5(보통), 100점은 모든 항목 9입니다.</p>
  <div class="r-card">${ranked.length?AXS+ranked.map(c=>`<div class="r-dr"><b>${esc(c)}</b>${stripG(cupS(c),md[c],58,100)}<span class="r-mv">${f2(md[c])}</span></div>`).join(''):'<p class="r-sub" style="margin:0">아직 계산할 점수가 없습니다.</p>'}
  ${hi&&ranked.some(c=>scr[c+'|'+hi]!=null)?`<p class="r-names">${ranked.map(c=>scr[c+'|'+hi]!=null?`<span><b class="me">${esc(c)}</b> ${f2(scr[c+'|'+hi])}</span>`:'').filter(Boolean).join(' · ')} <span>(${esc(rn(hi))})</span></p>`:''}</div></section>`;
@@ -1121,7 +1125,7 @@ function clsResV(s){
  <h1>${ranked.length?(over.length?`80점을 넘은 샘플은 ${over.length}개, 가장 높은 컵은 ${esc(ranked[0])} ${f2(md[ranked[0]])}점입니다`:`80점을 넘은 샘플이 없습니다. 가장 높은 컵은 ${esc(ranked[0])} ${f2(md[ranked[0]])}점입니다`):'7개 항목을 모두 매긴 응답이 아직 없습니다'}</h1>
  <p class="r-lede">${ranked.length>1?`최종 점수 중앙값은 ${f2(md[ranked[ranked.length-1]])}점에서 ${f2(md[ranked[0]])}점 사이입니다. `:''}최종 점수는 7개 항목을 모두 매긴 응답만 계산했습니다. 이 양식에서 사람마다 점수가 가장 크게 갈리는 곳은 컵 단위 감점과 결점이라 그 부분을 먼저 맞춰 보세요.</p></header>`;
  h+=`<div class="r-stats">${[[ranked.length?f2(md[ranked[0]]):'–',`팀 중앙값 1위<br>${ranked.length?esc(ranked[0]):'–'}`],[spr!=null?fmt(spr)+'점':'–','같은 컵 점수 폭<br>평균'],[nMark+'건','컵 감점·결점<br>표시']].map(([b,a])=>`<div class="r-st"><b>${b}</b><span>${a}</span></div>`).join('')}</div>`;
- h+=whoBar(U)+whoOne(s,U,[...CLK.map(k=>[CLA[k][0],(u,c)=>O(u,c)?.[k],c=>amd[c+k],f2,1]),['최종 점수',(u,c)=>scr[c+'|'+u],c=>md[c],f2,5,1]],SECS_C);
+ const one=whoOne(s,U,[...CLK.map(k=>[CLA[k][0],(u,c)=>O(u,c)?.[k],c=>amd[c+k],f2,1]),['최종 점수',(u,c)=>scr[c+'|'+u],c=>md[c],f2,5,1]],SECS_C,moreC);h+=whoBar(U)+one;if(one)return h+'</div>'+EXPV;
  h+=`<section class="r-sec"><h2>최종 점수</h2><p class="r-sub">점 하나가 한 사람의 점수, 회색 막대와 오른쪽 숫자는 팀 중앙값입니다. 주황 점선은 스페셜티 기준 80점입니다.</p>
  <div class="r-card">${ranked.length?AXF+ranked.map(c=>`<div class="r-dr"><b>${esc(c)}</b>${stripG(cupS(c),md[c],lo,hiA,1)}<span class="r-mv">${f2(md[c])}</span></div>`).join(''):'<p class="r-sub" style="margin:0">아직 계산할 점수가 없습니다.</p>'}
  ${hi&&ranked.some(c=>scr[c+'|'+hi]!=null)?`<p class="r-names">${ranked.map(c=>scr[c+'|'+hi]!=null?`<span><b class="me">${esc(c)}</b> ${f2(scr[c+'|'+hi])}</span>`:'').filter(Boolean).join(' · ')} <span>(${esc(rn(hi))})</span></p>`:''}</div></section>`;
@@ -1174,17 +1178,20 @@ function teamU(s){return Object.keys(resp).filter(u=>s.samples.some(x=>hasAny(re
 const seen=U=>{const v=cmpU?U.filter(u=>cmpU.includes(u)):U;return v.length?v:U}; // people shown; team medians always use everyone
 const meIn=U=>U.includes(myId)?myId:null;
 const whoN=u=>u===myId?'내':esc(names[u]||'참가자')+' 님의';
-function whoOne(s,U,rows,secs){ // exactly one person picked: their scores, notes and memos right under the names. rows: [label, score(cup), median(cup), format, full-colour difference, total?]
+function whoOne(s,U,rows,secs,more){ // one person picked: only what that person filled in. rows: [label, score(user,cup), median(cup), format, full-colour difference, total?]
  const V=cmpU?U.filter(u=>cmpU.includes(u)):[];if(V.length!==1)return '';
- const u=V[0],C=s.samples.map(x=>x.code),d2=U.length>1;
- const cell=(v,m,f,full)=>typeof v==='number'?`<td><i style="background:${d2&&m!=null?divBg((v-m)/full*3):'var(--fill)'}">${f(v)}${d2&&m!=null?`<small>${v>m?'+':v<m?'−':''}${+Math.abs(v-m).toFixed(2)}</small>`:''}</i></td>`:'<td class="na">–</td>';
- const say=C.map(c=>{const o=resp[u]?.s?.[c]||{},L=[...new Set([...(o.wa||[]),...(o.wf||[])])].map(id=>LEAF[id]?.ko).concat((o.mt||[]).map(id=>TN[id]?.[1]),(o.cm||[]).map(id=>MN[id]?.[1])).filter(Boolean),M=secs.map(z=>((o.n||{})[z.note]||'').trim()).filter(Boolean);
-  return L.length||M.length?`<p class="r-memo"><b>${esc(c)}</b> ${esc([...new Set(L)].join(', '))}${L.length&&M.length?'<br>':''}${esc(M.join(' / '))}</p>`:''}).join('');
- return `<section class="r-sec" id="whoone"><h2>${whoN(u)} 결과</h2><p class="r-sub">${d2?'큰 숫자는 준 점수, 작은 숫자는 팀 중앙값과의 차이입니다. 팀보다 높으면 빨강, 낮으면 파랑입니다.':'아직 한 명만 평가해 팀과의 차이는 나오지 않습니다.'}</p><div class="r-card"><div class="wt one"><table><thead><tr><th class="nmc">항목</th>${C.map(c=>`<th><span>${esc(c)}</span></th>`).join('')}</tr></thead><tbody>${rows.map(([l,g,m,f,full,tot])=>`<tr class="${tot?'tot':''}"><td class="nmc">${l}</td>${C.map(c=>cell(g(u,c),m(c),f,full)).join('')}</tr>`).join('')}</tbody></table></div>${say?`<div class="r-detail"><h3>노트와 메모</h3>${say}</div>`:''}</div></section>`;
+ const u=V[0],num=v=>typeof v==='number',C=s.samples.map(x=>x.code).filter(c=>rows.some(r=>num(r[1](u,c)))),R=rows.filter(r=>C.some(c=>num(r[1](u,c)))),d2=U.length>1;
+ const cell=(v,m,f,full)=>num(v)?`<td><i style="background:${d2&&m!=null?divBg((v-m)/full*3):'var(--fill)'}">${f(v)}${d2&&m!=null?`<small>${v>m?'+':v<m?'−':''}${+Math.abs(v-m).toFixed(2)}</small>`:''}</i></td>`:'<td></td>';
+ const say=s.samples.map(x=>{const c=x.code,o=resp[u]?.s?.[c]||{},L=[...new Set([...(o.wa||[]),...(o.wf||[])])].map(id=>LEAF[id]?.ko).concat((o.mt||[]).map(id=>TN[id]?.[1]),(o.cm||[]).map(id=>MN[id]?.[1])).filter(Boolean),M=secs.map(z=>String((o.n||{})[z.note]||'').trim()).filter(Boolean);
+  const P=[[...new Set(L)].join(', '),more?more(o):'',M.join(' / ')].filter(Boolean).map(esc);
+  return P.length?`<p class="r-memo"><b>${esc(c)}${s.infoShown&&x.info?' '+esc(x.info):''}</b><br>${P.join('<br>')}</p>`:''}).join('');
+ return `<section class="r-sec" id="whoone"><h2>${whoN(u)} 결과</h2><p class="r-sub">${R.length?(d2?'큰 숫자는 준 점수, 작은 숫자는 팀 중앙값과의 차이입니다. ':'')+'평가하지 않은 항목은 나오지 않습니다.':'아직 점수를 넣은 항목이 없습니다.'}</p>${R.length||say?`<div class="r-card">${R.length?`<div class="wt one"><table><thead><tr><th class="nmc">항목</th>${C.map(c=>`<th><span>${esc(c)}</span></th>`).join('')}</tr></thead><tbody>${R.map(([l,g,m,f,full,tot])=>`<tr class="${tot?'tot':''}"><td class="nmc">${l}</td>${C.map(c=>cell(g(u,c),m(c),f,full)).join('')}</tr>`).join('')}</tbody></table></div>`:''}${say?`<div class="${R.length?'r-detail':''}"><h3>노트와 메모</h3>${say}</div>`:''}</div>`:''}</section>`;
 }
+const moreA=o=>[(o.nu||[]).length?'다른 컵 '+o.nu.join(', ')+'번':'',o.dt&&(o.dc||[]).length?'결점 '+DEFN[o.dt]+' '+o.dc.join(', ')+'번 컵':''].filter(Boolean).join(' · ');
+const moreC=o=>[...CUPR.map(([k,ko])=>(o[k]||[]).length?ko+' 감점 '+o[k].join(', ')+'번 컵':''),+o.tn?'테인트 '+o.tn+'컵':'',+o.fn?'폴트 '+o.fn+'컵':'',(+o.tn||+o.fn)&&o.dk?CDKN[o.dk]:''].filter(Boolean).join(' · ');
 function whoBar(U){
  const all=!cmpU||!U.some(u=>cmpU.includes(u)),L=[...U].sort((a,b)=>(b===myId)-(a===myId)),V=seen(U);
- return `<div class="r-who"><p>${all?'한 명을 누르면 그 사람 결과, 두 명부터는 비교가 나옵니다.':V.length===1?`${whoN(V[0])} 결과를 보는 중. 한 명 더 누르면 비교합니다.`:`${V.length}명 비교 중. 팀 중앙값은 전체 ${U.length}명 기준입니다.`}</p><div class="r-chips" role="group" aria-label="비교할 사람"><button class="r-chip" data-act="hiu" data-u="" aria-pressed="${all}">전체</button>${L.map(u=>`<button class="r-chip" data-act="hiu" data-u="${esc(u)}" aria-pressed="${!all&&cmpU.includes(u)}">${u===myId?'나':esc(names[u]||'참가자')}</button>`).join('')}</div></div>`;
+ return `<div class="r-who"><div class="r-wl"><p>${V.length>1&&!all?`${V.length}명 비교 중. 팀 중앙값은 전체 ${U.length}명 기준입니다.`:all?(cmpM?'비교할 사람을 두 명 이상 누르세요.':'이름을 누르면 그 사람 결과만 나옵니다.'):cmpM?'한 명 더 누르면 비교합니다.':`${whoN(V[0])} 결과를 보는 중입니다.`}</p><button class="r-cm" data-act="cmpm" aria-pressed="${cmpM}">여러 명 비교</button></div><div class="r-chips" role="group" aria-label="비교할 사람"><button class="r-chip" data-act="hiu" data-u="" aria-pressed="${all}">전체</button>${L.map(u=>`<button class="r-chip" data-act="hiu" data-u="${esc(u)}" aria-pressed="${!all&&cmpU.includes(u)}">${u===myId?'나':esc(names[u]||'참가자')}</button>`).join('')}</div></div>`;
 }
 function pickV(P,O,c){ // notes, tastes and mouthfeel of one cup: mine first, then what only others picked
  const n=P.length;if(!n)return '';const mine=P.includes(myId);
@@ -1204,26 +1211,28 @@ function pickV(P,O,c){ // notes, tastes and mouthfeel of one cup: mine first, th
 const CUPSUB='칸은 그 사람이 준 점수입니다. 팀 중앙값보다 높으면 빨강, 낮으면 파랑이고 차이가 클수록 진합니다.';
 function whoT(us,hi,rows){ // rows: [label, median, score(user), format, difference that counts as full colour, bold?]
  const U=[...us].sort((a,b)=>(b===myId)-(a===myId));
- return `<div class="wt"><table><thead><tr><th class="nmc">항목</th><th class="mdc">팀</th>${U.map(u=>`<th class="${u===hi?'on':''}"><span>${u===myId?'나':esc(names[u]||'참가자')}</span></th>`).join('')}${U.length===2?'<th>차이</th>':''}</tr></thead><tbody>${rows.map(([lab,m,get,f,full,tot])=>`<tr class="${tot?'tot':''}"><td class="nmc">${lab}</td><td class="mdc">${m==null?'–':f(m)}</td>${U.map(u=>{const v=get(u);return typeof v==='number'?`<td class="${u===hi?'on':''}"><i style="background:${divBg((v-m)/full*3)}">${f(v)}</i></td>`:'<td class="na">–</td>'}).join('')}${U.length===2?(()=>{const a=get(U[0]),b=get(U[1]);return typeof a==='number'&&typeof b==='number'?`<td class="df">${f(Math.abs(a-b))}</td>`:'<td class="na">–</td>'})():''}</tr>`).join('')}</tbody></table></div>`;
+ return `<div class="wt"><table><thead><tr><th class="nmc">항목</th><th class="mdc">팀</th>${U.map(u=>`<th class="${u===hi?'on':''}"><span>${u===myId?'나':esc(names[u]||'참가자')}</span></th>`).join('')}${U.length===2?'<th>차이</th>':''}</tr></thead><tbody>${rows.filter(r=>U.some(u=>typeof r[2](u)==='number')).map(([lab,m,get,f,full,tot])=>`<tr class="${tot?'tot':''}"><td class="nmc">${lab}</td><td class="mdc">${m==null?'–':f(m)}</td>${U.map(u=>{const v=get(u);return typeof v==='number'?`<td class="${u===hi?'on':''}"><i style="background:${divBg((v-m)/full*3)}">${f(v)}</i></td>`:'<td class="na">–</td>'}).join('')}${U.length===2?(()=>{const a=get(U[0]),b=get(U[1]);return typeof a==='number'&&typeof b==='number'?`<td class="df">${f(Math.abs(a-b))}</td>`:'<td class="na">–</td>'})():''}</tr>`).join('')}</tbody></table></div>`;
 }
 const cmpWho=U=>{const me=meIn(U);if(!cmpU)return me?[me]:[];const v=U.filter(u=>cmpU.includes(u)&&u!==me);return me?[me,...v]:v}; // my column always stays
 const tmS=W=>`style="grid-template-columns:44px repeat(${W.length},46px)"`;
 const cmpHead=(s,W)=>`<thead><tr><th class="nmc">항목</th>${s.samples.map(x=>`<th class="num">${esc(x.code)}${s.infoShown&&x.info?`<span class="bn">${esc(x.info)}</span>`:''}${W.length?`<span class="tm" ${tmS(W)}><span>팀</span>${W.map(u=>u===myId?'<b>나</b>':`<span class="tn">${esc(names[u]||'참가자')}</span>`).join('')}</span>`:''}</th>`).join('')}</tr></thead>`;
 const cmpCell=(m,get,f,full,W)=>W.length?`<td class="num"><span class="tm" ${tmS(W)}><span>${f(m)}</span>${W.map(u=>{const v=get(u);return typeof v==='number'?`<b style="background:${divBg((v-m)/full*3)}">${f(v)}</b>`:'<b class="na">–</b>'}).join('')}</span></td>`:`<td class="num">${f(m)}</td>`;
-const cmpNote=W=>W.length?`<p class="ft" style="padding-top:0;padding-bottom:10px">첫 숫자는 팀 중앙값, 색칸은 ${W.length===1&&W[0]===myId?'내':'고른 사람의'} 점수입니다. 팀보다 높으면 빨강, 낮으면 파랑이고 차이가 클수록 진합니다. 위에서 사람을 고르면 여기에도 나란히 붙습니다.</p>`:'';
+const cmpNote=W=>W.length?`<p class="ft" style="padding-top:0;padding-bottom:10px">첫 숫자는 팀 중앙값, 색칸은 ${W.length===1&&W[0]===myId?'내':'고른 사람의'} 점수입니다. 팀보다 높으면 빨강, 낮으면 파랑이고 차이가 클수록 진합니다. 위에서 여러 명 비교를 켜고 사람을 고르면 여기에도 나란히 붙습니다.</p>`:'';
 function calV(s){
- const U=teamU(s),V=seen(U),SV=V.length>1?V:U,hi=meIn(U),SM=s.samples,C=SM.map(x=>x.code),K=ATTR.map(a=>a[0]);
+ const U=teamU(s),V=seen(U),hi=meIn(U),SM=s.samples,C=SM.map(x=>x.code),K=ATTR.map(a=>a[0]);
  const rn=u=>names[u]||(u===myId?'나':'참가자');
  if(U.length<2)return `<div style="height:12px"></div><div class="grp"><div class="cell"><span class="tx"><span class="t1">비교하려면 2명 이상의 평가가 필요합니다</span><span class="t2">지금 평가한 사람은 ${U.length}명입니다.</span></span></div></div>`+compareV(s);
  const sc=(u,c,k)=>{const v=resp[u]?.s?.[c]?.[k];return typeof v==='number'?v:null};
  const valsOf=(L,c,k)=>L.map(u=>[u,sc(u,c,k)]).filter(x=>x[1]!=null),vals=(c,k)=>valsOf(V,c,k);
+ const both=L=>C.some(c=>K.some(k=>valsOf(L,c,k).length>1)),SV=both(V)?V:U; // people who share no scored item cannot be compared: fall back to the whole team
  const spread={},md={};C.forEach(c=>K.forEach(k=>{const v=valsOf(SV,c,k).map(x=>x[1]);spread[c+k]=v.length>1?Math.max(...v)-Math.min(...v):null;md[c+k]=med(valsOf(U,c,k).map(x=>x[1]))}));
  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
  const aS=K.map(k=>({k,ko:AT[k].ko,v:avg(C.map(c=>spread[c+k]).filter(x=>x!=null))})).filter(x=>x.v!=null);
  const bias=V.map(u=>K.map(k=>{const d=[];C.forEach(c=>{const v=sc(u,c,k);if(v!=null&&valsOf(U,c,k).length>1)d.push(v-md[c+k])});return d.length?stepR(avg(d),.5):null}));
  const rangeOf=u=>{const v=[];C.forEach(c=>K.forEach(k=>{const x=sc(u,c,k);if(x!=null)v.push(x)}));return v.length?[Math.min(...v),Math.max(...v),v.length]:null};
  let worst=null;C.forEach(c=>K.forEach(k=>{const r=spread[c+k];if(r!=null&&(!worst||r>worst.r))worst={c,k,r}}));
- if(!aS.length||!worst)return compareV(s);
+ const one=whoOne(s,U,K.map(k=>[AB[k][1],(u,c)=>sc(u,c,k),c=>md[c+k],fmt,4]),SECS);
+ if(!aS.length||!worst)return `<div class="rp" style="padding-top:12px">${whoBar(U)}${one||'<section class="r-sec"><p class="r-sub" style="margin:0">두 명 이상이 같은 항목을 평가하면 비교가 나옵니다.</p></section>'}</div>`+(one?EXPV:compareV(s));
  const best=[...aS].sort((a,b)=>a.v-b.v)[0],wa=[...aS].sort((a,b)=>b.v-a.v)[0];
  const full=C.length*K.length*.6,nFull=U.filter(u=>(rangeOf(u)?.[2]||0)>=full).length;
  const bean=x=>s.infoShown&&x.info?x.info:'샘플 '+x.code;
@@ -1232,13 +1241,13 @@ function calV(s){
  const strip=(c,k)=>{const v=vals(c,k),m=md[c+k];return `<div class="r-trk">${m!=null?`<span class="r-med" style="left:${m/15*100}%"></span>`:''}${v.map(([u,x])=>`<span class="r-dot${u===hi?' me':''}" style="left:${x/15*100}%" title="${esc(rn(u))} ${fmt(x)}"></span>`).join('')}</div>`};
  const hasRef=s.infoShown&&SM.some(x=>x.ref);
  let h=`<div class="rp"><header class="r-top"><p class="r-kick">${esc(String(s.title||'커핑').replace(s.date||'\u0000','').trim()||'커핑')} · ${dateK(s.date)} · 샘플 ${C.length}개 · ${U.length}명</p>
- <h1>${jb(best.ko,'은','는')} 잘 맞았고, ${jb(wa.ko,'은','는')} 많이 갈렸습니다</h1>
- <p class="r-lede">${V.length<U.length&&V.length>1?`고른 ${V.length}명 사이의 `:''}항목별 평균 점수 차이가 ${best.ko} ${fmt(stepR(best.v,.5))}점, ${wa.ko} ${fmt(stepR(wa.v,.5))}점입니다. 가장 크게 갈린 칸은 ${esc(worst.c)}의 ${roW(AT[worst.k].ko)}, ${fmt(worst.r)}점 차이가 났습니다.</p></header>`;
+ <h1>${aS.length>1?`${jb(best.ko,'은','는')} 잘 맞았고, ${jb(wa.ko,'은','는')} 많이 갈렸습니다`:`함께 평가한 항목은 ${best.ko}뿐입니다`}</h1>
+ <p class="r-lede">${V.length<U.length&&SV===V?`고른 ${V.length}명 사이의 `:''}항목별 평균 점수 차이가 ${best.ko} ${fmt(stepR(best.v,.5))}점${aS.length>1?`, ${wa.ko} ${fmt(stepR(wa.v,.5))}점`:''}입니다. 가장 크게 갈린 칸은 ${esc(worst.c)}의 ${roW(AT[worst.k].ko)}, ${fmt(worst.r)}점 차이가 났습니다.</p></header>`;
  h+=`<div class="r-stats">${[[fmt(stepR(best.v,.5))+'점','가장 잘 맞은 항목',best.ko],[fmt(stepR(wa.v,.5))+'점','가장 갈린 항목',wa.ko],[fmt(worst.r)+'점','가장 큰 차이',esc(worst.c)+' '+AT[worst.k].ko]].map(([b,a,c])=>`<div class="r-st"><b>${b}</b><span>${a}<br>${c}</span></div>`).join('')}</div>`;
- h+=whoBar(U)+whoOne(s,U,K.map(k=>[AB[k][1],(u,c)=>sc(u,c,k),c=>md[c+k],fmt,4]),SECS);
+ h+=whoBar(U)+one;if(one)return h+'</div>'+EXPV;
  // spread map
  let g='<span></span>'+C.map(c=>`<span class="r-gh">${esc(c)}</span>`).join('');
- K.forEach(k=>{g+=`<span class="r-gl" title="${AT[k].ko}">${AB[k][1]}</span>`+C.map(c=>{const r=spread[c+k];if(r==null)return '<span class="r-cell na">–</span>';return `<button class="r-cell" data-act="cel" data-c="${esc(c)}" data-k="${k}" aria-pressed="${sel.c===c&&sel.k===k}" aria-label="${esc(c)} ${AT[k].ko} 점수 차이 ${fmt(r)}점" style="background:${seqBg(Math.min(1,r/9))}">${fmt(r)}</button>`}).join('')});
+ K.filter(k=>C.some(c=>spread[c+k]!=null)).forEach(k=>{g+=`<span class="r-gl" title="${AT[k].ko}">${AB[k][1]}</span>`+C.map(c=>{const r=spread[c+k];if(r==null)return '<span class="r-cell na">–</span>';return `<button class="r-cell" data-act="cel" data-c="${esc(c)}" data-k="${k}" aria-pressed="${sel.c===c&&sel.k===k}" aria-label="${esc(c)} ${AT[k].ko} 점수 차이 ${fmt(r)}점" style="background:${seqBg(Math.min(1,r/9))}">${fmt(r)}</button>`}).join('')});
  const sv=vals(sel.c,sel.k).sort((a,b)=>b[1]-a[1]),sm=SM[C.indexOf(sel.c)],sko=AT[sel.k].ko;
  h+=`<section class="r-sec"><h2>어디서 점수가 갈렸나</h2><p class="r-sub">칸의 숫자는 같은 컵에서 가장 높게 준 사람과 가장 낮게 준 사람의 차이입니다. 진할수록 많이 갈렸습니다. 칸을 누르면 누가 몇 점을 줬는지 보입니다.</p>
  <div class="r-card"><div class="r-grid" style="grid-template-columns:76px repeat(${C.length},minmax(0,1fr))">${g}</div>
@@ -1260,7 +1269,7 @@ function calV(s){
  const cups=SM.map(x=>{const c=x.code;
   const has=z=>z[1]&&K.some(k=>typeof z[1][k]==='number'),nAll=U.map(u=>[u,resp[u]?.s?.[c]]).filter(has).length;const rs=V.map(u=>[u,resp[u]?.s?.[c]]).filter(z=>z[1]&&K.some(k=>typeof z[1][k]==='number'));const n=rs.length;
   let big=null;K.forEach(k=>{const r=spread[c+k];if(r!=null&&(!big||r>big.r))big={k,ko:AT[k].ko,r}});
-  let q='';if(big&&big.r>=3){const v=vals(c,big.k).sort((a,z)=>z[1]-a[1]);const top=v[0],lo=v[v.length-1];q=`<p class="r-q">${big.ko}에서 ${fmt(big.r)}점이 갈렸습니다. ${esc(rn(top[0]))} ${fmt(top[1])}점, ${esc(rn(lo[0]))} ${fmt(lo[1])}점. 각자 무엇을 ${roW(big.ko)} 느꼈는지 이야기해 보세요.</p>`}
+  let q='';if(big&&big.r>=3&&vals(c,big.k).length>1){const v=vals(c,big.k).sort((a,z)=>z[1]-a[1]);const top=v[0],lo=v[v.length-1];q=`<p class="r-q">${big.ko}에서 ${fmt(big.r)}점이 갈렸습니다. ${esc(rn(top[0]))} ${fmt(top[1])}점, ${esc(rn(lo[0]))} ${fmt(lo[1])}점. 각자 무엇을 ${roW(big.ko)} 느꼈는지 이야기해 보세요.</p>`}
   const memos=rs.map(([u,o])=>[u,SECS.map(z=>(o.n||{})[z.note]).filter(t=>t&&t.trim()).map(t=>t.trim()).join(' / ')]).filter(z=>z[1]).map(([u,t])=>`<p class="r-memo"><b>${esc(rn(u))}</b> ${esc(t)}</p>`).join('');
   return `<article class="r-samp" id="cup-${esc(c)}"><div class="r-code">${esc(c)}${x.roast&&x.roast!=='미기재'?' · '+esc(x.roast):''} · ${nAll}명 응답</div><h3>${esc(bean(x))}</h3>
   ${s.infoShown&&x.ref?`<p class="r-ref"><b>흔히 이야기되는 특징</b> ${esc(x.ref)}</p>`:''}
@@ -1457,10 +1466,11 @@ document.addEventListener('click',async ev=>{
  if(a==='leaf'){const o=cs(),ws=t.dataset.set,id=t.dataset.id,L2=arr(o,ws),i=L2.indexOf(id);
   if(i>=0)L2.splice(i,1);else if(LEAF[id])L2.push(id);
   o[ws==='wa'?'ca':'cf']=derive(L2);queueSave();render();return}
+ if(a==='cmpm'){const y=window.scrollY;cmpM=!cmpM;if(!cmpM&&cmpU&&cmpU.length>1){cmpU=null;rSel=null}const sx=document.querySelector('.r-chips')?.scrollLeft||0;render();const rc=document.querySelector('.r-chips');if(rc)rc.scrollLeft=sx;window.scrollTo(0,y);return}
  if(a==='hiu'){const u=t.dataset.u,U=teamU(SESS()),y=window.scrollY;rSel=null;
   if(!u)cmpU=null;
   else{const cur=cmpU?cmpU.filter(x=>U.includes(x)):[];
-   const nx=cur.includes(u)?cur.filter(x=>x!==u):[...cur,u];cmpU=nx.length?nx:null}
+   const nx=cur.includes(u)?cur.filter(x=>x!==u):cmpM?[...cur,u]:[u];cmpU=nx.length?nx:null}
   const sx=document.querySelector('.r-chips')?.scrollLeft||0;render();const rc=document.querySelector('.r-chips');if(rc)rc.scrollLeft=sx;window.scrollTo(0,y);
   const one=document.getElementById('whoone'),wb=document.querySelector('.r-who');if(one){const g=one.getBoundingClientRect().top-wb.offsetHeight-tbH(),b=wb.getBoundingClientRect().top;if(g<0||b>innerHeight*.45)window.scrollTo(0,Math.max(0,one.getBoundingClientRect().top+scrollY-wb.offsetHeight-tbH()))}return} // one person: bring their result into view
  if(a==='rjump'){const el=document.getElementById('cup-'+t.dataset.c);if(el){const w=document.querySelector('.r-who');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(w?w.offsetHeight:0)-tbH()-12))}return}
