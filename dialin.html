@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 세팅 노트</title>
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* same look as index.html: iOS grouped list, system greys, one blue tint */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sec:light-dark(rgba(60,60,67,.72),rgba(235,235,245,.64));--ter:light-dark(rgba(60,60,67,.36),rgba(235,235,245,.36));--sep:light-dark(rgba(60,60,67,.22),rgba(84,84,88,.65));--fill:light-dark(rgba(120,120,128,.12),rgba(118,118,128,.24));--segon:light-dark(#fff,#636366);--tint:light-dark(#0068d6,#409cff);--btn:light-dark(#0068d6,#0a6fe0);--green:light-dark(#1d7a33,#30d158);--red:light-dark(#d70015,#ff6961)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+#app{max-width:680px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 0 110px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:is(button,input,select,summary):focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:2px 16px 12px}
+.top{position:sticky;top:0;z-index:5;padding:6px 0 8px;background:var(--bg)}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:9px;background:var(--fill)}
+.seg button{flex:1;min-height:40px;border:0;border-radius:7px;background:none;font-size:15px;font-weight:600;padding:4px 2px}
+.seg button[aria-pressed=true]{background:var(--segon);box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.seg.sc{margin:8px 0 0}.seg.sc button{font-variant-numeric:tabular-nums}
+h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--sec);padding:22px 32px 7px;margin:0}
+h2 button,.lnk{border:0;background:none;color:var(--tint);font-size:15px;min-height:36px;padding:0 4px}
+.ft{font-size:13px;color:var(--sec);padding:8px 32px 0;margin:0;line-height:1.45}
+.ft.err{color:var(--red)}
+.grp{background:var(--card);border-radius:12px;margin:0 16px;overflow:hidden}
+.grp>*{position:relative}
+.grp>*+*::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.row{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 16px}
+.row>label,.row>.lb{flex:1}
+.row small{display:block;font-size:13px;color:var(--sec);line-height:1.35}
+.row .u{color:var(--sec);font-size:15px;min-width:20px}
+input:not([type=file]),select{border:0;background:var(--fill);border-radius:8px;min-height:38px;padding:4px 10px;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+input.n{width:92px}input.s{width:60px}input.t{width:58%;text-align:left}
+input[type=date]{width:58%;text-align:left}
+select{text-align:left;max-width:58%}
+.pour{display:grid;grid-template-columns:22px minmax(0,1fr) 66px 14px 58px 14px 34px;align-items:center;gap:6px;padding:7px 8px 7px 16px}
+.pour input{width:100%;padding:4px 8px}.pour input.p{text-align:left}
+.pour .u,.pour .i{font-size:13px;color:var(--sec)}
+.pour .cum{grid-column:2/-1;font-size:13px;color:var(--sec)}
+.x{border:0;background:none;color:var(--red);font-size:20px;min-height:38px;padding:0}
+.cell{display:block;width:100%;min-height:50px;padding:11px 16px;background:none;border:0;text-align:left}
+.cell.tint{color:var(--tint)}.cell.danger{color:var(--red)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr)}
+.nums>div{padding:12px 6px;text-align:center}
+.nums b{display:block;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nums span{font-size:13px;color:var(--sec)}
+.nums .off{color:var(--red)}.nums .in{color:var(--green)}
+.box{padding:14px 16px}
+.box h3{margin:0;font-size:20px;letter-spacing:-.02em;line-height:1.3}
+.box p{margin:6px 0 0;font-size:15px;color:var(--sec);line-height:1.5}
+.pri{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--btn);color:#fff;font-weight:600}
+.box .pri{margin-top:12px;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{border:0;border-radius:99px;background:var(--fill);min-height:38px;padding:0 14px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--btn);color:#fff}
+.log .t1{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.log .t2{display:block;font-size:14px;color:var(--sec);margin-top:3px;line-height:1.4}
+.log .t2 b{color:var(--ink);font-weight:600}
+.ok{font-size:13px;font-weight:600;color:var(--green);white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 16px 10px}
+.acts button{border:0;background:none;color:var(--tint);min-height:40px;padding:0;font-size:15px}
+.acts .d{color:var(--red)}
+pre{margin:0;padding:12px 16px;font:inherit;font-size:15px;line-height:1.55;white-space:pre-wrap}
+summary{cursor:pointer;padding:13px 16px;color:var(--tint)}
+details>.row{border-top:.5px solid var(--sep)}
+svg.ch{display:block;width:100%;height:auto;padding:10px 6px 4px}
+svg text{fill:var(--sec);font-size:11px;font-family:inherit}
+svg text.k{fill:var(--ink);font-weight:600}
+.tip{font-size:13px;color:var(--sec);padding:0 16px 12px;min-height:30px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:.5px solid var(--sep)}
+.dock>*{max-width:648px;margin:0 auto}
+.dock p{font-size:14px;text-align:center;margin:0 auto 8px;color:var(--sec)}.dock p.err{color:var(--red)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<datalist id="pats"><option value="나선"><option value="중심"><option value="바깥"></datalist>
+<script>
+'use strict';
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=v=>typeof v==='number'&&Number.isFinite(v);
+const rd=(v,n=1)=>+(+v).toFixed(n);
+const num=s=>{const t=String(s).trim().replace(',','.');if(!t)return null;const v=+t;return Number.isFinite(v)&&v>=0?v:null};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const stamp=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const mmss=s=>ok(s)?Math.floor(Math.round(s)/60)+':'+pad(Math.round(s)%60):'';
+
+const M={ps:'푸어스테디',es:'에스프레소',bb:'배치브루'};
+const OUT={ps:'water',es:'yield',bb:'water'}; // the liquid side of the ratio
+const TASTE={sour:'날카로운 신맛',bitter:'쓴맛',dry:'떫음',weak:'연함',strong:'진함',sweet:'단맛 좋음',clean:'깔끔함'};
+const RES=['time','tds','bev','taste','score','memo']; // cleared after each save
+/* Starting points only. Filter TDS and yield: SCA brewing control chart as printed by BUNN. Time for espresso: a common habit, not a standard. */
+const T0={ps:{tl:1.15,th:1.35,el:18,eh:22,sl:null,sh:null},es:{tl:null,th:null,el:18,eh:22,sl:20,sh:30},bb:{tl:1.15,th:1.35,el:18,eh:22,sl:null,sh:null}};
+const G0=()=>({name:'',step:.5,up:'coarse'});
+const D0={
+ ps:()=>({bean:'',roast:'',name:'',temp:93,dose:20,grind:null,rinse:'함',water:320,pours:[{p:'나선',g:60,w:30},{p:'나선',g:130,w:20},{p:'나선',g:130,w:0}]}),
+ es:()=>({bean:'',roast:'',temp:93,dose:18,grind:null,yield:36,pre:null,bar:9}),
+ bb:()=>({bean:'',roast:'',temp:93,dose:220,grind:null,water:4000,bypass:0,prewet:0,predelay:null,brew:300,drip:90})};
+const KEY='dialin-v1';
+let S={v:1,tab:'ps',model:'PS2',logs:[],draft:{},target:{},grinder:{}};
+let canStore=true;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.logs))S={...S,...o}}catch(e){canStore=false}
+if(!M[S.tab])S.tab='ps';
+for(const m in M){S.draft[m]={...D0[m](),...S.draft[m]};S.target[m]={...T0[m],...S.target[m]};S.grinder[m]={...G0(),...S.grinder[m]}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));canStore=true}catch(e){canStore=false}return canStore};
+
+let openId=null,delId=null,note='',noteErr=false,showAll=false,sw=null,setOpen=false,tipId=null;
+const D=()=>S.draft[S.tab],TG=()=>S.target[S.tab];
+
+/* ---------- numbers ---------- */
+const outOf=(m,o)=>o[OUT[m]];
+const ratio=(m,o)=>ok(o.dose)&&o.dose>0&&ok(outOf(m,o))?outOf(m,o)/o.dose:null;
+function lrr(m){ // water kept by the grounds, g per g: from weighed brews if there are any, else 2.0
+ const a=S.logs.filter(l=>l.m===m&&ok(l.bev)&&ok(l.water)&&l.dose>0).map(l=>(l.water-l.bev)/l.dose).filter(x=>x>.5&&x<4).slice(-8);
+ return a.length?{v:a.reduce((x,y)=>x+y,0)/a.length,n:a.length}:{v:2,n:0}}
+function bev(m,o){if(m==='es')return ok(o.yield)?{v:o.yield,est:false}:null;
+ if(ok(o.bev)&&o.bev>0)return {v:o.bev,est:false};
+ if(!ok(o.water)||!ok(o.dose))return null;const v=o.water-lrr(m).v*o.dose;return v>0?{v,est:true}:null}
+function ey(m,o){const b=bev(m,o);return b&&ok(o.tds)&&o.tds>0&&o.dose>0?{v:b.v*o.tds/o.dose,est:b.est}:null}
+const side=(v,lo,hi)=>!ok(v)?null:ok(lo)&&v<lo?-1:ok(hi)&&v>hi?1:0;
+const mid=(lo,hi)=>ok(lo)&&ok(hi)?(lo+hi)/2:ok(lo)?lo:hi;
+const near=(a,b)=>ok(a)&&ok(b)&&Math.abs(a-b)<=.03*b;
+const sameBean=(m,b)=>S.logs.filter(l=>l.m===m&&l.bean===b);
+
+/* Least-squares line of y against grind over comparable brews: same bean, grinder, temperature, dose and liquid. */
+function predict(m,l,yOf,goal){
+ const P=sameBean(m,l.bean).filter(x=>ok(x.grind)&&x.grinder===l.grinder&&near(x.dose,l.dose)&&near(outOf(m,x),outOf(m,l))&&x.temp===l.temp&&(m!=='bb'||x.bypass===l.bypass)).slice(-8).map(x=>[x.grind,yOf(x)]).filter(p=>ok(p[1]));
+ const xs=P.map(p=>p[0]),lo=Math.min(...xs),hi=Math.max(...xs);if(P.length<2||hi===lo)return null;
+ const n=P.length,mx=xs.reduce((a,b)=>a+b)/n,my=P.reduce((a,p)=>a+p[1],0)/n;
+ const b=P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/P.reduce((a,p)=>a+(p[0]-mx)**2,0);
+ if(!b||(S.grinder[m].up==='coarse')!==(b<0))return null; // finer must give more; otherwise the log contradicts itself
+ const g=mx+(goal-my)/b,sp=hi-lo;
+ return {g:rd(Math.min(hi+sp,Math.max(lo-sp,g))),n,cut:g>hi+sp||g<lo-sp}} // never far outside the grinds already tried
+
+function grindMove(m,l,dir,yOf,goal,label){ // dir 1 = finer, -1 = coarser
+ const G=S.grinder[m],w=dir>0?'곱게':'굵게';
+ if(!ok(l.grind))return {t:`분쇄를 ${w}`,c:null,p:'분쇄도를 숫자로 적어 두면 다음부터 값을 계산합니다.'};
+ const sg=(G.up==='coarse')===(dir>0)?-1:1,pr=ok(goal)?predict(m,l,yOf,goal):null;
+ if(pr&&Math.sign(pr.g-l.grind)===sg)return {t:`분쇄 ${l.grind} → ${pr.g} (${w})`,c:{grind:pr.g},p:pr.cut?`같은 조건 기록 ${pr.n}건으로 보면 ${label}까지 더 가야 하지만, 써 본 분쇄도에서 너무 멀어 여기까지만 옮깁니다.`:`같은 조건 기록 ${pr.n}건의 기울기로 ${label}에 맞춘 추정값입니다.`};
+ const g=rd(l.grind+sg*(G.step||.5),2);
+ return g>=0?{t:`분쇄 ${l.grind} → ${g} (${w})`,c:{grind:g},p:`그라인더 조정 단위만큼 옮긴 값입니다. 분쇄도만 다른 기록이 2건 이상이면 ${label}에 맞춰 계산합니다.`}:{t:`분쇄를 ${w}`,c:null,p:''}}
+
+function strength(m,l,E,goal){ // same yield, new dose or beverage weight that lands on the wanted TDS
+ if(m==='es'){const y=rd(l.dose*E/goal);return {t:`추출량 ${l.yield} → ${y} g`,c:{yield:y},p:`수율 ${rd(E)}%가 그대로라고 보고 TDS ${rd(goal,2)}%에 맞춘 값입니다.`}}
+ const b=bev(m,l),k=(l.water-b.v)/l.dose,d=rd(l.water/(E/goal+k),m==='bb'?0:1);
+ let p=`물 ${l.water} g과 수율 ${rd(E)}%가 그대로라고 보고 TDS ${rd(goal,2)}%에 맞춘 값입니다.`;
+ if(m==='bb'&&l.tds>goal){const x=l.dose*E/goal-b.v,by=l.water*(l.bypass||0)/100;p+=` 원두량을 두려면 바이패스 물을 ${rd(x,0)} g 늘립니다(총 물 ${rd(l.water+x,0)} g, 바이패스 ${rd((by+x)/(l.water+x)*100,0)}%).`}
+ return {t:`원두량 ${l.dose} → ${d} g`,c:{dose:d},p}}
+
+function advise(m,l){
+ const T=S.target[m],e=ey(m,l),E=e&&e.v,tst=l.taste||[],has=k=>tst.includes(k);
+ const over=has('bitter')||has('dry'),under=has('sour'),bad=over||under||has('weak')||has('strong');
+ const st=side(l.tds,T.tl,T.th),se=side(ok(E)?rd(E):E,T.el,T.eh),ss=side(l.time,T.sl,T.sh);
+ const F=[];
+ if(ss)F.push(`시간 ${m==='es'?rd(l.time)+'초':mmss(l.time)}가 목표보다 ${ss<0?'짧음':'긺'}`);
+ if(se)F.push(`수율 ${rd(E)}%가 목표보다 ${se<0?'낮음':'높음'}`);
+ if(st)F.push(`TDS ${l.tds}%가 목표보다 ${st<0?'낮음':'높음'}`);
+ const taste=tst.filter(k=>k!=='sweet'&&k!=='clean').map(k=>TASTE[k]);if(taste.length)F.push('맛: '+taste.join(', '));
+ const R=(o,why)=>({t:o.t,c:o.c,p:[why||F.join(', ')+'.',o.p].filter(Boolean).join(' ')});
+ if(ok(E)&&(E>30||E<8))return {t:'입력값을 확인하세요',c:null,p:`계산된 수율이 ${rd(E)}%입니다. TDS와 ${m==='es'?'추출량':'음료 무게'}, 원두량을 다시 확인하세요.`};
+ if(!ok(l.time)&&!ok(l.tds)&&!tst.length&&!ok(l.score))return {t:'결과를 넣으면 다음 값을 제안합니다',c:null,p:'시간, TDS, 맛 중 하나만 있어도 됩니다.'};
+ if(l.score>=8&&!bad)return {t:F.length?'레시피를 두고 목표 범위를 고치세요':'확정할 만한 잔입니다',c:null,p:F.length?`맛 점수가 ${l.score}점입니다. ${F.join(', ')}이지만 이 원두에는 지금 값이 맞는 것으로 보입니다.`:`맛 점수 ${l.score}점, 넣은 수치는 모두 목표 안입니다. 한 번 더 내려서 재현되는지 보고 확정하세요.`};
+ const less=se>0||(m==='es'&&ss>0),more=se<0||(m==='es'&&ss<0);
+ if(over&&under)return {t:'값을 바꾸기 전에 고르게 추출됐는지 보세요',c:null,p:`신맛과 ${has('dry')?'떫음':'쓴맛'}이 같이 나왔습니다. ${m==='es'?'채널링, 분배, 탬핑':m==='bb'?'베드가 평평한지, 스프레이헤드가 막히지 않았는지':'베드 모양과 푸어 위치, 드리퍼 중심'}를 확인하고 같은 레시피로 한 번 더 내리세요.`};
+ if((under&&less&&!more)||(over&&more&&!less))return {t:'같은 레시피로 한 번 더 내리세요',c:null,p:`${F.join(', ')}. 수치와 맛이 반대 방향이라 분쇄를 옮기면 어느 쪽이 원인인지 알 수 없습니다. ${m==='es'?'채널링':'추출 불균일'}이나 TDS 측정 오차부터 확인하세요.`};
+ const byE=x=>{const v=ey(m,x);return v&&v.v},eG=mid(T.el,T.eh),tG=mid(T.tl,T.th);
+ if(m==='es'){
+  if(ss)return R(grindMove(m,l,ss<0?1:-1,x=>x.time,mid(T.sl,T.sh),'목표 시간'));
+  if(se&&st&&se!==st&&ok(E))return R(strength(m,l,E,tG));
+  if(se&&se===st)return R(grindMove(m,l,se<0?1:-1,byE,eG,'목표 수율'));
+  if(se){const y=rd(l.yield*(se<0?1.08:.92));return R({t:`추출량 ${l.yield} → ${y} g`,c:{yield:y},p:'분쇄는 그대로 두고 비율로 수율을 옮깁니다. 8%씩 움직이는 시험값입니다.'})}
+  if(st)return R(strength(m,l,E,tG));
+  if(under||over){const y=rd(l.yield*(under?1.08:.92));return R({t:`추출량 ${l.yield} → ${y} g`,c:{yield:y},p:'시간은 목표 안이거나 재지 않았으니 비율부터 옮깁니다. 8%씩 움직이는 시험값입니다.'})}
+  if(has('weak')||has('strong')){const y=rd(l.yield*(has('weak')?.92:1.08));return R({t:`추출량 ${l.yield} → ${y} g`,c:{yield:y},p:'농도만 옮기는 시험값입니다.'})}
+ }else{
+  if(se<0&&!(st>0)||se>0&&!(st<0))return R(grindMove(m,l,se<0?1:-1,byE,eG,'목표 수율'));
+  if(st&&ok(E))return R(strength(m,l,E,tG));
+  if(ss)return R(grindMove(m,l,ss<0?1:-1,x=>x.time,mid(T.sl,T.sh),'목표 시간'));
+  if(under||over)return R(grindMove(m,l,under?1:-1,byE,null,'목표 수율'));
+  if(has('weak')||has('strong')){const d=rd(l.dose*(has('weak')?1.05:.95),m==='bb'?0:1);return R({t:`원두량 ${l.dose} → ${d} g`,c:{dose:d},p:'물은 그대로 두고 5% 옮긴 시험값입니다.'})}
+ }
+ return {t:'넣은 수치는 모두 목표 안입니다',c:null,p:ok(l.score)?`맛 점수 ${l.score}점입니다. 더 올리고 싶으면 온도나 비율을 한 가지만 바꿔 비교하세요.`:'맛 점수를 같이 남기면 확정할지 판단하기 쉽습니다.'}}
+
+/* ---------- text of one recipe, in the order the PS2 screen asks for it ---------- */
+const bbW=o=>{const w=o.water||0,by=w*(o.bypass||0)/100,pw=w*(o.prewet||0)/100;return {by,pw,bed:w-by}};
+function lines(m,o){
+ const r=ratio(m,o),u=(v,x)=>ok(v)?v+x:'-',L=[];
+ if(m==='ps'){if(o.name)L.push('레시피 이름 '+o.name);L.push('온도 '+u(o.temp,'°C'),`원두 ${u(o.dose,' g')}, 분쇄 ${u(o.grind,'')}`,'예비 헹굼 '+(o.rinse||'-'));
+  let c=0;(o.pours||[]).forEach((p,i)=>{c+=p.g||0;L.push(`푸어 ${i+1}: ${p.p||'-'} ${u(p.g,' g')} (누적 ${rd(c)} g)${p.w?`, 대기 ${p.w}초`:''}`)});L.push(`물 ${u(o.water,' g')}, 1:${r?rd(r):'-'}`)}
+ if(m==='es'){L.push(`원두 ${u(o.dose,' g')} → 추출량 ${u(o.yield,' g')} (1:${r?rd(r,2):'-'})`,`분쇄 ${u(o.grind,'')}, 온도 ${u(o.temp,'°C')}${ok(o.bar)?`, 압력 ${o.bar} bar`:''}${ok(o.pre)?`, 프리인퓨전 ${o.pre}초`:''}`)}
+ if(m==='bb'){const w=bbW(o);L.push(`원두 ${u(o.dose,' g')}, 분쇄 ${u(o.grind,'')}`,`총 물 ${u(o.water,' g')} (1:${r?rd(r):'-'}), 온도 ${u(o.temp,'°C')}`,`바이패스 ${o.bypass||0}% (${rd(w.by,0)} g), 프리웻 ${o.prewet||0}% (${rd(w.pw,0)} g)${ok(o.predelay)?`, 프리웻 대기 ${mmss(o.predelay)}`:''}`,`브루 타임 ${mmss(o.brew)||'-'}, 드립 딜레이 ${mmss(o.drip)||'-'}`)}
+ const e=ey(m,o),q=[];if(ok(o.time))q.push('시간 '+(m==='es'?rd(o.time)+'초':mmss(o.time)));if(ok(o.tds))q.push(`TDS ${o.tds}%`);if(e)q.push(`수율 ${rd(e.v)}%${e.est?' (추정)':''}`);if(q.length)L.push(q.join(', '));
+ return L}
+const card=l=>`[${M[l.m]}] ${l.bean}\n`+lines(l.m,l).join('\n')+(l.memo?'\n메모: '+l.memo:'');
+
+const FN={temp:'온도',dose:'원두',grind:'분쇄',water:'물',yield:'추출량',pre:'프리인퓨전',bar:'압력',bypass:'바이패스',prewet:'프리웻',predelay:'프리웻 대기',brew:'브루 타임',drip:'드립 딜레이',rinse:'헹굼',grinder:'그라인더'};
+function diff(a,b){const r=[];for(const k in FN){if((a[k]??'')!==(b[k]??''))r.push(`${FN[k]} ${esc(a[k]??'-')} → ${esc(b[k]??'-')}`)}
+ if(JSON.stringify(a.pours||0)!==JSON.stringify(b.pours||0)&&a.water===b.water)r.push('푸어 구성');return r}
+
+/* ---------- drawing ---------- */
+const row=(k,lab,u,o={})=>`<div class="row"><label for="f-${k}">${lab}${o.s?`<small>${o.s}</small>`:''}</label><input class="n" id="f-${k}" data-k="${k}" inputmode="decimal" autocomplete="off"><span class="u">${u}</span></div>`;
+const trow=(k,lab,s)=>`<div class="row"><span class="lb">${lab}${s?`<small>${s}</small>`:''}</span><input class="s" data-min="${k}" inputmode="numeric" aria-label="${lab} 분"><span class="u">분</span><input class="s" data-sec="${k}" inputmode="numeric" aria-label="${lab} 초"><span class="u">초</span></div>`;
+const swBtn=()=>`<button class="lnk" data-a="sw" id="swb">${sw?'정지':'재기'}</button>`;
+
+function recipeV(m,o){
+ if(m==='ps')return `<h2>레시피 <span>${S.model} 입력 순서</span></h2><div class="grp">
+ <div class="row"><label for="f-name">레시피 이름<small>PS2 화면 키보드에는 한글이 없습니다</small></label><input class="t" id="f-name" data-k="name" data-s="1" maxlength="40" placeholder="예: Kenya 320" autocomplete="off"></div>
+ ${row('temp','온도','°C',{s:S.model==='PS2'?'':'PS1은 보일러에서 맞춥니다'})}${row('dose','원두량','g')}${row('grind','분쇄도','')}
+ <div class="row"><label for="f-rinse">예비 헹굼</label><select id="f-rinse" data-k="rinse" data-s="1"><option>함</option><option>안 함</option></select></div>
+ ${row('ratio','비율','',{s:'바꾸면 물이 따라갑니다'})}${row('water','총 물','g',{s:'바꾸면 푸어를 같은 비율로 나눕니다'})}</div>
+ <h2>푸어 <span>패턴 · 물 · 대기</span></h2><div class="grp">${o.pours.map((p,i)=>`<div class="pour"><span class="i">${i+1}</span><input class="p" list="pats" data-pi="${i}" data-pk="p" aria-label="푸어 ${i+1} 패턴" maxlength="20"><input data-pi="${i}" data-pk="g" inputmode="decimal" aria-label="푸어 ${i+1} 물"><span class="u">g</span><input data-pi="${i}" data-pk="w" inputmode="decimal" aria-label="푸어 ${i+1} 대기"><span class="u">초</span>${o.pours.length>1?`<button class="x" data-a="pdel" data-i="${i}" aria-label="푸어 ${i+1} 삭제">×</button>`:'<span></span>'}<span class="cum" data-cum="${i}"></span></div>`).join('')}<button class="cell tint" data-a="padd">푸어 추가</button></div>
+ <p class="ft">패턴 이름은 기계 화면에 나오는 이름으로 바꿔 쓰세요.</p>`;
+ if(m==='es')return `<h2>레시피</h2><div class="grp">${row('dose','원두량','g')}${row('ratio','비율','',{s:'바꾸면 추출량이 따라갑니다'})}${row('yield','추출량','g')}${row('grind','분쇄도','')}${row('temp','온도','°C')}${row('bar','압력','bar')}${row('pre','프리인퓨전','초')}</div>`;
+ return `<h2>레시피</h2><div class="grp">${row('water','총 물(배치 크기)','g',{s:'바이패스 포함. 바꾸면 원두량이 따라갑니다'})}${row('ratio','비율','',{s:'바꾸면 원두량이 따라갑니다'})}${row('dose','원두량','g')}${row('grind','분쇄도','')}${row('temp','온도','°C')}${row('bypass','바이패스','%')}${row('prewet','프리웻','%')}${trow('predelay','프리웻 대기')}${trow('brew','브루 타임')}${trow('drip','드립 딜레이')}</div><p class="ft" id="bbw"></p>`}
+
+function resultV(m,o){return `<h2>결과</h2><div class="grp">
+ ${m==='es'?`<div class="row"><label for="f-time">추출 시간</label>${swBtn()}<input class="n" id="f-time" data-k="time" inputmode="decimal" autocomplete="off"><span class="u">초</span></div>`
+  :`<div class="row"><span class="lb">${m==='bb'?'실제 추출 시간':'총 추출 시간'}</span>${swBtn()}<input class="s" data-min="time" inputmode="numeric" aria-label="추출 시간 분"><span class="u">분</span><input class="s" data-sec="time" inputmode="numeric" aria-label="추출 시간 초"><span class="u">초</span></div>`}
+ ${row('tds','TDS','%')}${m==='es'?'':row('bev','완성 음료 무게','g',{s:'<span id="lrr"></span>'})}
+ <div class="box"><span>맛</span><div class="chips">${Object.entries(TASTE).map(([k,v])=>`<button data-a="taste" data-t="${k}" aria-pressed="${(o.taste||[]).includes(k)}">${v}</button>`).join('')}</div></div>
+ <div class="box"><span>맛 점수</span><div class="seg sc" role="group" aria-label="맛 점수 1에서 9">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="score" data-n="${n}" aria-pressed="${o.score===n}">${n}</button>`).join('')}</div></div>
+ <div class="row"><label for="f-memo">메모</label><input class="t" id="f-memo" data-k="memo" data-s="1" maxlength="200" autocomplete="off"></div></div>`}
+
+function chartV(m,L){
+ const P=L.map(l=>({l,e:ey(m,l)})).filter(p=>p.e&&ok(p.l.tds)&&p.e.v<=30&&p.e.v>=8);if(!P.length)return '';
+ const T=S.target[m],W=360,H=230,x0=40,x1=350,y0=196,y1=12;
+ const xs=[...P.map(p=>p.e.v),T.el,T.eh].filter(ok),ys=[...P.map(p=>p.l.tds),T.tl,T.th].filter(ok);
+ const ax=(a,n)=>{let lo=Math.min(...a),hi=Math.max(...a),g=(hi-lo||hi*.1||1)*.18;lo-=g;hi+=g;const raw=(hi-lo)/n,e=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].find(k=>k*e>=raw)*e,tk=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)tk.push(+v.toFixed(4));return {lo,hi,tk}};
+ const X=ax(xs,5),Y=ax(ys,4),fx=v=>x0+(v-X.lo)/(X.hi-X.lo)*(x1-x0),fy=v=>y0-(v-Y.lo)/(Y.hi-Y.lo)*(y0-y1);
+ const bx0=fx(ok(T.el)?T.el:X.lo),bx1=fx(ok(T.eh)?T.eh:X.hi),by0=fy(ok(T.tl)?T.tl:Y.lo),by1=fy(ok(T.th)?T.th:Y.hi);
+ const last=P[P.length-1],lx=fx(last.e.v),ly=fy(last.l.tds);
+ const tipP=P.find(p=>p.l.id===tipId)||last;
+ return `<h2>TDS와 수율</h2><div class="grp"><div><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="TDS와 수율 산점도. 기록 ${P.length}건, 최근 TDS ${last.l.tds}퍼센트, 수율 ${rd(last.e.v)}퍼센트">
+ <rect x="${bx0}" y="${by1}" width="${Math.max(0,bx1-bx0)}" height="${Math.max(0,by0-by1)}" fill="var(--green)" opacity=".13"/><text x="${bx0+5}" y="${by1+13}">목표</text>
+ ${Y.tk.map(v=>`<line x1="${x0}" x2="${x1}" y1="${fy(v)}" y2="${fy(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${x0-5}" y="${fy(v)+4}" text-anchor="end">${v}</text>`).join('')}
+ ${X.tk.map(v=>`<text x="${fx(v)}" y="${y0+15}" text-anchor="middle">${v}</text>`).join('')}
+ <text x="${x1}" y="${H-3}" text-anchor="end">수율 %</text><text x="2" y="${H-3}">세로축 TDS %</text>
+ ${P.map(p=>{const n=p===last,cx=fx(p.e.v),cy=fy(p.l.tds);return `<g data-a="tip" data-id="${p.l.id}"><circle cx="${cx}" cy="${cy}" r="16" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${n?6:4.500}" fill="${n?'var(--tint)':'var(--ter)'}" stroke="var(--card)" stroke-width="2"/></g>`}).join('')}
+ <text class="k" x="${lx+(lx>300?-10:10)}" y="${ly-8}" text-anchor="${lx>300?'end':'start'}">최근</text></svg>
+ <div class="tip" id="tip">${tipT(m,tipP.l)}</div></div></div>`}
+const tipT=(m,l)=>{const e=ey(m,l);return `${stamp(l.at)} · TDS ${l.tds}% · 수율 ${rd(e.v)}%${e.est?' (추정)':''} · 분쇄 ${l.grind??'-'}`};
+
+function logV(m,l,L){
+ const i=L.indexOf(l),p=!showAll&&i>0?L[i-1]:null,d=p?diff(p,l):[],e=ey(m,l),a=[];
+ if(ok(l.time))a.push(m==='es'?rd(l.time)+'초':mmss(l.time));if(ok(l.tds))a.push('TDS '+l.tds+'%');if(e)a.push('수율 '+rd(e.v)+'%'+(e.est?' 추정':''));if(ok(l.score))a.push('맛 '+l.score+'점');
+ const tt=(l.taste||[]).map(k=>TASTE[k]).filter(Boolean).join(', '),op=openId===l.id;
+ return `<div class="log"><button class="cell" data-a="open" data-id="${l.id}" aria-expanded="${op}"><span class="t1"><span>${showAll?esc(l.bean)+' ':''}${l.dose} g : ${outOf(m,l)??'-'} g, 분쇄 ${l.grind??'-'}</span>${l.ok?'<span class="ok">확정</span>':`<span class="u" style="color:var(--sec);font-size:14px">${stamp(l.at)}</span>`}</span>${a.length?`<span class="t2"><b>${a.join(' · ')}</b></span>`:''}${tt?`<span class="t2">${tt}</span>`:''}${d.length?`<span class="t2">바꾼 것: ${d.join(', ')}</span>`:''}</button>${op?`<pre>${esc(lines(m,l).join('\n'))}${l.memo?'\n메모: '+esc(l.memo):''}</pre><div class="acts"><button data-a="fix" data-id="${l.id}">${l.ok?'확정 취소':'이 레시피로 확정'}</button><button data-a="load" data-id="${l.id}">입력 칸으로 불러오기</button><button data-a="copy" data-id="${l.id}">복사</button><button class="d" data-a="del" data-id="${l.id}">${delId===l.id?'한 번 더 누르면 삭제':'삭제'}</button></div>`:''}</div>`}
+
+function setV(m){const G=S.grinder[m],f=(k,lab,u)=>`<div class="row"><span class="lb">${lab}</span><input class="s" data-tg="${k}l" inputmode="decimal" aria-label="${lab} 아래"><span class="u">–</span><input class="s" data-tg="${k}h" inputmode="decimal" aria-label="${lab} 위"><span class="u">${u}</span></div>`;
+ return `<h2>목표와 장비</h2><div class="grp"><details${setOpen?' open':''} id="setd"><summary>${M[m]} 목표 범위와 그라인더</summary>${f('t','목표 TDS','%')}${f('e','목표 수율','%')}${f('s','목표 시간','초')}
+ <div class="row"><label for="g-name">그라인더</label><input class="t" id="g-name" data-gr="name" maxlength="40" autocomplete="off"></div>
+ <div class="row"><label for="g-step">한 번에 옮기는 단위</label><input class="n" id="g-step" data-gr="step" inputmode="decimal"><span class="u"></span></div>
+ <div class="row"><label for="g-up">숫자가 커지면</label><select id="g-up" data-gr="up"><option value="coarse">굵어짐</option><option value="fine">고와짐</option></select></div>
+ ${m==='ps'?`<div class="row"><label for="g-model">푸어스테디 모델</label><select id="g-model" data-model="1"><option>PS2</option><option>PS1</option></select></div>`:''}</details></div>
+ <p class="ft">${m==='es'?'수율 18–22%는 필터 기준을 그대로 옮긴 시작값이고, 20–30초도 공식 기준이 아닌 시작값입니다. 매장 기준으로 고치세요. ':'TDS 1.15–1.35%, 수율 18–22%는 SCA 브루잉 컨트롤 차트의 범위입니다. '}빈칸으로 두면 판단에 쓰지 않습니다.</p>`}
+
+function render(){
+ const m=S.tab,o=D(),bean=(o.bean||'').trim(),all=S.logs.filter(l=>l.m===m),L=showAll||!bean?all:all.filter(l=>l.bean===bean),last=bean?sameBean(m,bean).slice(-1)[0]:null;
+ const fx=S.logs.filter(l=>l.m===m&&l.ok),A=last&&!last.ok?advise(m,last):null,beans=[...new Set(S.logs.map(l=>l.bean))].reverse();
+ const y=scrollY;
+ app.innerHTML=`<h1>커피 세팅</h1><div class="top"><div class="seg" role="group" aria-label="추출 방식">${Object.entries(M).map(([k,v])=>`<button data-a="tab" data-m="${k}" aria-pressed="${k===m}">${v}</button>`).join('')}</div></div>
+ ${canStore?'':'<p class="ft err">이 브라우저에 저장할 수 없습니다. 시크릿 모드이면 일반 창에서 여세요.</p>'}
+ ${fx.length?`<h2>확정 레시피</h2><div class="grp">${fx.map(l=>`<div><pre><b>${esc(l.bean)}</b>\n${esc(lines(m,l).join('\n'))}</pre><div class="acts"><button data-a="copy" data-id="${l.id}">복사</button><button data-a="load" data-id="${l.id}">입력 칸으로 불러오기</button></div></div>`).join('')}</div>`:''}
+ ${A?`<h2>다음 잔 <span>${stamp(last.at)} 기록 기준</span></h2><div class="grp"><div class="box" id="adv"><h3>${esc(A.t)}</h3><p>${esc(A.p)}</p>${A.c?'<button class="pri" data-a="apply">이 값을 레시피에 넣기</button>':''}</div></div>`:''}
+ <h2>원두</h2><div class="grp"><div class="row"><label for="f-bean">이름</label><input class="t" id="f-bean" data-k="bean" data-s="1" list="beans" maxlength="60" autocomplete="off"></div><datalist id="beans">${beans.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+ <div class="row"><label for="f-roast">로스팅 날짜<small id="age"></small></label><input type="date" id="f-roast" data-k="roast" data-s="1" max="${today()}"></div></div>
+ ${recipeV(m,o)}${resultV(m,o)}
+ <h2>계산</h2><div class="grp"><div class="nums"><div><b id="c-r"></b><span>비율</span></div><div><b id="c-t"></b><span>TDS</span></div><div><b id="c-e"></b><span id="c-el">수율</span></div></div></div><p class="ft" id="c-n"></p>
+ ${chartV(m,bean?sameBean(m,bean):[])}
+ <h2>기록 ${L.length}건${bean&&!showAll?` · ${esc(bean)}`:''}${bean&&all.length?`<button data-a="all">${showAll?'이 원두만':'모든 원두'}</button>`:''}</h2><div class="grp">${L.length?L.slice().reverse().map(l=>logV(m,l,L)).join(''):'<div class="cell">아직 기록이 없습니다. 한 잔 내리고 아래 저장을 누르세요.</div>'}</div>
+ ${setV(m)}
+ <h2>내보내기</h2><div class="grp"><button class="cell tint" data-a="copyall">확정 레시피 모두 복사</button><button class="cell tint" data-a="xlsx">엑셀 파일로 받기</button><button class="cell tint" data-a="bak">백업 파일 받기</button><button class="cell tint" data-a="rst">백업 파일 불러오기</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+ <p class="ft">기록은 이 기기의 이 브라우저에만 저장됩니다. 다른 기기로 옮기려면 백업 파일을 받아 그 기기에서 불러오세요.</p>
+ <div class="dock"><p id="note" role="status" class="${noteErr?'err':''}"${note?'':' hidden'}>${esc(note)}</p><button class="pri" data-a="save">기록 저장</button></div>`;
+ fill();scrollTo(0,y)}
+
+const put=(e,v)=>{if(e&&e!==document.activeElement)e.value=v??''};
+function fill(){ // state -> inputs and calculated text; the field being typed in is left alone
+ const m=S.tab,o=D(),T=TG(),q=s=>app.querySelectorAll(s);
+ q('[data-k]').forEach(e=>{const k=e.dataset.k;put(e,k==='ratio'?(ratio(m,o)?rd(ratio(m,o),2):''):o[k])});
+ q('[data-min]').forEach(e=>{const v=o[e.dataset.min];put(e,ok(v)?Math.floor(Math.round(v)/60):'')});
+ q('[data-sec]').forEach(e=>{const v=o[e.dataset.sec];put(e,ok(v)?Math.round(v)%60:'')});
+ q('[data-pi]').forEach(e=>put(e,o.pours[e.dataset.pi]?.[e.dataset.pk]));
+ let c=0;q('[data-cum]').forEach(e=>{c+=o.pours[e.dataset.cum].g||0;e.textContent='누적 '+rd(c)+' g'});
+ q('[data-tg]').forEach(e=>put(e,T[e.dataset.tg]));q('[data-gr]').forEach(e=>put(e,S.grinder[m][e.dataset.gr]));q('[data-model]').forEach(e=>put(e,S.model));
+ const $=i=>document.getElementById(i),r=ratio(m,o),e=ey(m,o),lr=m==='es'?null:lrr(m);
+ $('c-r').textContent=r?'1:'+rd(r,m==='es'?2:1):'-';
+ const paint=(el,v,lo,hi,t)=>{const s=side(v,lo,hi);el.textContent=t;el.className=s==null||(!ok(lo)&&!ok(hi))?'':s?'off':'in'};
+ paint($('c-t'),o.tds,T.tl,T.th,ok(o.tds)?o.tds+'%':'-');paint($('c-e'),e&&rd(e.v),T.el,T.eh,e?rd(e.v)+'%':'-');$('c-el').textContent=e&&e.est?'수율 (추정)':'수율';
+ let n='';if(!ok(o.tds)&&r&&ok(T.el)&&ok(T.eh)){const b=bev(m,o);if(b){const k=b.v/o.dose,d=m==='es'?1:2;n=`이 비율에서 수율 ${T.el}–${T.eh}%가 나오면 TDS는 ${rd(T.el/k,d)}–${rd(T.eh/k,d)}%입니다.`}}
+ $('c-n').textContent=n;
+ if($('lrr'))$('lrr').textContent=`비우면 원두 1 g이 물 ${rd(lr.v,2)} g을 머금는다고 보고 추정${lr.n?` (잰 기록 ${lr.n}건 평균)`:''}`;
+ if($('bbw')){const w=bbW(o);$('bbw').textContent=`베드를 지나는 물 ${rd(w.bed,0)} g (프리웻 ${rd(w.pw,0)} g 포함)${o.dose?`, 1:${rd(w.bed/o.dose)}`:''}. 바이패스 ${rd(w.by,0)} g. 바이패스와 프리웻은 총 물 대비 %로 계산하고, 물 1 L를 1,000 g으로 봅니다.`}
+ const ag=o.roast?Math.round((new Date(today())-new Date(o.roast))/864e5):null;$('age').textContent=ag!=null&&ag>=0?`로스팅 후 ${ag}일`:''}
+
+/* ---------- editing ---------- */
+function splitPours(o,w){const P=o.pours,s=P.reduce((a,p)=>a+(p.g||0),0);let used=0;P.forEach((p,i)=>{p.g=i<P.length-1?rd(s?(p.g||0)/s*w:w/P.length,0):rd(w-used);used+=p.g})}
+function setK(k,v){const m=S.tab,o=D(),was=ratio(m,o);
+ if(k==='ratio'){if(!v||!ok(v))return;if(m==='bb'){if(ok(o.water))o.dose=rd(o.water/v,0)}else if(ok(o.dose)){const w=rd(o.dose*v,m==='es'?1:0);if(m==='es')o.yield=w;else{o.water=w;splitPours(o,w)}}return}
+ o[k]=v;
+ if(k==='water'&&ok(v)&&v>0){if(m==='ps')splitPours(o,v);if(m==='bb'&&was)o.dose=rd(v/was,0)}}
+app.addEventListener('input',ev=>{const e=ev.target,d=e.dataset,o=D();
+ if(d.k)setK(d.k,d.s?e.value:num(e.value));
+ else if(d.min||d.sec){const k=d.min||d.sec,a=num(app.querySelector(`[data-min=${k}]`).value),b=num(app.querySelector(`[data-sec=${k}]`).value);o[k]=a==null&&b==null?null:(a||0)*60+(b||0)}
+ else if(d.pi){const p=o.pours[d.pi];p[d.pk]=d.pk==='p'?e.value:num(e.value);if(d.pk==='g')o.water=rd(o.pours.reduce((a,x)=>a+(x.g||0),0))}
+ else if(d.tg)TG()[d.tg]=num(e.value);
+ else if(d.gr)S.grinder[S.tab][d.gr]=d.gr==='step'?num(e.value):e.value;
+ else if(d.model)S.model=e.value;else return;
+ save();fill()});
+app.addEventListener('change',ev=>{const e=ev.target,d=e.dataset;
+ if(e.id==='file')return restore(e.files[0]);
+ if(d.k==='bean'){D().bean=e.value.trim();save()}
+ if(d.k==='bean'||d.tg||d.gr||d.model)setTimeout(()=>{const f=document.activeElement,id=f&&f.id;render();if(id)document.getElementById(id)?.focus({preventScroll:true})},0);else fill()});
+app.addEventListener('toggle',e=>{if(e.target.id==='setd')setOpen=e.target.open},true);
+
+let noteT;function say(t,err){note=t;noteErr=!!err;clearTimeout(noteT);const e=document.getElementById('note');if(e){e.textContent=t;e.className=err?'err':'';e.hidden=!t}if(t)noteT=setTimeout(()=>say(''),err?7000:4000)}
+async function copy(t){try{await navigator.clipboard.writeText(t);say('복사했습니다. 단톡방에 붙여 넣으세요.')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const y=document.execCommand('copy');a.remove();say(y?'복사했습니다. 단톡방에 붙여 넣으세요.':'복사하지 못했습니다. 글자를 길게 눌러 복사하세요.',!y)}}
+async function give(blob,n){const f=new File([blob],n,{type:blob.type});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);say('파일을 내려받았습니다.')}
+const strip=l=>{const o={...l};for(const k of ['id','at','m','ok','grinder',...RES])delete o[k];return JSON.parse(JSON.stringify(o))};
+function validLog(l){ // a backup file can come from anywhere, so keep only known fields with the right type
+ if(!l||!M[l.m]||typeof l.id!=='string'||!/^[\w-]{1,40}$/.test(l.id)||!ok(l.at)||typeof l.bean!=='string'||!l.bean||!ok(l.dose)||l.dose<=0)return null;
+ const r={id:l.id,at:l.at,m:l.m,ok:!!l.ok};
+ for(const k of ['temp','dose','grind','water','yield','pre','bar','bypass','prewet','predelay','brew','drip','time','tds','bev','score'])if(ok(l[k]))r[k]=l[k];
+ for(const k of ['bean','roast','name','rinse','grinder','memo'])if(typeof l[k]==='string')r[k]=l[k].slice(0,200);
+ if(l.m==='ps')r.pours=(Array.isArray(l.pours)?l.pours:[]).slice(0,20).map(p=>({p:String(p?.p??'').slice(0,20),g:ok(p?.g)?p.g:null,w:ok(p?.w)?p.w:null}));
+ if(l.m==='ps'&&!r.pours.length)r.pours=[{p:'',g:r.water??null,w:null}];
+ r.taste=(Array.isArray(l.taste)?l.taste:[]).filter(k=>Object.hasOwn(TASTE,k));return r}
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.logs))throw 0;const have=new Set(S.logs.map(l=>l.id)),add=o.logs.map(validLog).filter(l=>l&&!have.has(l.id));
+  add.forEach(l=>{if(l.ok&&S.logs.some(x=>x.ok&&x.m===l.m&&x.bean===l.bean))l.ok=false});
+  S.logs=[...S.logs,...add].sort((a,b)=>a.at-b.at);const y=save();render();say(y?`기록 ${add.length}건을 추가했습니다. 이미 있던 기록은 그대로입니다.`:'저장하지 못했습니다.',!y)}catch(e){render();say('이 앱에서 받은 백업 파일이 아닙니다.',true)}}
+
+const COL={ps:[['레시피 이름','name'],['원두량 g','dose'],['물 g','water']],es:[['원두량 g','dose'],['추출량 g','yield'],['압력 bar','bar'],['프리인퓨전 초','pre']],bb:[['원두량 g','dose'],['총 물 g','water'],['바이패스 %','bypass'],['프리웻 %','prewet'],['프리웻 대기 초','predelay'],['브루 타임 초','brew'],['드립 딜레이 초','drip']]};
+function sheet(m){const H=['날짜','시각','원두','로스팅 날짜','확정','그라인더','분쇄도','온도 °C',...COL[m].map(c=>c[0]),'비율(1:n)',...(m==='ps'?['예비 헹굼','푸어 구성']:[]),'시간 초','TDS %',...(m==='es'?[]:['음료 무게 g']),'수율 %','수율 구분','맛','맛 점수','메모'];
+ return {name:M[m],rows:[H,...S.logs.filter(l=>l.m===m).map(l=>{const d=new Date(l.at),e=ey(m,l),r=ratio(m,l);return [d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),l.bean,l.roast,l.ok?'확정':'',l.grinder,l.grind,l.temp,...COL[m].map(c=>l[c[1]]),r?rd(r,2):'',...(m==='ps'?[l.rinse,l.pours.map(p=>`${p.p} ${p.g??'-'}g${p.w?' 대기 '+p.w+'초':''}`).join(' / ')]:[]),l.time,l.tds,...(m==='es'?[]:[l.bev]),e?rd(e.v,2):'',e?(e.est?'추정':'실측'):'',(l.taste||[]).map(k=>TASTE[k]).join(', '),l.score,l.memo].map(v=>v??'')})]}}
+
+const ACT={
+ tab(d){stopSw();S.tab=d.m;openId=delId=tipId=null;showAll=false;save();render();scrollTo(0,0)},
+ padd(){D().pours.push({p:'나선',g:0,w:0});save();render()},
+ pdel(d){const o=D();o.pours.splice(+d.i,1);o.water=rd(o.pours.reduce((a,x)=>a+(x.g||0),0));save();render()},
+ taste(d,e){const o=D(),a=o.taste||(o.taste=[]),i=a.indexOf(d.t);i<0?a.push(d.t):a.splice(i,1);e.setAttribute('aria-pressed',i<0);save()},
+ score(d,e){const o=D(),n=+d.n;o.score=o.score===n?null:n;e.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===o.score));save()},
+ sw(d,e){if(sw){stopSw();return}const o=D();sw={at:performance.now(),t:setInterval(()=>{o.time=(performance.now()-sw.at)/1000;o.time=S.tab==='es'?rd(o.time):Math.floor(o.time);fill()},100)};e.textContent='정지'},
+ save(){stopSw();const m=S.tab,o=D();o.bean=(o.bean||'').trim();
+  if(!o.bean){document.getElementById('f-bean').focus();return say('원두 이름을 넣어야 기록을 묶어서 비교할 수 있습니다.',true)}
+  if(!(o.dose>0)||!(outOf(m,o)>0))return say(`원두량과 ${m==='es'?'추출량':'물'}을 넣으세요.`,true);
+  const l={...JSON.parse(JSON.stringify(o)),id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),m,ok:false,grinder:S.grinder[m].name||''};
+  S.logs.push(l);const y=save();if(!y){S.logs.pop();return say('저장하지 못했습니다. 저장 공간이나 시크릿 모드를 확인하세요.',true)}
+  RES.forEach(k=>delete o[k]);save();showAll=false;tipId=null;document.activeElement?.blur();render();
+  const a=document.getElementById('adv');if(a)a.scrollIntoView({block:'center'});say('저장했습니다. 다음 잔 제안을 확인하세요.')},
+ apply(){const m=S.tab,l=sameBean(m,D().bean).slice(-1)[0],A=advise(m,l);if(!A.c)return;const keep={};RES.forEach(k=>{if(D()[k]!=null)keep[k]=D()[k]});S.draft[m]={...D0[m](),...strip(l),...A.c,...keep};save();render();say('레시피에 넣었습니다: '+A.t)},
+ open(d){openId=openId===d.id?null:d.id;delId=null;render()},
+ all(){showAll=!showAll;render()},
+ fix(d){const l=S.logs.find(x=>x.id===d.id),v=!l.ok;S.logs.forEach(x=>{if(x.m===l.m&&x.bean===l.bean)x.ok=false});l.ok=v;save();render();say(v?'확정했습니다. 맨 위에 표시됩니다.':'확정을 취소했습니다.')},
+ load(d){const l=S.logs.find(x=>x.id===d.id);S.draft[l.m]={...D0[l.m](),...strip(l)};save();render();say('레시피 칸으로 불러왔습니다.')},
+ copy(d){copy(card(S.logs.find(x=>x.id===d.id)))},
+ del(d){if(delId!==d.id){delId=d.id;return render()}S.logs=S.logs.filter(x=>x.id!==d.id);delId=openId=null;save();render();say('삭제했습니다.')},
+ tip(d){tipId=d.id;document.getElementById('tip').textContent=tipT(S.tab,S.logs.find(l=>l.id===d.id))},
+ copyall(){const a=Object.keys(M).flatMap(m=>S.logs.filter(l=>l.ok&&l.m===m));if(!a.length)return say('확정한 레시피가 없습니다. 기록을 눌러 확정하세요.',true);copy(a.map(card).join('\n\n'))},
+ xlsx(){if(!S.logs.length)return say('아직 기록이 없습니다.',true);give(xlsxBlob(Object.keys(M).map(sheet)),`커피 세팅 기록 ${today()}.xlsx`)},
+ bak(){give(new Blob([JSON.stringify({app:'dialin',v:1,logs:S.logs})],{type:'application/json'}),`커피 세팅 백업 ${today()}.json`)},
+ rst(){document.getElementById('file').click()}};
+function stopSw(){if(!sw)return;clearInterval(sw.t);sw=null;save();const b=document.getElementById('swb');if(b)b.textContent='재기'}
+app.addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(e)ACT[e.dataset.a](e.dataset,e)});
+app.addEventListener('pointerover',ev=>{const e=ev.target.closest('[data-a=tip]');if(e&&ev.pointerType==='mouse')ACT.tip(e.dataset)});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!sw){try{S.logs=JSON.parse(e.newValue).logs;render()}catch(_){}}}); // another tab saved
+
+/* same writer as index.html */
+function xlsxBlob(sheets){ // [{name,rows,w}] rows[0] is the header; numbers stay numbers
+ const te=new TextEncoder(),x=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const col=n=>{let r='';for(n++;n;n=(n-1)/26|0)r=String.fromCharCode(65+(n-1)%26)+r;return r};
+ const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/',D='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const F=[['[Content_Types].xml',`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${D}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${D}styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${D}worksheet+xml"/>`).join('')}</Types>`],
+  ['_rels/.rels',`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`<Relationships xmlns="${P}relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',`<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDEDED"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf fontId="1" fillId="2" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+  ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.rows[0].map((h,c)=>{const n=Math.max(...s.rows.map(r=>[...String(r[c]??'')].reduce((t,z)=>t+(z>'\u00ff'?2:1),0)));return `<col min="${c+1}" max="${c+1}" width="${Math.min(46,Math.max(8,n+2))}" customWidth="1"/>`}).join('')}</cols><sheetData>${s.rows.map((r,j)=>`<row r="${j+1}">${r.map((v,c)=>{const a=col(c)+(j+1);return v===''||v==null?'':typeof v==='number'?`<c r="${a}"><v>${v}</v></c>`:`<c r="${a}" t="inlineStr"${j?'':' s="1"'}><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${col(s.rows[0].length-1)}${s.rows.length}"/></worksheet>`])];
+ const T=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const z of b)c=T[(c^z)&255]^c>>>8;return ~c>>>0};
+ const le=(...v)=>new Uint8Array(v.flatMap(([n,b])=>[...Array(b)].map((_,i)=>n>>>8*i&255)));
+ const out=[],dir=[];let pos=0;
+ F.forEach(([n,t])=>{const nb=te.encode(n),b=te.encode(H+t),h=[[20,2],[0x800,2],[0,2],[0,2],[0x5c21,2],[crc(b),4],[b.length,4],[b.length,4],[nb.length,2],[0,2]];
+  dir.push(le([0x02014b50,4],[20,2],...h,[0,2],[0,2],[0,2],[0,4],[pos,4]),nb);const l=le([0x04034b50,4],...h);out.push(l,nb,b);pos+=l.length+nb.length+b.length});
+ const dl=dir.reduce((a,b)=>a+b.length,0);
+ return new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[F.length,2],[F.length,2],[dl,4],[pos,4],[0,2])],{type:D+'sheet'})}
+render();
+</script>
+</body>
+</html>
