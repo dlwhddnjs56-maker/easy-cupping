@@ -267,10 +267,6 @@ details[open] summary .chev{transform:rotate(90deg)}
 .r-st span{display:block;font-size:13px;color:var(--sec);margin-top:3px;line-height:1.35}
 .r-who{position:sticky;top:var(--tb,0px);z-index:18;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);margin-top:18px;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
 .r-who p{font-size:12px;color:var(--sec);margin:0 16px 6px}
-.r-wl{display:flex;align-items:center;gap:8px;margin:0 16px 6px}.r-wl p{flex:1;margin:0}
-.r-cm{flex:none;border:0;border-radius:99px;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:inherit;font-size:13px;padding:0 12px;min-height:32px;position:relative}
-.r-cm::after{content:'';position:absolute;inset:-6px 0}
-.r-cm[aria-pressed=true]{background:var(--tint);color:#fff;font-weight:600}
 .r-chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
 .r-chips::-webkit-scrollbar{display:none}
 .r-chip{flex:none;border:0;border-radius:99px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;min-height:36px;white-space:nowrap}
@@ -591,7 +587,7 @@ let wOpen={wa:null,wf:null},warn='';
 let nf=null;
 let step=0,posInit=false,fin=false,swipe=null;
 let hOpen=null,hConf=null,hBusy=false,drag=null,noClick=0;
-let cmpU=null,cmpM=false,rSel=null;
+let cmpU=null,rSel=null;
 let rstConf=false,sEdit=null,sDraft=null,sMsg='';
 let syncing=false,syncPend=new Set(),syncT=null,syncMsg='',syncErr=false,syncLoud=false,hiddenAt=0;
 
@@ -615,7 +611,7 @@ function route(){
  confirmDel=false;msg='';warn='';hOpen=null;hConf=null;rstConf=false;sEdit=null;sDraft=null;sMsg='';syncMsg='';syncErr=false;
  {
   jf.link=false;
-  if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab=sessions.find(x=>x.id===id)?.revealed?'res':'eval';sIdx=0;cmpU=null;cmpM=false;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
+  if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab=sessions.find(x=>x.id===id)?.revealed?'res':'eval';sIdx=0;cmpU=null;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
   else if(h==='join'){view='join';sid=null;jf.code=''}
   else if(/^j-\d{6}$/.test(h)){view='join';sid=null;jf.code=h.slice(2);jf.link=true;if(db&&jf.name)setTimeout(doJoin)}
   else if(h==='claim'){view='claim';sid=null;jf.pass=jf.pass||LS.get('hpass')}
@@ -1191,7 +1187,7 @@ const moreA=o=>[(o.nu||[]).length?'다른 컵 '+o.nu.join(', ')+'번':'',o.dt&&(
 const moreC=o=>[...CUPR.map(([k,ko])=>(o[k]||[]).length?ko+' 감점 '+o[k].join(', ')+'번 컵':''),+o.tn?'테인트 '+o.tn+'컵':'',+o.fn?'폴트 '+o.fn+'컵':'',(+o.tn||+o.fn)&&o.dk?CDKN[o.dk]:''].filter(Boolean).join(' · ');
 function whoBar(U){
  const all=!cmpU||!U.some(u=>cmpU.includes(u)),L=[...U].sort((a,b)=>(b===myId)-(a===myId)),V=seen(U);
- return `<div class="r-who"><div class="r-wl"><p>${V.length>1&&!all?`${V.length}명 비교 중. 팀 중앙값은 전체 ${U.length}명 기준입니다.`:all?(cmpM?'비교할 사람을 두 명 이상 누르세요.':'이름을 누르면 그 사람 결과만 나옵니다.'):cmpM?'한 명 더 누르면 비교합니다.':`${whoN(V[0])} 결과를 보는 중입니다.`}</p><button class="r-cm" data-act="cmpm" aria-pressed="${cmpM}">여러 명 비교</button></div><div class="r-chips" role="group" aria-label="비교할 사람"><button class="r-chip" data-act="hiu" data-u="" aria-pressed="${all}">전체</button>${L.map(u=>`<button class="r-chip" data-act="hiu" data-u="${esc(u)}" aria-pressed="${!all&&cmpU.includes(u)}">${u===myId?'나':esc(names[u]||'참가자')}</button>`).join('')}</div></div>`;
+ return `<div class="r-who"><p>${all?'이름을 누르면 그 사람 결과만, 여러 명 누르면 비교가 나옵니다.':V.length===1?`${whoN(V[0])} 결과를 보는 중. 다시 누르면 꺼집니다.`:`${V.length}명 비교 중. 다시 누르면 그 사람이 빠집니다.`}</p><div class="r-chips" role="group" aria-label="비교할 사람"><button class="r-chip" data-act="hiu" data-u="" aria-pressed="${all}">전체</button>${L.map(u=>`<button class="r-chip" data-act="hiu" data-u="${esc(u)}" aria-pressed="${!all&&cmpU.includes(u)}">${u===myId?'나':esc(names[u]||'참가자')}</button>`).join('')}</div></div>`;
 }
 function pickV(P,O,c){ // notes, tastes and mouthfeel of one cup: mine first, then what only others picked
  const n=P.length;if(!n)return '';const mine=P.includes(myId);
@@ -1217,7 +1213,7 @@ const cmpWho=U=>{const me=meIn(U);if(!cmpU)return me?[me]:[];const v=U.filter(u=
 const tmS=W=>`style="grid-template-columns:44px repeat(${W.length},46px)"`;
 const cmpHead=(s,W)=>`<thead><tr><th class="nmc">항목</th>${s.samples.map(x=>`<th class="num">${esc(x.code)}${s.infoShown&&x.info?`<span class="bn">${esc(x.info)}</span>`:''}${W.length?`<span class="tm" ${tmS(W)}><span>팀</span>${W.map(u=>u===myId?'<b>나</b>':`<span class="tn">${esc(names[u]||'참가자')}</span>`).join('')}</span>`:''}</th>`).join('')}</tr></thead>`;
 const cmpCell=(m,get,f,full,W)=>W.length?`<td class="num"><span class="tm" ${tmS(W)}><span>${f(m)}</span>${W.map(u=>{const v=get(u);return typeof v==='number'?`<b style="background:${divBg((v-m)/full*3)}">${f(v)}</b>`:'<b class="na">–</b>'}).join('')}</span></td>`:`<td class="num">${f(m)}</td>`;
-const cmpNote=W=>W.length?`<p class="ft" style="padding-top:0;padding-bottom:10px">첫 숫자는 팀 중앙값, 색칸은 ${W.length===1&&W[0]===myId?'내':'고른 사람의'} 점수입니다. 팀보다 높으면 빨강, 낮으면 파랑이고 차이가 클수록 진합니다. 위에서 여러 명 비교를 켜고 사람을 고르면 여기에도 나란히 붙습니다.</p>`:'';
+const cmpNote=W=>W.length?`<p class="ft" style="padding-top:0;padding-bottom:10px">첫 숫자는 팀 중앙값, 색칸은 ${W.length===1&&W[0]===myId?'내':'고른 사람의'} 점수입니다. 팀보다 높으면 빨강, 낮으면 파랑이고 차이가 클수록 진합니다. 위에서 사람을 여러 명 고르면 여기에도 나란히 붙습니다.</p>`:'';
 function calV(s){
  const U=teamU(s),V=seen(U),hi=meIn(U),SM=s.samples,C=SM.map(x=>x.code),K=ATTR.map(a=>a[0]);
  const rn=u=>names[u]||(u===myId?'나':'참가자');
@@ -1466,11 +1462,10 @@ document.addEventListener('click',async ev=>{
  if(a==='leaf'){const o=cs(),ws=t.dataset.set,id=t.dataset.id,L2=arr(o,ws),i=L2.indexOf(id);
   if(i>=0)L2.splice(i,1);else if(LEAF[id])L2.push(id);
   o[ws==='wa'?'ca':'cf']=derive(L2);queueSave();render();return}
- if(a==='cmpm'){const y=window.scrollY;cmpM=!cmpM;if(!cmpM&&cmpU&&cmpU.length>1){cmpU=null;rSel=null}const sx=document.querySelector('.r-chips')?.scrollLeft||0;render();const rc=document.querySelector('.r-chips');if(rc)rc.scrollLeft=sx;window.scrollTo(0,y);return}
  if(a==='hiu'){const u=t.dataset.u,U=teamU(SESS()),y=window.scrollY;rSel=null;
   if(!u)cmpU=null;
   else{const cur=cmpU?cmpU.filter(x=>U.includes(x)):[];
-   const nx=cur.includes(u)?cur.filter(x=>x!==u):cmpM?[...cur,u]:[u];cmpU=nx.length?nx:null}
+   const nx=cur.includes(u)?cur.filter(x=>x!==u):[...cur,u];cmpU=nx.length?nx:null}
   const sx=document.querySelector('.r-chips')?.scrollLeft||0;render();const rc=document.querySelector('.r-chips');if(rc)rc.scrollLeft=sx;window.scrollTo(0,y);
   const one=document.getElementById('whoone'),wb=document.querySelector('.r-who');if(one){const g=one.getBoundingClientRect().top-wb.offsetHeight-tbH(),b=wb.getBoundingClientRect().top;if(g<0||b>innerHeight*.45)window.scrollTo(0,Math.max(0,one.getBoundingClientRect().top+scrollY-wb.offsetHeight-tbH()))}return} // one person: bring their result into view
  if(a==='rjump'){const el=document.getElementById('cup-'+t.dataset.c);if(el){const w=document.querySelector('.r-who');window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(w?w.offsetHeight:0)-tbH()-12))}return}
