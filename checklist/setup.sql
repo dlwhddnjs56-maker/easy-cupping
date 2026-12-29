@@ -30,6 +30,9 @@ create table if not exists private.chk_tasks (
 );
 create table if not exists private.chk_staff (name text primary key check (char_length(name) between 1 and 12), sort int not null default 0);
 create table if not exists private.chk_holidays (day date primary key, name text not null default '휴무');
+-- 빨간날은 앱이 계산합니다. 여기에는 직접 넣은 휴무일과, 빨간날이지만 영업하는 날(open)만 둡니다.
+alter table private.chk_holidays add column if not exists open boolean not null default false;
+alter table private.chk_holidays add column if not exists made date not null default (now() at time zone 'Asia/Seoul')::date;
 
 -- 체크 기록: 고치거나 지우지 않고 계속 쌓기만 합니다. 마지막 기록이 현재 상태이고, 앞의 기록은 수정 이력이 됩니다.
 create table if not exists private.chk_events (
@@ -156,7 +159,7 @@ begin
     r := r || jsonb_build_object('cfg', jsonb_build_object(
       'tasks', (select coalesce(jsonb_agg(t.data || jsonb_build_object('id', t.id, 'sort', t.sort) order by t.sort, t.id), '[]') from private.chk_tasks t),
       'staff', (select coalesce(jsonb_agg(s.name order by s.sort, s.name), '[]') from private.chk_staff s),
-      'off',   (select coalesce(jsonb_agg(jsonb_build_array(h.day, h.name) order by h.day), '[]') from private.chk_holidays h)));
+      'off',   (select coalesce(jsonb_agg(jsonb_build_array(h.day, h.name, h.open, h.made) order by h.day), '[]') from private.chk_holidays h)));
   end if;
   return r;
 end $$;
@@ -244,8 +247,8 @@ begin
     insert into private.chk_staff (name, sort)
       select left(trim(n), 12), min(o) from jsonb_array_elements_text(p_row) with ordinality q(n, o) where trim(n) <> '' group by 1;
   elsif p_kind = 'off' then
-    insert into private.chk_holidays (day, name) values ((p_row->>'day')::date, left(coalesce(nullif(trim(p_row->>'name'), ''), '휴무'), 20))
-    on conflict (day) do update set name = excluded.name;
+    insert into private.chk_holidays (day, name, open) values ((p_row->>'day')::date, left(coalesce(nullif(trim(p_row->>'name'), ''), '휴무'), 20), coalesce((p_row->>'open')::boolean, false))
+    on conflict (day) do update set name = excluded.name, open = excluded.open;
   elsif p_kind = 'off_del' then delete from private.chk_holidays where day = (p_row->>'day')::date;
   elsif p_kind in ('pass_store', 'pass_manager') then
     if char_length(coalesce(p_row->>'new', '')) < (case when p_kind = 'pass_store' then 6 else 4 end) then return '{"error":"short"}'; end if;
