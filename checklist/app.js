@@ -108,7 +108,7 @@ const HAVE=new Set();let loading='';
 const ready=(kind,from,to)=>{const k=kind+from+to,edge=plus(TODAY,-(kind==='d'?KEEP_D:KEEP_W));if(from>=edge||to<S.start&&kind==='d'||HAVE.has(k))return true;
  if(loading!==k){loading=k;pullRange(kind,from,to).then(e=>{if(e){loading='x'+k;failed=k}else{HAVE.add(k);loading=''}redraw()})}return false};
 let failed='';
-const save=async(kind,row)=>{const r=await rpc('chk_save',{p_token:S.token,p_kind:kind,p_row:row});if(!r||r.error){toast(MSG[r?.error]||MSG.server);if(r?.error==='manager'){mgr=0;edit=false;redraw()}return false}if(r.mgr)setMgr(r.mgr);await sync();return true};
+const save=async(kind,row)=>{const r=await rpc('chk_save',{p_token:S.token,p_kind:kind,p_row:row});if(!r||r.error){toast((MSG[r?.error]||MSG.server)+(r?.msg?` (${r.msg})`:''));if(r?.error==='manager'){mgr=0;edit=false;redraw()}return false}if(r.mgr)setMgr(r.mgr);await sync();return true};
 const leave=()=>{S.token='';keep();join('이 기기의 등록이 풀렸습니다. 매장 비밀번호를 다시 입력해 주세요')};
 
 /* ---------- 화면 ---------- */

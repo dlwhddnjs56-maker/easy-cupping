@@ -66,6 +66,7 @@ revoke all on private.chk_meta, private.chk_devices, private.chk_attempts, priva
   private.chk_staff, private.chk_holidays, private.chk_events from public, anon, authenticated;
 
 -- ===== 2. 안에서만 쓰는 함수 =====
+-- Supabase는 앱에서 온 요청의 WHERE 없는 UPDATE/DELETE를 거절하므로 한 줄짜리 표에도 조건을 붙입니다.
 create or replace function private.chk_hash(p text) returns text
 language sql immutable set search_path = '' as $$
   select encode(extensions.digest(coalesce(p, ''), 'sha256'), 'hex');
@@ -76,10 +77,10 @@ begin
   if p_new is null or p_new like '여기에%' then raise exception '비밀번호를 정해서 적어 주세요'; end if;
   if p_which = 'store' then
     if char_length(p_new) < 6 then raise exception '매장 비밀번호는 6자 이상이어야 합니다'; end if;
-    update private.chk_meta set store_pass = extensions.crypt(p_new, extensions.gen_salt('bf'));
+    update private.chk_meta set store_pass = extensions.crypt(p_new, extensions.gen_salt('bf')) where one;
   elsif p_which = 'manager' then
     if char_length(p_new) < 4 then raise exception '매니저 비밀번호는 4자 이상이어야 합니다'; end if;
-    update private.chk_meta set manager_pass = extensions.crypt(p_new, extensions.gen_salt('bf'));
+    update private.chk_meta set manager_pass = extensions.crypt(p_new, extensions.gen_salt('bf')) where one;
   else raise exception 'which';
   end if;
 end $$;
@@ -256,7 +257,7 @@ begin
     if p_kind = 'pass_store' then delete from private.chk_devices where hash <> d.hash; end if;  -- 다른 기기는 새 비밀번호로 다시 등록
   else return '{"error":"bad"}';
   end if;
-  update private.chk_meta set ver = ver + 1 returning ver into v;
+  update private.chk_meta set ver = ver + 1 where one returning ver into v;
   if is_mgr then update private.chk_devices set manager_until = u where hash = d.hash; end if;
   return jsonb_build_object('ver', v, 'mgr', case when is_mgr then (extract(epoch from u) * 1000)::bigint else 0 end);
 end $$;
