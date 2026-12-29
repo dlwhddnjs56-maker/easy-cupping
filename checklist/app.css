@@ -140,7 +140,9 @@ input[type=password],input[type=month]{height:48px;border:1px solid var(--ink);b
 .set .btn{margin-bottom:0}
 .gap{margin-bottom:28px}
 #toast button{padding:0 8px}
-body.solo{display:block}
+[hidden]{display:none!important}
+body.solo{display:block;overflow:auto}
+.solo .join{min-height:100%}
 .tip{padding:10px 22px;border-bottom:1px solid var(--line);color:var(--sub)}
 .row.mv{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;background:#fff}
 .week .row.mv{gap:8px}
