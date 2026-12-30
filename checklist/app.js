@@ -64,6 +64,7 @@ const items=(tab,k)=>{const r=[];if(closed(k))return r;const ds=dues(k);if(tab==
    if(raw.ended&&raw.ended<=k&&!(c&&c.day===k))continue;
    if(raw.once===k||(raw.once<k&&k<=TODAY&&(!c||c.day>=k)))r.push({t,due:raw.once,r:c&&c.day<=k?c:null});continue}
   for(const d of ds){const t=def(raw,d);if(!bs.includes(t.b)||t.once||!alive(raw,d)||(!occurs(t,d)&&!rec(raw,d))||(d!==k&&eff(t,d)!==k))continue;r.push({t,due:d,r:rec(raw,d)})}}
+ r.sort((a,b)=>a.t.sort-b.t.sort);
  return tab==='week'?[...r.filter(i=>i.due===k),...r.filter(i=>i.due!==k)]:r};
 /* 밀린 주간 청소: 다음 차례가 오기 전까지 따라다닙니다 */
 const overdue=()=>{const r=[],nowIds=new Set(items('week',TODAY).map(i=>i.t.id));for(const raw of S.cfg.tasks){if(raw.ended)continue;let hit=null;
@@ -118,8 +119,7 @@ const tick0='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 19 L15 29 L
 const byline=(r,due)=>{const d=dayOf(r.at),when=r.src==='paper'?'종이 기록':r.day!==d?`${md(d)} 입력`:timeOf(r.at);return`<span class="by">${r.act==='na'?'해당 없음':esc(r.names.join(', '))} <small>${r.act==='na'?esc(r.names.join(', '))+' ':''}${r.day!==due&&r.kind!=='d'?`${md(r.day)} ${DN[dow(r.day)]} `:''}${when}</small></span>`};
 const row=(i,wk,late)=>{const{r,t,due}=i,at=wk||day,tag=t.once?(t.once<day?`<span class="tag">${md(t.once)}부터</span>`:''):late?`<span class="tag red">${md(i.on)} ${DN[dow(i.on)]}요일 못 한 것</span>`:due!==at?`<span class="tag">${DN[dow(due)]}요일분</span>`:'';
  const by=r?byline(r,due===at?at:due):'',txt=`<span class="t"><span>${esc(t.t)} ${tag}${t.monthly?' <span class="tag">월 1회</span>':''}</span>${t.n?`<small class="${t.warn?'w':''}">${esc(t.n)}</small>`:''}${wk?by:''}`;
- if(edit&&wk)return`<button class="row mv" data-mv data-a="edit" data-i="${t.id}" data-due="${due}"><span class="grip" aria-hidden="true"></span>${txt}</span></button>`;
- if(edit&&!late)return`<div class="row">${txt}${wk?'':'</span>'}<span class="ed"><button class="btn quiet" data-a="up" data-i="${t.id}" aria-label="위로">↑</button><button class="btn quiet" data-a="down" data-i="${t.id}" aria-label="아래로">↓</button><button class="btn" data-a="edit" data-i="${t.id}">수정</button></span>${wk?'</span>':''}</div>`;
+ if(edit&&!late)return`<button class="row mv" data-mv data-a="edit" data-i="${t.id}" data-due="${due}"><span class="grip" aria-hidden="true"></span>${txt}</span>${wk?'':by}</button>`;
  return`<button class="row ${r?r.act==='na'?'done na':'done':''}" role="checkbox" aria-checked="${!!r}" data-a="chk" data-i="${t.id}" data-due="${due}"><span class="box">${r?r.act==='na'?'<b>-</b>':tick0:''}</span>${txt}</span>${wk?'':by}</button>`};
 const offName=k=>isOff(k)?isOff(k)[1]+' 휴무':'주말';
 const waitMsg=()=>`<p class="empty">${loading[0]==='x'?'지난 기록은 인터넷에 연결되면 볼 수 있습니다.':'기록을 불러오는 중입니다.'}</p>`;
@@ -131,7 +131,7 @@ const draw=()=>{if(!S.token)return;drawNav();
  let b='';if(isMgr())b+=`<div class="mgr"><span>매니저 모드 (${timeOf(mgr)}까지)</span><button data-a="mgroff">끄기</button></div>`;
  if(tab!=='set'&&!edit)b+=`<div class="who"><span>${who?'체크하는 사람':'본인을 먼저 고르면 한 번에 체크됩니다'}</span>${S.cfg.staff.map(n=>`<button data-a="who" data-i="${esc(n)}" aria-pressed="${who===n}">${esc(n)}</button>`).join('')}</div>`;
  if(!wk&&tab!=='set'){const f=[...new Set(items(tab,day).filter(i=>!i.t.once&&i.due!==day).map(i=>i.due))].filter(isOff);if(f.length)b+=`<p class="note">${f.map(d=>`${md(d)}(${DN[dow(d)]}) ${esc(isOff(d)[1])}`).join(', ')} 휴무라서 그날 업무 일부를 ${day===TODAY?'오늘':'이날'} 합니다.</p>`}
- if(wk&&edit)b+='<p class="tip">끌면 다른 요일이나 순서로 옮기고, 누르면 내용을 고칩니다. 옮긴 요일은 매주 적용됩니다.</p>';
+ if(edit&&tab!=='set')b+=`<p class="tip">${wk?'끌면 다른 요일이나 순서로 옮기고, 누르면 내용을 고칩니다. 옮긴 요일은 매주 적용됩니다.':tab==='etc'?'끌면 순서를 바꾸고, 누르면 내용을 고칩니다.':'끌면 다른 시간대나 순서로 옮기고, 누르면 내용을 고칩니다. 다른 탭으로 보내려면 눌러서 "넣을 곳"을 바꾸세요.'}</p>`;
  $('bar').innerHTML=b;
  $('list').innerHTML=tab==='set'?setup():wk?(view==='week'?week(m):month(m)):list()};
 /* 입력 중이거나 창이 열려 있으면 화면을 갈아엎지 않습니다 */
@@ -142,16 +142,16 @@ const list=()=>{
  if(day<S.start)return'<p class="empty">앱을 쓰기 전 날짜입니다.</p>';
  if(!ready('d',day,day))return waitMsg();
  const it=items(tab,day),add=b=>edit?`<div class="add" style="grid-column:1/-1;padding:10px 14px"><button class="btn" data-a="new" data-i="${b}">업무 추가</button></div>`:'';
- if(tab==='etc'){const v=it.filter(i=>!only||!i.r);return`<div class="rows" style="border:0">${v.map(i=>row(i)).join('')}</div>${v.length?'':'<p class="empty">남은 기타 업무가 없습니다.</p>'}${day>=TODAY?'<div class="add"><button class="btn main" data-a="new" data-i="e1">업무 추가</button></div>':''}`}
+ if(tab==='etc'){const v=it.filter(i=>!only||!i.r);return`<div class="rows" style="border:0" data-b="e1">${v.map(i=>row(i)).join('')}</div>${v.length?'':'<p class="empty">남은 기타 업무가 없습니다.</p>'}${day>=TODAY?'<div class="add"><button class="btn main" data-a="new" data-i="e1">업무 추가</button></div>':''}`}
  return BL[tab].map(b=>{
   const all=it.filter(i=>i.t.b===b[0]),v=all.filter(i=>!only||edit||!i.r);let left=all.filter(i=>!i.r).length,sp='';
-  if(b[0]==='c3'){const w=items('week',day),d=w.filter(i=>i.r).length,o=day===TODAY?overdue().filter(i=>!only||!i.r):[],ol=o.filter(i=>!i.r).length;left+=w.length-d+ol;
+  if(b[0]==='c3'){const w=items('week',day),d=w.filter(i=>i.r).length,o=day===TODAY&&!edit?overdue().filter(i=>!only||!i.r):[],ol=o.filter(i=>!i.r).length;left+=w.length-d+ol;
    if(o.length)sp+=`<div class="role">밀린 주간 청소. 지금 하면 오늘 한 것으로 기록됩니다.</div>`+o.map(i=>row(i,null,true)).join('');
    if(w.length&&(!only||w.length>d))sp+=`<button class="row" style="grid-column:1/-1" data-a="tab" data-i="week"><span class="t"><span>오늘의 주간 청소 ${w.length}개 중 ${d}개 완료</span><small>${w.filter(i=>!i.r).map(i=>esc(i.t.t)).join(' / ')||'모두 끝났습니다'}</small></span><span class="btn">주간 탭 열기</span></button>`}
   if(!v.length&&!sp&&!edit)return'';
   let role='';const rows=v.map(i=>{const x=i.t.role&&i.t.role!==role?`<div class="role">${esc(i.t.role)}</div>`:'';role=i.t.role||'';return x+row(i)}).join('');
   const cur=day===TODAY&&now()>=b[2]&&now()<b[3],late=day===TODAY&&b[3]<=now()&&left;
-  return`<section class="blk ${cur?'now':''}" ${cur?'id="cur"':''}><h2>${b[1]}<small class="${late?'late':''}">${left?left+'개 남음':'완료'}</small></h2><div class="rows">${sp}${rows}${b[0]==='o1'&&!only?'<div class="meet">8:00 안전미팅</div>':''}${b[0]==='c3'?'':add(b[0])}</div></section>`}).join('')||'<p class="empty">남은 업무가 없습니다.</p>'};
+  return`<section class="blk ${cur?'now':''}" ${cur?'id="cur"':''} ${b[0]==='c3'?'':`data-b="${b[0]}"`}><h2>${b[1]}<small class="${late?'late':''}">${left?left+'개 남음':'완료'}</small></h2><div class="rows">${sp}${rows}${b[0]==='o1'&&!only?'<div class="meet">8:00 안전미팅</div>':''}${b[0]==='c3'?'':add(b[0])}</div></section>`}).join('')||'<p class="empty">남은 업무가 없습니다.</p>'};
 const week=m=>{if(!S.cfg.tasks.length||!ready('w',m,plus(m,6)))return waitMsg();
  const o=!edit&&m===mon(TODAY)?overdue().filter(i=>i.due<m):[];
  return(o.length?`<div class="over"><div class="role">지난주에 못 한 청소</div><div class="rows" style="border:0">${o.map(i=>row(i,null,true)).join('')}</div></div>`:'')+`<div class="week" ${o.length?'style="min-height:0"':''}>${[0,1,2,3,4].map(n=>{const k=plus(m,n),f=isOff(k),it=items('week',k);
@@ -203,7 +203,7 @@ const form=()=>{const w=F.b==='w',m=isMgr();$('dlg').innerHTML=`<form class="dlg
 ${F.days?`<div class="days"><button type="button" class="btn quiet" data-a="ftog" data-i="monthly" aria-pressed="${!!F.monthly}">매월 첫 주에만</button>${w?`<button type="button" class="btn quiet" data-a="ftog" data-i="spread" aria-pressed="${!!F.spread}">휴무면 같은 주 다른 날에</button>`:''}<button type="button" class="btn quiet" data-a="ftog" data-i="pull" aria-pressed="${!!F.pull}">휴무면 전 영업일에</button></div>`:''}`:'<p>하루짜리 업무로 추가됩니다. 못 끝내면 다음 날로 넘어갑니다. 반복 업무는 매니저 모드에서 추가합니다.</p>')+`
 <p class="err" id="fe"></p><div class="acts">${F.id?'<button type="button" class="btn del" data-a="tdel">삭제</button>':''}<span class="sp"></span><button type="button" class="btn quiet" data-a="x">닫기</button><button class="btn main">저장</button></div></form>`;open()};
 const grab=()=>{F.t=$('ft').value;F.n=$('fn').value;if($('fb'))F.b=$('fb').value};
-const FIELDS=['b','role','t','n','warn','days','once','monthly','pull','spread','two'];
+const FIELDS=['b','role','t','n','warn','days','once','monthly','pull','spread','two','sort'];
 /* 내용이 바뀌면 from 날짜부터만 적용하고, 그 전 내용은 hist 에 남겨 지난 기록이 바뀌지 않게 합니다 */
 const since=(raw,from,patch)=>{const pick=o=>Object.fromEntries(FIELDS.map(f=>[f,o[f]??null])),seg=[...(raw.hist||[]).map(h=>({until:h.until,v:pick({...raw,...h.v})})),{until:'9999-12-31',v:pick(raw)}],i=seg.findIndex(s=>s.until>=from);
  if(from>(raw.created||'')&&(!i||seg[i-1].until<plus(from,-1)))seg.splice(i,0,{until:plus(from,-1),v:{...seg[i].v}});
@@ -211,9 +211,19 @@ const since=(raw,from,patch)=>{const pick=o=>Object.fromEntries(FIELDS.map(f=>[f
  const keepS=seg.filter((s,j)=>!seg[j+1]||JSON.stringify(s.v)!==JSON.stringify(seg[j+1].v)),last=keepS.pop();return{...raw,...last.v,hist:keepS}};
 const commit=(old,neu)=>since(old,TODAY,Object.fromEntries(FIELDS.filter(f=>JSON.stringify(old[f]??null)!==JSON.stringify(neu[f]??null)).map(f=>[f,neu[f]??null])));
 
-/* ---------- 주간 청소 끌어서 옮기기 (편집 상태에서만) ---------- */
+/* ---------- 끌어서 옮기기 (편집 상태에서만) ---------- */
 const local=x=>{S.cfg.tasks=S.cfg.tasks.map(t=>t.id===x.id?x:t).sort((a,b)=>a.sort-b.sort||(a.id<b.id?-1:1));PL={};redraw()};
-const moveTo=async(id,due,k,before)=>{
+/* ref 업무의 바로 앞이나 뒤에 오도록 하는 순서 값 */
+const sortBy=(raw,ref,after)=>{const L=S.cfg.tasks.filter(t=>t.id!==raw.id),i=L.findIndex(t=>t.id===ref);if(i<0)return raw.sort;const p=L[after?i:i-1],q=L[after?i+1:i];return p&&q?(+p.sort+ +q.sort)/2:p?+p.sort+10:+q.sort-10};
+const beside=(ids,id,ref,after)=>ids.includes(id)&&ids.indexOf(id)===ids.indexOf(ref)+(after?1:-1);
+const store=async(raw,x,msg)=>{local(x);if(await save('tasks',[x]))toast(msg,['되돌리기',async()=>{local(raw);await save('tasks',[raw])}]);else local(raw)};
+/* 일일 탭: 시간대(b)와 순서를 바꿉니다. 맡는 사람 구분(role)은 놓은 자리의 옆 업무를 따라갑니다 */
+const moveIn=async(id,b,ref,after)=>{
+ const raw=task(id);if(!raw)return;const t=def(raw,day),n=ref&&def(task(ref),day),role=n?n.role||'':t.b===b?t.role||'':'';
+ if(!ref&&t.b===b)return;if(t.b===b&&role===(t.role||'')&&beside(items(tab,day).filter(i=>i.t.b===b).map(i=>i.t.id),id,ref,after))return;
+ const x=since(raw,TODAY,{b,role,sort:ref?sortBy(raw,ref,after):raw.sort});
+ await store(raw,x,t.b!==b?`${blockOf(b)[1][1]}로 옮겼습니다`:role!==(t.role||'')&&role?`${role} 업무로 옮겼습니다`:'순서를 바꿨습니다')};
+const moveTo=async(id,due,k,ref,after)=>{
  const raw=task(id);if(!raw)return;const t=def(raw,due),cur=eff(t,due),temp=cur!==due;let x={...raw},msg='순서를 바꿨습니다',later=false;
  if(closed(k))return toast('휴무일로는 옮길 수 없습니다');
  if(k!==cur){const done=rec(raw,due);
@@ -223,34 +233,37 @@ const moveTo=async(id,due,k,before)=>{
    later=!!done||k<TODAY;x=since(raw,later?plus(mon(k),7):due<k?due:k,{days:t.days.map(d=>d===a?b:d).sort()});
    msg=`${later?(done?'이번 주는 이미 끝내서 ':'지난 요일이라 ')+'다음 주부터 ':''}${t.monthly?'매월 첫':'매주'} ${DN[b]}요일에 합니다`}}
  else if(temp)return;
- if(!temp&&!later){const L=items('week',k).filter(i=>i.due===k&&i.t.id!==id).map(i=>task(i.t.id));let n=L.findIndex(t=>t.id===before);if(n<0)n=L.length;const p=L[n-1],q=L[n];
-  if(k===cur&&(!p||p.sort<raw.sort)&&(!q||raw.sort<q.sort))return;
-  if(p&&q)x.sort=(+p.sort+ +q.sort)/2;else if(p)x.sort=Math.max(+p.sort+1,k===cur?0:+raw.sort);else if(q)x.sort=Math.min(+q.sort-1,k===cur?1e9:+raw.sort)}
- local(x);if(await save('tasks',[x]))toast(msg,['되돌리기',async()=>{local(raw);await save('tasks',[raw])}]);else local(raw)};
+ if(!temp&&!later){if(k===cur&&(!ref||beside(items('week',k).filter(i=>i.due===k).map(i=>i.t.id),id,ref,after)))return;if(ref)x=since(x,k===cur||k<due?k:due,{sort:sortBy(raw,ref,after)})}
+ await store(raw,x,msg)};
 let G=null,dropAt=0;
-const dragEnd=()=>{if(!G)return;clearTimeout(G.t);cancelAnimationFrame(G.f);G.ghost?.remove();G.line?.remove();G.el.classList.remove('lift');document.querySelectorAll('.week .to').forEach(e=>e.classList.remove('to'));const g=G;G=null;return g};
-const dragOn=()=>{if(!G||!G.el.isConnected)return dragEnd();clearTimeout(G.t);const r=G.el.getBoundingClientRect(),c=G.ghost=G.el.cloneNode(true);c.classList.add('ghost');c.style.width=r.width+'px';c.style.left=r.left+'px';c.style.top=r.top+'px';$('list').append(c);G.el.classList.add('lift');G.line=document.createElement('div');G.line.className='drop';G.on=true;G.sx=G.px;G.sy=G.py;
+const dragEnd=()=>{if(!G)return;clearTimeout(G.t);cancelAnimationFrame(G.f);G.ghost?.remove();G.line?.remove();G.el.classList.remove('lift');document.querySelectorAll('#list .to').forEach(e=>e.classList.remove('to'));const g=G;G=null;return g};
+const dragOn=()=>{if(!G||!G.el.isConnected)return dragEnd();clearTimeout(G.t);const r=G.el.getBoundingClientRect(),c=G.ghost=G.el.cloneNode(true);c.classList.add('ghost');c.style.width=r.width+'px';c.style.left=r.left+'px';c.style.top=r.top+'px';$('list').append(c);G.el.classList.add('lift');G.line=document.createElement('div');G.line.className='drop';G.line.hidden=true;$('list').append(G.line);G.on=true;G.sx=G.px;G.sy=G.py;
  const loop=()=>{if(!G?.on)return;const l=$('list'),b=l.getBoundingClientRect(),v=G.py<b.top+70?-9:G.py>b.bottom-70?9:0;if(v){l.scrollTop+=v;dragAt()}G.f=requestAnimationFrame(loop)};dragAt();loop()};
-const dragAt=()=>{G.ghost.style.transform=`translate(${G.px-G.sx}px,${G.py-G.sy}px)`;const s=document.elementFromPoint(G.px,G.py)?.closest('.week section');document.querySelectorAll('.week .to').forEach(e=>e!==s&&e.classList.remove('to'));G.k=null;
- if(!s||s.classList.contains('off')){G.line.remove();return}s.classList.add('to');G.k=s.dataset.k;const rows=[...s.querySelectorAll('.row[data-mv]')].filter(e=>e!==G.el),n=rows.find(e=>{const r=e.getBoundingClientRect();return G.py<r.top+r.height/2});G.before=n?.dataset.i||null;
- if(n)n.before(G.line);else{const l=rows.at(-1);l?l.after(G.line):s.querySelector('h2').after(G.line)}};
-document.addEventListener('pointerdown',e=>{touch=Date.now();if(G||!edit||tab!=='week'||view!=='week'||e.button||!e.isPrimary)return;const el=e.target.closest('.row[data-mv]');if(!el)return;
+const dragAt=()=>{G.ghost.style.transform=`translate(${G.px-G.sx}px,${G.py-G.sy}px)`;const wk=tab==='week',s=document.elementFromPoint(G.px,G.py)?.closest(wk?'.week section':'#list [data-b]');
+ document.querySelectorAll('#list .to').forEach(e=>e!==s&&e.classList.remove('to'));G.k=G.ref=null;G.line.hidden=true;if(!s||s.classList.contains('off'))return;
+ s.classList.add('to');G.k=wk?s.dataset.k:s.dataset.b;
+ /* 가장 가까운 업무를 찾아 그 앞이나 뒤에 놓습니다. 두 줄 배치면 왼쪽/오른쪽, 한 줄이면 위/아래 */
+ let n=null,far=1e9;for(const e of s.querySelectorAll('.row[data-mv]')){if(e===G.el||(wk&&e.dataset.due!==G.k))continue;const r=e.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-G.px,0,G.px-r.right),Math.max(r.top-G.py,0,G.py-r.bottom));if(d<far){far=d;n=[e,r]}}
+ if(!n)return;const[e,r]=n,two=!wk&&getComputedStyle(e.parentElement).gridTemplateColumns.split(' ').length>1;
+ G.ref=e.dataset.i;G.after=two?G.py>r.bottom||(G.py>=r.top&&G.px>r.left+r.width/2):G.py>r.top+r.height/2;
+ const l=$('list').getBoundingClientRect(),b=two?[G.after?r.right-4:r.left,r.top,4,r.height]:[r.left,(G.after?r.bottom:r.top)-2,r.width,4],top=Math.max(b[1],l.top),h=Math.min(b[1]+b[3],l.bottom)-top;
+ if(h>0){G.line.hidden=false;G.line.style.cssText=`left:${b[0]}px;top:${top}px;width:${b[2]}px;height:${h}px`}};
+document.addEventListener('pointerdown',e=>{touch=Date.now();if(G||!edit||(tab==='week'&&view!=='week')||e.button||!e.isPrimary)return;const el=e.target.closest('.row[data-mv]');if(!el)return;
  const free=e.pointerType==='mouse'||!!e.target.closest('.grip');G={el,id:el.dataset.i,due:el.dataset.due,pid:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,free};if(!free)G.t=setTimeout(dragOn,300);else e.preventDefault()});
 document.addEventListener('pointermove',e=>{if(!G||e.pointerId!==G.pid)return;touch=Date.now();G.px=e.clientX;G.py=e.clientY;if(G.on)return dragAt();if(Math.hypot(G.px-G.x,G.py-G.y)>8)G.free?dragOn():dragEnd()});
-document.addEventListener('pointerup',e=>{if(!G||e.pointerId!==G.pid)return;const g=dragEnd();if(g?.on)dropAt=Date.now();if(g.on&&g.k)moveTo(g.id,g.due,g.k,g.before);else if(g.on)redraw()});
+document.addEventListener('pointerup',e=>{if(!G||e.pointerId!==G.pid)return;const g=dragEnd();if(g?.on)dropAt=Date.now();if(g.on&&g.k)tab==='week'?moveTo(g.id,g.due,g.k,g.ref,g.after):moveIn(g.id,g.k,g.ref,g.after);else if(g.on)redraw()});
 document.addEventListener('pointercancel',()=>dragEnd());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dragEnd()});
 document.addEventListener('touchmove',e=>{if(G?.on)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(G)e.preventDefault()});
-const shift=async(i,d)=>{const vis=tab==='week'?S.cfg.tasks.filter(x=>x.b==='w'&&x.days?.[0]===task(i).days?.[0]&&!x.ended).map(x=>x.id):items(tab,day).map(x=>x.t.id),a=S.cfg.tasks.findIndex(t=>t.id===i),t=S.cfg.tasks[a];let b=a+d;
- while(S.cfg.tasks[b]&&!(S.cfg.tasks[b].b===t.b&&vis.includes(S.cfg.tasks[b].id)))b+=d;const o=S.cfg.tasks[b];if(!o)return;
- await save('tasks',[{...t,sort:o.sort,role:o.role||''},{...o,sort:t.sort}])};
+/* 휴무일에 편집하면 다음 영업일 목록을 보여 줍니다 */
+const editDay=()=>{if(edit&&tab!=='week')for(let g=0;closed(day)&&g<20;g++)day=plus(day,1)};
 
 const A={
-tab:i=>{if((tab==='week'&&i!=='week')||(i!=='week'&&closed(day)))day=TODAY;tab=i;edit=false;draw();$('list').scrollTop=0;jump()},
-mv:i=>{const n=+i;if(tab==='week')day=view==='week'?plus(day,7*n):plus(mon(day),n>0?35:-28);else{let g=0;do day=plus(day,n);while(closed(day)&&++g<20)}if(tab!=='week'||view!=='week'||mon(day)<mon(TODAY))edit=false;draw()},
-today:()=>{day=TODAY;draw();jump()},view:()=>{view=view==='week'?'month':'week';edit=false;draw()},only:()=>{only=!only;draw()},
-mode:()=>{if(edit){edit=false;return draw()}needMgr(()=>{edit=true;view='week';if(day<TODAY)day=TODAY;shut();draw()},'업무 편집은 매니저만 할 수 있습니다.')},
+tab:i=>{if((tab==='week'&&i!=='week')||(i!=='week'&&closed(day)))day=TODAY;tab=i;if(edit){if(i==='week')view='week';editDay()}draw();$('list').scrollTop=0;jump()},
+mv:i=>{const n=+i;if(tab==='week')day=view==='week'?plus(day,7*n):plus(mon(day),n>0?35:-28);else{let g=0;do day=plus(day,n);while(closed(day)&&++g<20)}if(tab==='week'?view!=='week'||mon(day)<mon(TODAY):day<TODAY)edit=false;draw()},
+today:()=>{day=TODAY;editDay();draw();jump()},view:()=>{view=view==='week'?'month':'week';edit=false;draw()},only:()=>{only=!only;draw()},
+mode:()=>{if(edit){edit=false;return draw()}needMgr(()=>{edit=true;view='week';if(day<TODAY)day=TODAY;editDay();shut();draw()},'업무 편집은 매니저만 할 수 있습니다.')},
 mgroff:()=>{mgr=0;edit=false;draw();rpc('chk_manager',{p_token:S.token,p_pass:null})},
 who:i=>{who=who===i?null:i;whoT=Date.now();redraw()},
 chk:(i,el)=>{const raw=task(i),due=el.dataset.due,t=def(raw,due),r=rec(raw,due),k=kindOf(t);
@@ -270,7 +283,6 @@ new:(i,el)=>{const dd=el.dataset.d;F={t:'',n:'',b:i,days:dd?[+dd]:null,once:i===
 ftog:i=>{grab();F[i]=!F[i];if(F[i]&&i==='pull')F.spread=false;if(F[i]&&i==='spread')F.pull=false;form()},frep:i=>{grab();F.days=null;F.monthly=false;F.once=i==='once'?(day>TODAY?day:TODAY):null;form()},
 fday:i=>{grab();F.once=null;const s=new Set(F.days||[]);s.has(+i)?s.delete(+i):s.add(+i);F.days=s.size?[...s].sort():null;if(!F.days)F.monthly=false;form()},
 tdel:async()=>{const t=task(F.id);shut();if(await save('tasks',[{...t,ended:TODAY}]))toast('오늘부터 목록에서 뺐습니다. 지난 기록은 남습니다.',['되돌리기',()=>{const{ended,...x}=t;save('tasks',[x])}])},
-up:i=>shift(i,-1),down:i=>shift(i,1),
 sdel:i=>needMgr(async()=>{shut();const n=S.cfg.staff[+i];if(who===n)who=null;if(await save('staff',S.cfg.staff.filter(x=>x!==n)))toast(`${n} 이름을 뺐습니다`)}),
 odel:i=>needMgr(async()=>{shut();const o=S.cfg.off.find(o=>o[0]===i);if(await save('off_del',{day:i}))toast(o?.[2]?'다시 휴무로 바꿨습니다':'휴무일을 뺐습니다')}),
 oopen:i=>needMgr(async()=>{shut();if(await save('off',{day:i,name:redDays(+i.slice(0,4)).get(i),open:true}))toast(`${md(i)}은 영업일로 바꿨습니다`)}),
@@ -285,7 +297,7 @@ staff:()=>{const n=$('sname').value.trim();if(!n)return;if(S.cfg.staff.includes(
 off:()=>{const k=$('odate').value,n=$('oname').value.trim();if(!k)return toast('날짜를 골라 주세요');needMgr(async()=>{shut();if(await save('off',{day:k,name:n})){draw();toast('휴무일을 넣었습니다')}})},
 task:async()=>{grab();const f=F;f.t=f.t.trim();f.n=(f.n||'').trim();if(!f.t){$('fe').textContent='업무 이름을 적어 주세요';return}
  if(f.b==='w'){f.once=null;if(!f.days)f.days=[dow(day)%6?dow(day):1]}if(!f.days){f.monthly=false;if(!f.once)f.pull=false}
- const old=f.id&&task(f.id);let x;if(old)x=commit(old,{...old,...f});else{const same=S.cfg.tasks.filter(t=>t.b===f.b),l=same.at(-1);x={...f,id:'n'+uuid().slice(0,13),created:TODAY,role:l?.role||'',sort:(S.cfg.tasks.at(-1)?.sort||0)+10}}
+ const old=f.id&&task(f.id);let x;const l=S.cfg.tasks.filter(t=>t.b===f.b&&t.id!==f.id&&!t.ended).at(-1);if(old){const go=old.b!==f.b;x=commit(old,{...old,...f,...(go?{role:l?.role||'',sort:l?sortBy(old,l.id,true):old.sort}:{})})}else{x={...f,id:'n'+uuid().slice(0,13),created:TODAY,role:l?.role||'',sort:(S.cfg.tasks.at(-1)?.sort||0)+10}}
  const r=await save('tasks',[x]);if(r){shut();draw();toast('저장했습니다')}},
 pw:async f=>{const a=$('np').value;if(a!==$('np2').value){$('pe').textContent='두 비밀번호가 다릅니다';return}const r=await rpc('chk_save',{p_token:S.token,p_kind:'pass_'+f.dataset.k,p_row:{new:a}});if(!r||r.error){$('pe').textContent=MSG[r?.error]||MSG.server;return}shut();toast('비밀번호를 바꿨습니다')},
 xlsx:async f=>{const b=f.querySelector('button');xm=$('xm').value||xm;b.disabled=true;await excel(xm);b.disabled=false}};
