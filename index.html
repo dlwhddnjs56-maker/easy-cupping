@@ -615,7 +615,7 @@ function route(){
   else if(h==='join'){view='join';sid=null;jf.code=''}
   else if(/^j-\d{6}$/.test(h)){view='join';sid=null;jf.code=h.slice(2);jf.link=true;if(db&&jf.name)setTimeout(doJoin)}
   else if(h==='claim'){view='claim';sid=null;jf.pass=jf.pass||LS.get('hpass')}
-  else if(h==='new'){view='new';nf=nf||{hname:LS.get('name'),hpass:LS.get('hpass'),mode:'desc',purpose:'',title:'커핑 '+today(),date:today(),samples:[0,1,2].map(()=>({code:rcode(),roast:'미기재',info:''}))}}
+  else if(h==='new'){view='new';askOpen();nf=nf||{hname:LS.get('name'),hpass:LS.get('hpass'),mode:'desc',purpose:'',title:'커핑 '+today(),date:today(),samples:[0,1,2].map(()=>({code:rcode(),roast:'미기재',info:''}))}}
   else{view='home';sid=null}}
  render();window.scrollTo(0,0);
 }
@@ -766,12 +766,16 @@ async function doClaim(){
  catch(e){msg=e?.code==='PGRST202'?'아직 쓸 수 없습니다. 관리자가 Supabase에서 업데이트 2를 실행해야 합니다.':'되찾지 못했습니다. 연결을 확인하세요.';jBusy=false;render()}
 }
 
+let canOpen=LS.get('open')==='1'?true:null; // true: took part before, so no host password. null: not known, or update 3 not installed
+async function askOpen(){if(!db||canOpen===true)return;let r;try{r=await db.rpc('can_open',{})}catch(e){return}
+ if(!r||r.error||typeof r.data!=='boolean'||r.data===canOpen)return;canOpen=r.data;if(canOpen)LS.set('open','1');
+ if(view==='new'&&!document.activeElement?.matches?.('input,select'))render()}
 function newV(){
  return nav(`<button class="nb" data-act="go" data-h="">취소</button>`,'새 세션',`<button class="nb b" data-act="create">만들기</button>`)+
  gh('평가 방식')+`<div class="mode" role="group" aria-label="평가 방식">${[['desc','묘사평가','SCA 103 · CVA','무엇이 얼마나 강한지. 강도 0–15. 팀 칼리브레이션용'],['aff','정동평가','SCA 104 · CVA','얼마나 좋은지. 1–9 품질 인상과 컵 점수 58–100'],['cls','기존 커핑폼','SCA(A) 100점','10개 항목 6.00–10.00, 결점 차감 후 최종 점수. 80점 이상이 스페셜티']].map(([m,t,e,d])=>`<button class="md" data-act="nfmode" data-m="${m}" aria-pressed="${nf.mode===m}"><span class="ck" aria-hidden="true"></span><b>${t}</b><span class="en">${e}</span><p>${d}</p></button>`).join('')}</div><p class="ft" style="padding-top:8px">세 방식 모두 향과 맛 단계에서 플레이버 휠 박스로 노트를 고릅니다.</p>`+
  (nf.mode==='cls'?gh('옵션','<span class="en" style="font-size:13px">기존 커핑폼</span>')+`<div class="grp"><button class="cell swc" role="switch" aria-checked="${nf.ity!==false}" data-act="nfity"><span class="tx"><span class="t1">강도 표시</span><span class="t2">드라이·브레이크, 산미 강도, 바디 정도</span></span><span class="tg" aria-hidden="true"></span></button></div><p class="ft" style="padding-top:8px">강도 표시는 점수에 더해지지 않습니다. 원래 양식처럼 메모용 눈금입니다.</p>`:'')+
  (nf.mode==='aff'?gh('평가 목적','<span class="en" style="font-size:13px">SCA 양식의 Purpose</span>')+`<div class="grp"><label class="fl"><span>목적</span><input class="fi" id="nf-purpose" data-nf="purpose" value="${esc(nf.purpose)}" placeholder="누구 기준으로 좋은지" maxlength="60"></label></div><div class="pch">${PURP.map(x=>`<button class="chip" data-act="nfp" data-v="${esc(x)}" aria-pressed="${nf.purpose===x}">${esc(x)}</button>`).join('')}</div><p class="ft" style="padding-top:8px">누구 입장에서 좋은지를 먼저 정해 두면 점수 해석이 맞춰집니다.</p>`:'')+
- gh('진행자')+`<div class="grp"><label class="fl"><span>내 이름</span><input class="fi" id="nf-hname" data-nf="hname" value="${esc(nf.hname||'')}" maxlength="20" placeholder="결과 화면에 표시" autocomplete="nickname"></label><label class="fl"><span>진행자 비밀번호</span><input class="fi" id="nf-hpass" data-nf="hpass" type="password" value="${esc(nf.hpass||'')}" autocomplete="current-password"></label></div><p class="ft">진행자 비밀번호는 관리자에게 받습니다. 세션을 만들거나 진행자 권한을 되찾을 때만 필요하고, 이 기기에 기억됩니다.</p>`+
+ gh('진행자')+`<div class="grp"><label class="fl"><span>내 이름</span><input class="fi" id="nf-hname" data-nf="hname" value="${esc(nf.hname||'')}" maxlength="20" placeholder="결과 화면에 표시" autocomplete="nickname"></label>${canOpen===true?'':`<label class="fl"><span>진행자 비밀번호</span><input class="fi" id="nf-hpass" data-nf="hpass" type="password" value="${esc(nf.hpass||'')}" autocomplete="current-password"></label>`}</div><p class="ft">${canOpen===true?'만든 사람이 진행자가 됩니다. 지금 이 휴대폰과 브라우저에서 진행하세요.':canOpen===false?'커핑에 한 번이라도 참여한 기기에서는 비밀번호 없이 만들 수 있습니다. 처음이라면 관리자에게 받은 비밀번호를 넣으세요.':'진행자 비밀번호는 관리자에게 받습니다. 이 기기에 기억됩니다.'}</p>`+
  gh('세션')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="nf-title" data-nf="title" value="${esc(nf.title)}"></label><label class="fl"><span>날짜</span><input class="fi" id="nf-date" type="date" data-nf="date" value="${esc(nf.date)}"></label></div>
  <p class="ft">샘플 코드는 블라인드용 번호입니다. 원두 정보는 진행자가 공개하기 전까지 참가자에게 보이지 않습니다.</p>`+
  nf.samples.map((s,i)=>gh('샘플 '+(i+1),nf.samples.length>1?`<button class="a" data-act="rmS" data-i="${i}">삭제</button>`:'')+`<div class="grp">
@@ -1507,13 +1511,13 @@ document.addEventListener('click',async ev=>{
   if(codes.some(c=>!/^[A-Za-z0-9-]{1,6}$/.test(c))){msg='샘플 코드는 영문과 숫자 6자 이내로 입력하세요.';render();return}
   if(!db){msg='Supabase에 연결되지 않아 세션을 만들 수 없습니다.';render();return}
   const hname=(nf.hname||'').trim();if(!hname){msg='진행자 이름을 입력하세요.';render();return}
-  if(!nf.hpass){msg='진행자 비밀번호를 입력하세요.';render();return}
+  if(canOpen!==true&&!nf.hpass){msg='진행자 비밀번호를 입력하세요.';render();return}
   const body={mode:nf.mode==='aff'?'aff':nf.mode==='cls'?'cls':'desc',purpose:nf.mode==='aff'?(nf.purpose||'').trim().slice(0,60):'',ity:nf.mode==='cls'?nf.ity!==false:true,title:nf.title.trim()||'커핑 '+nf.date,date:nf.date,samples:nf.samples.map(x=>({code:x.code.trim(),roast:x.roast}))};
   const info={};nf.samples.forEach(x=>{info[x.code.trim()]={info:x.info.trim()}});
   document.querySelectorAll('[data-act=create]').forEach(b=>b.disabled=true);
-  try{const {data,error}=await db.rpc('create_session',{p_pass:nf.hpass,p_name:hname,p_session:body,p_info:info});if(error)throw error;
-   if(data?.error){msg=ERRS[data.error]||'세션을 만들지 못했습니다.';render();return}
-   LS.set('name',hname);LS.set('hpass',nf.hpass);jf.name=hname;nf=null;await loadSess();location.hash='s-'+data.id}
+  try{const {data,error}=await db.rpc('create_session',{p_pass:nf.hpass||'',p_name:hname,p_session:body,p_info:info});if(error)throw error;
+   if(data?.error){if(data.error==='bad_pass'&&canOpen===true){canOpen=null;LS.del('open')}msg=ERRS[data.error]||'세션을 만들지 못했습니다.';render();return}
+   LS.set('name',hname);if(nf.hpass)LS.set('hpass',nf.hpass);jf.name=hname;nf=null;await loadSess();location.hash='s-'+data.id}
   catch(e){msg='세션을 만들지 못했습니다. 연결을 확인하세요.';render()}
   return}
 });
@@ -1555,7 +1559,7 @@ async function loadSess(){
  const inf={};((b&&!b.error&&b.data)||[]).forEach(r=>{inf[r.sid]=r.info||{}});
  sessions=(a.data||[]).map(v=>({id:v.id,code:v.code,host:v.host,title:v.title,date:v.date,...(v.mode==='aff'||v.mode==='cls'?{mode:v.mode}:{}),purpose:v.purpose||'',ity:v.ity!==false,revealed:!!v.revealed,infoShown:!!v.info_shown,created:Date.parse(v.created_at),tAt:v.timer_at==null?null:+v.timer_at,tAcc:+v.timer_acc||0,joined:v.host===realId||mem.has(v.id),
   cue:cueOf(v.samples),samples:(Array.isArray(v.samples)?v.samples:[]).filter(x=>x&&x.code!=null).map(x=>{const i=(inf[v.id]||{})[x.code]||{};return {code:String(x.code),roast:String(x.roast||''),info:String(i.info||''),...(i.ref?{ref:String(i.ref)}:{})}})}));
- sessReady=true;synced('s');soft();sweep();
+ sessReady=true;synced('s');soft();sweep();if(view==='new')askOpen();
 }
 const lt={};
 function later(k){clearTimeout(lt[k]);lt[k]=setTimeout(()=>{if(k==='s')loadSess();else if(view==='session'&&sid)loadResp()},400)}
