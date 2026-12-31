@@ -534,7 +534,7 @@ let db=null,myId=null,canWrite=null,dbState='wait',dbErr='';
 let members={},jf={name:'',code:'',link:false},jBusy=false,chan=null,pollT=null;
 const LS={get:k=>{try{return localStorage.getItem('cup-'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('cup-'+k,v)}catch(e){}},del:k=>{try{localStorage.removeItem('cup-'+k)}catch(e){}}};
 jf.name=LS.get('name');
-const ERRS={bad_pass:'진행자 비밀번호가 맞지 않습니다.',bad_code:'세션 코드가 맞지 않습니다. 진행자에게 6자리 코드를 다시 확인하세요.',bad_name:'이름을 입력하세요.',closed:'결과가 이미 공개되어 새로 참여할 수 없습니다. 진행자에게 확인하세요.',too_many:'잘못 입력한 횟수가 많아 1시간 동안 막혔습니다. 잠시 뒤 다시 시도하세요.',login:'접속 정보가 없습니다. 페이지를 새로고침하세요.'};
+const ERRS={bad_pass:'진행자 비밀번호가 맞지 않습니다.',bad_code:'세션 코드가 맞지 않습니다. 진행자에게 6자리 코드를 다시 확인하세요.',bad_name:'이름을 입력하세요.',closed:'결과가 이미 공개되어 새로 참여할 수 없습니다. 진행자에게 확인하세요.',bad_team:'팀 링크가 바뀌었거나 잘못되었습니다. 단톡방의 최신 링크로 다시 여세요.',too_many:'잘못 입력한 횟수가 많아 1시간 동안 막혔습니다. 잠시 뒤 다시 시도하세요.',login:'접속 정보가 없습니다. 페이지를 새로고침하세요.'};
 let clkOff=0; // server clock minus this device's clock, so every phone shows the same time
 const tNow=()=>Date.now()+clkOff;
 const tMs=s=>(s.tAcc||0)+(s.tAt?Math.max(0,tNow()-s.tAt):0);
@@ -614,9 +614,12 @@ function route(){
   if(h.startsWith('s-')){const id=h.slice(2);if(id!==sid||view!=='session'){sid=id;tab=sessions.find(x=>x.id===id)?.revealed?'res':'eval';sIdx=0;cmpU=null;rSel=null;step=0;posInit=false;fin=false;openResp()}view='session'}
   else if(h==='join'){view='join';sid=null;jf.code=''}
   else if(/^j-\d{6}$/.test(h)){view='join';sid=null;jf.code=h.slice(2);jf.link=true;if(db&&jf.name)setTimeout(doJoin)}
+  else if(h==='team'){view='team';sid=null;tIn='';askTeam()}
+  else if(/^t-[a-z0-9]{8,32}$/.test(h)){view='team';sid=null;tIn=h.slice(2);if(db&&!inK)setTimeout(doTeam)}
   else if(h==='claim'){view='claim';sid=null;jf.pass=jf.pass||LS.get('hpass')}
   else if(h==='new'){view='new';askOpen();nf=nf||{hname:LS.get('name'),hpass:LS.get('hpass'),mode:'desc',purpose:'',title:'커핑 '+today(),date:today(),samples:[0,1,2].map(()=>({code:rcode(),roast:'미기재',info:''}))}}
   else{view='home';sid=null}}
+ if(view!=='home')hMsg='';
  render();window.scrollTo(0,0);
 }
 let realId=null;
@@ -700,6 +703,7 @@ function render(){
  else if(view==='new')app.innerHTML=newV();
  else if(view==='join')app.innerHTML=joinV();
  else if(view==='claim')app.innerHTML=claimV();
+ else if(view==='team')app.innerHTML=teamV();
  else app.innerHTML=sessV();
  drawT();
 }
@@ -709,7 +713,7 @@ function soft(){ // refresh without breaking an input in use
  drawT();
  if(view==='session'&&tab==='eval'){const h=document.getElementById('shead');if(h){h.innerHTML=headV();return}}
  if(view==='session'&&tab==='host'&&sEdit!==null){const h=document.getElementById('shead');if(h){h.innerHTML=headV();return}}
- if(view==='new'||view==='join'||view==='claim'||document.getElementById('jf-code'))return;render();
+ if(view==='new'||view==='join'||view==='claim'||(view==='team'&&tBusy)||document.getElementById('jf-code'))return;render();
 }
 
 const THEMES=[['','기본','#f2f2f7','#007aff'],['d','콩','#ffd84d','#8a4a22'],['e','컵','#ffd6e2','#c42860'],['f','고양이','#fff','#fff07a'],['g','꼬마들','#d9effa','#ffb7ad'],['i','빵집','#a9dcc8','#ff9fb8']];
@@ -720,6 +724,8 @@ function homeV(){
  if(dbState==='wait')note='<p class="ft">저장소에 연결하는 중입니다.</p>';
  note+=connNote();
  if(msg)note+=`<p class="ft err">${esc(msg)}</p>`;
+ if(hMsg)note+=`<p class="ft" role="status">${esc(hMsg)}</p>`;
+ note+=kakaoV();
  const row=s=>{const id=esc(s.id);
   if(hConf===s.id)return `<div class="cell"><span class="tx"><span class="t1">${esc(s.title||'제목 없음')} 삭제</span><span class="t2">세션과 모든 참가자의 평가가 함께 지워집니다. 되돌릴 수 없습니다.</span></span></div><button class="cell danger" data-act="hdelok" data-id="${id}" style="font-weight:600"${hBusy?' disabled':''}>${hBusy?'삭제하는 중입니다':'삭제'}</button><button class="cell tint" data-act="hdelno" style="justify-content:center"${hBusy?' disabled':''}>취소</button>`;
   const b=`<button class="cell" data-act="open" data-id="${id}">${ICO}<span class="tx"><span class="t1">${esc(s.title||'제목 없음')}</span><span class="t2">${dateK(s.date)} · 샘플 ${(s.samples||[]).length} · ${modeName(s)}</span></span>${s.revealed?(s.joined?'<span class="badge">참여함</span>':''):'<span class="badge live">평가 중</span>'}${I_CHEV}</button>`;
@@ -734,7 +740,7 @@ function homeV(){
  return nav('','',syncBtn()+(can?`<button class="circ" data-act="go" data-h="new" aria-label="새 세션 만들기">${I_PLUS}</button>`:''))+`<h1 class="lt">커핑</h1>${syncLine()}${note}${list}
  ${db?gh('참여')+'<div class="grp"><button class="cell" data-act="go" data-h="join"><span class="tx"><span class="t1">세션 코드로 참여</span><span class="t2">진행자에게 받은 6자리 코드를 입력합니다</span></span>'+I_CHEV+'</button></div>':''}
  ${themeV()}
- ${gh('도움말')}<div class="grp"><a class="cell" href="guide.html" style="color:inherit;text-decoration:none"><span class="tx"><span class="t1">사용법</span><span class="t2">참가자와 진행자 안내</span></span>${I_CHEV}</a></div>
+ ${gh('도움말')}<div class="grp"><a class="cell" href="guide.html" style="color:inherit;text-decoration:none"><span class="tx"><span class="t1">사용법</span><span class="t2">참가자와 진행자 안내</span></span>${I_CHEV}</a>${db&&canOpen===true?`<button class="cell" data-act="go" data-h="team"><span class="tx"><span class="t1">팀 관리</span><span class="t2">팀 링크, 전체 기록 엑셀</span></span>${I_CHEV}</button>`:''}</div>
  <p class="ft">지난 세션은 결과가 공개된 뒤 팀원 모두에게 보입니다. 진행 중인 세션은 참여한 사람에게만 보입니다. 같은 휴대폰, 같은 브라우저로 열어야 이어서 평가할 수 있습니다.</p>`;
 }
 function connNote(){
@@ -744,16 +750,38 @@ function connNote(){
 }
 function joinV(){
  if(!db)return nav(backBtn('커핑',''),'','')+(dbState==='wait'?'<p class="ft">저장소에 연결하는 중입니다.</p>':connNote());
- return nav(backBtn('커핑',''),'',`<button class="nb b" data-act="join"${jBusy?' disabled':''}>참여</button>`)+`<h1 class="lt">세션 참여</h1><p class="ft" style="padding-top:0">${jf.link?(jBusy?'세션에 들어가는 중입니다.':'이름만 넣으면 바로 시작합니다.'):'진행자에게 받은 6자리 세션 코드와 내 이름을 입력하세요.'} 이름은 결과 화면에서 팀원에게 보입니다.</p>`+
-  gh('참여 정보')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="jf-name" data-jf="name" value="${esc(jf.name)}" maxlength="20" placeholder="예: 지은" autocomplete="nickname"></label>${jf.link?'':`<label class="fl"><span>세션 코드</span><input class="fi" id="jf-code" data-jf="code" value="${esc(jf.code)}" inputmode="numeric" maxlength="6" placeholder="6자리 숫자" autocomplete="off"></label>`}</div>`+
+ return nav(backBtn('커핑',''),'',`<button class="nb b" data-act="join"${jBusy?' disabled':''}>참여</button>`)+`<h1 class="lt">세션 참여</h1><p class="ft" style="padding-top:0">${jf.link?(jBusy?'세션에 들어가는 중입니다.':'이름만 넣으면 바로 시작합니다.'):'진행자에게 받은 6자리 세션 코드와 내 이름을 입력하세요.'} 이름은 결과 화면에서 팀원에게 보입니다.</p>`+kakaoV()+
+  gh('참여 정보')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="jf-name" data-jf="name" value="${esc(jf.name)}" maxlength="20" placeholder="예: 지은" autocomplete="nickname"></label>${jf.link?'':`<label class="fl"><span>세션 코드</span><input class="fi" id="jf-code" data-jf="code" value="${esc(jf.code)}" placeholder="6자리 숫자 또는 링크" autocomplete="off"></label>`}</div>`+
   (msg?`<p class="ft err">${esc(msg)}</p>`:'')+`<div class="pad" style="margin-top:12px"><button class="btn" data-act="join"${jBusy?' disabled':''}>${jBusy?'확인하는 중입니다':'참여하기'}</button></div>`+(msg===ERRS.closed?'<div class="grp" style="margin-top:20px"><button class="cell tint" data-act="go" data-h="claim">진행자라면 권한 되찾기</button></div>':'');
 
 }
 
+const inK=/KAKAOTALK/i.test(navigator.userAgent); // KakaoTalk's own browser keeps its own storage, so people turn into someone else later
+const kakaoV=()=>inK?`<div class="grp" style="margin-top:16px"><div class="cell"><span class="tx"><span class="t1">카카오톡 안에서 열렸습니다</span><span class="t2">여기서 참여하면 나중에 Safari나 Chrome에서는 다른 사람으로 보입니다.</span></span></div><a class="cell tint" style="font-weight:600;text-decoration:none" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">Safari나 Chrome으로 열기</a></div><p class="ft">눌러도 안 열리면 카카오톡 화면의 메뉴에서 다른 브라우저로 열기를 누르세요.</p>`:'';
+/* ---------- team link and backup ---------- */
+let tIn='',tCode='',tMsg='',tBusy=false,hMsg='';
+async function askTeam(){if(!db||tCode)return;try{const r=await db.rpc('team_code',{});if(r.error)throw r.error;tCode=r.data||'';tMsg=''}catch(e){tMsg=/^(PGRST202|42883)$/.test(e?.code)?'팀 링크는 아직 쓸 수 없습니다. 관리자가 Supabase에서 업데이트 4를 실행해야 합니다.':'팀 링크를 불러오지 못했습니다. 연결을 확인하세요.'}
+ if(view==='team'&&!tBusy)render()}
+async function doTeam(){
+ if(tBusy||!db||!tIn)return;tBusy=true;msg='';render();
+ try{const {data,error}=await db.rpc('join_team',{p_code:tIn});if(error)throw error;
+  if(data?.error)msg=ERRS[data.error]||'확인하지 못했습니다.';
+  else{canOpen=true;LS.set('open','1');tIn='';await loadSess();tBusy=false;hMsg='팀원으로 확인했습니다. 지난 결과를 보고 새 세션도 만들 수 있습니다.';location.replace('#');return}}
+ catch(e){msg=/^(PGRST202|42883)$/.test(e?.code)?'팀 링크는 아직 쓸 수 없습니다. 관리자가 Supabase에서 업데이트 4를 실행해야 합니다.':'확인하지 못했습니다. 연결을 확인하세요.'}
+ tBusy=false;render()}
+function teamV(){
+ const top=nav(backBtn('커핑',''),'','');
+ if(!db)return top+(dbState==='wait'?'<p class="ft">저장소에 연결하는 중입니다.</p>':connNote());
+ if(tIn)return top+`<h1 class="lt">팀 링크</h1>${kakaoV()}${msg?`<p class="ft err">${esc(msg)}</p>`:tBusy?'<p class="ft">팀원인지 확인하는 중입니다.</p>':''}${tBusy?'':`<div class="pad" style="margin-top:12px"><button class="btn${inK?' gray':''}" data-act="tin">${msg?'다시 시도':inK?'카카오톡 안에서 계속하기':'팀원으로 들어가기'}</button></div>`}`;
+ return top+`<h1 class="lt">팀 관리</h1>`+(canOpen!==true?'<p class="ft" style="padding-top:0">팀 링크나 참여 링크로 한 번 들어온 사람만 쓸 수 있습니다.</p>':
+  gh('팀 링크')+`<div class="grp"><button class="cell tint" data-act="tcopy" style="font-weight:600"${tCode?'':' disabled'}>팀 링크 복사</button></div><p class="ft" id="tst" role="status">${tMsg?esc(tMsg):tCode?'단톡방에 공지로 올려 두세요. 지난 기록이 안 보이거나 휴대폰을 바꿨을 때 누르면 다시 팀원으로 들어옵니다. 누구나 이 링크로 지난 결과를 볼 수 있으니 팀 밖으로 보내지 마세요.':'팀 링크를 불러오는 중입니다.'}</p>`+
+  gh('백업')+`<div class="grp"><button class="cell tint" data-act="allx" style="font-weight:600">전체 기록 엑셀로 받기</button></div><p class="ft" id="axst" role="status">결과를 공개한 모든 세션과 내가 진행하는 세션의 점수, 노트, 메모가 파일 하나에 들어갑니다. 커핑을 마칠 때마다 받아 두면 안전합니다.</p>`)+
+  gh('진행자')+`<div class="grp"><button class="cell" data-act="go" data-h="claim"><span class="tx"><span class="t1">진행자 권한 되찾기</span><span class="t2">휴대폰이나 브라우저를 바꾼 진행자</span></span>${I_CHEV}</button></div>`;
+}
 function claimV(){
  if(!db)return nav(backBtn('커핑',''),'','')+(dbState==='wait'?'<p class="ft">저장소에 연결하는 중입니다.</p>':connNote());
  return nav(backBtn('커핑',''),'','')+`<h1 class="lt">진행자 권한 되찾기</h1><p class="ft" style="padding-top:0">휴대폰이나 브라우저를 바꾼 진행자가 쓰는 화면입니다. 되찾으면 예전 기기에서는 진행할 수 없습니다.</p>`+
-  gh('세션 확인')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="jf-name" data-jf="name" value="${esc(jf.name)}" maxlength="20" placeholder="예: 민준" autocomplete="nickname"></label><label class="fl"><span>세션 코드</span><input class="fi" id="jf-ccode" data-jf="code" value="${esc(jf.code)}" placeholder="6자리 숫자 또는 링크" autocomplete="off"></label><label class="fl"><span>진행자 비밀번호</span><input class="fi" id="jf-pass" data-jf="pass" type="password" value="${esc(jf.pass||'')}" autocomplete="current-password"></label></div><p class="ft">세션 코드는 단톡방에 보낸 참여 링크의 맨 끝 숫자 6자리입니다. 링크를 통째로 붙여 넣어도 됩니다.</p>`+
+  gh('세션 확인')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="jf-name" data-jf="name" value="${esc(jf.name)}" maxlength="20" placeholder="예: 민준" autocomplete="nickname"></label><label class="fl"><span>세션 코드</span><input class="fi" id="jf-ccode" data-jf="code" value="${esc(jf.code)}" placeholder="6자리 숫자 또는 링크" autocomplete="off"></label><label class="fl"><span>진행자 비밀번호</span><input class="fi" id="jf-pass" data-jf="pass" type="password" value="${esc(jf.pass||'')}" autocomplete="off"></label></div><p class="ft">세션 코드는 단톡방에 보낸 참여 링크의 맨 끝 숫자 6자리입니다. 링크를 통째로 붙여 넣어도 됩니다.</p>`+
   (msg?`<p class="ft err">${esc(msg)}</p>`:'')+`<div class="pad" style="margin-top:12px"><button class="btn" data-act="claim"${jBusy?' disabled':''}>${jBusy?'확인하는 중입니다':'권한 되찾기'}</button></div>`;
 }
 async function doClaim(){
@@ -762,20 +790,20 @@ async function doClaim(){
  jBusy=true;msg='';render();
  try{const {data,error}=await db.rpc('claim_host',{p_code:code,p_pass:jf.pass,p_name:name});if(error)throw error;
   if(data?.error){msg=ERRS[data.error]||'되찾지 못했습니다.';jBusy=false;render();return}
-  LS.set('name',name);LS.set('hpass',jf.pass);jf.pass='';jf.code='';await loadSess();jBusy=false;location.hash='s-'+data.id}
- catch(e){msg=e?.code==='PGRST202'?'아직 쓸 수 없습니다. 관리자가 Supabase에서 업데이트 2를 실행해야 합니다.':'되찾지 못했습니다. 연결을 확인하세요.';jBusy=false;render()}
+  LS.set('name',name);jf.pass='';jf.code='';await loadSess();jBusy=false;location.hash='s-'+data.id}
+ catch(e){msg=/^(PGRST202|42883)$/.test(e?.code)?'아직 쓸 수 없습니다. 관리자가 Supabase에서 업데이트 2를 실행해야 합니다.':'되찾지 못했습니다. 연결을 확인하세요.';jBusy=false;render()}
 }
 
 let canOpen=LS.get('open')==='1'?true:null; // true: took part before, so no host password. null: not known, or update 3 not installed
 async function askOpen(){if(!db||canOpen===true)return;let r;try{r=await db.rpc('can_open',{})}catch(e){return}
  if(!r||r.error||typeof r.data!=='boolean'||r.data===canOpen)return;canOpen=r.data;if(canOpen)LS.set('open','1');
- if(view==='new'&&!document.activeElement?.matches?.('input,select'))render()}
+ if(view!=='session'&&!document.activeElement?.matches?.('input,select'))render()}
 function newV(){
  return nav(`<button class="nb" data-act="go" data-h="">취소</button>`,'새 세션',`<button class="nb b" data-act="create">만들기</button>`)+
  gh('평가 방식')+`<div class="mode" role="group" aria-label="평가 방식">${[['desc','묘사평가','SCA 103 · CVA','무엇이 얼마나 강한지. 강도 0–15. 팀 칼리브레이션용'],['aff','정동평가','SCA 104 · CVA','얼마나 좋은지. 1–9 품질 인상과 컵 점수 58–100'],['cls','기존 커핑폼','SCA(A) 100점','10개 항목 6.00–10.00, 결점 차감 후 최종 점수. 80점 이상이 스페셜티']].map(([m,t,e,d])=>`<button class="md" data-act="nfmode" data-m="${m}" aria-pressed="${nf.mode===m}"><span class="ck" aria-hidden="true"></span><b>${t}</b><span class="en">${e}</span><p>${d}</p></button>`).join('')}</div><p class="ft" style="padding-top:8px">세 방식 모두 향과 맛 단계에서 플레이버 휠 박스로 노트를 고릅니다.</p>`+
  (nf.mode==='cls'?gh('옵션','<span class="en" style="font-size:13px">기존 커핑폼</span>')+`<div class="grp"><button class="cell swc" role="switch" aria-checked="${nf.ity!==false}" data-act="nfity"><span class="tx"><span class="t1">강도 표시</span><span class="t2">드라이·브레이크, 산미 강도, 바디 정도</span></span><span class="tg" aria-hidden="true"></span></button></div><p class="ft" style="padding-top:8px">강도 표시는 점수에 더해지지 않습니다. 원래 양식처럼 메모용 눈금입니다.</p>`:'')+
  (nf.mode==='aff'?gh('평가 목적','<span class="en" style="font-size:13px">SCA 양식의 Purpose</span>')+`<div class="grp"><label class="fl"><span>목적</span><input class="fi" id="nf-purpose" data-nf="purpose" value="${esc(nf.purpose)}" placeholder="누구 기준으로 좋은지" maxlength="60"></label></div><div class="pch">${PURP.map(x=>`<button class="chip" data-act="nfp" data-v="${esc(x)}" aria-pressed="${nf.purpose===x}">${esc(x)}</button>`).join('')}</div><p class="ft" style="padding-top:8px">누구 입장에서 좋은지를 먼저 정해 두면 점수 해석이 맞춰집니다.</p>`:'')+
- gh('진행자')+`<div class="grp"><label class="fl"><span>내 이름</span><input class="fi" id="nf-hname" data-nf="hname" value="${esc(nf.hname||'')}" maxlength="20" placeholder="결과 화면에 표시" autocomplete="nickname"></label>${canOpen===true?'':`<label class="fl"><span>진행자 비밀번호</span><input class="fi" id="nf-hpass" data-nf="hpass" type="password" value="${esc(nf.hpass||'')}" autocomplete="current-password"></label>`}</div><p class="ft">${canOpen===true?'만든 사람이 진행자가 됩니다. 지금 이 휴대폰과 브라우저에서 진행하세요.':canOpen===false?'커핑에 한 번이라도 참여한 기기에서는 비밀번호 없이 만들 수 있습니다. 처음이라면 관리자에게 받은 비밀번호를 넣으세요.':'진행자 비밀번호는 관리자에게 받습니다. 이 기기에 기억됩니다.'}</p>`+
+ gh('진행자')+`<div class="grp"><label class="fl"><span>내 이름</span><input class="fi" id="nf-hname" data-nf="hname" value="${esc(nf.hname||'')}" maxlength="20" placeholder="결과 화면에 표시" autocomplete="nickname"></label>${canOpen===true?'':`<label class="fl"><span>진행자 비밀번호</span><input class="fi" id="nf-hpass" data-nf="hpass" type="password" value="${esc(nf.hpass||'')}" autocomplete="off"></label>`}</div><p class="ft">${canOpen===true?'만든 사람이 진행자가 됩니다. 지금 이 휴대폰과 브라우저에서 진행하세요.':canOpen===false?'커핑에 한 번이라도 참여한 기기에서는 비밀번호 없이 만들 수 있습니다. 처음이라면 관리자에게 받은 비밀번호를 넣으세요.':'진행자 비밀번호는 관리자에게 받습니다.'}</p>`+
  gh('세션')+`<div class="grp"><label class="fl"><span>이름</span><input class="fi" id="nf-title" data-nf="title" value="${esc(nf.title)}"></label><label class="fl"><span>날짜</span><input class="fi" id="nf-date" type="date" data-nf="date" value="${esc(nf.date)}"></label></div>
  <p class="ft">샘플 코드는 블라인드용 번호입니다. 원두 정보는 진행자가 공개하기 전까지 참가자에게 보이지 않습니다.</p>`+
  nf.samples.map((s,i)=>gh('샘플 '+(i+1),nf.samples.length>1?`<button class="a" data-act="rmS" data-i="${i}">삭제</button>`:'')+`<div class="grp">
@@ -1333,19 +1361,29 @@ function xlsxBlob(sheets){ // [{name,rows,w}] rows[0] is the header; numbers sta
   dir.push(le([0x02014b50,4],[20,2],...h,[0,2],[0,2],[0,2],[0,4],[pos,4]),nb);const l=le([0x04034b50,4],...h);out.push(l,nb,b);pos+=l.length+nb.length+b.length});
  const dl=dir.reduce((a,b)=>a+b.length,0);
  return new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[F.length,2],[F.length,2],[dl,4],[pos,4],[0,2])],{type:D+'sheet'})}
+function sheetRows(s){const raw=tsv(s).split('\n').map(l=>l.split('\t')),hd=raw[0],num=v=>/^-?\d+(\.\d+)?$/.test(v)?+v:v;return raw.map((r,i)=>i?r.map((v,c)=>XTXT.includes(hd[c])?v:num(v)):r)}
 function xlsxOf(s){
- const raw=tsv(s).split('\n').map(l=>l.split('\t')),hd=raw[0],num=v=>/^-?\d+(\.\d+)?$/.test(v)?+v:v;
- const rows=raw.map((r,i)=>i?r.map((v,c)=>XTXT.includes(hd[c])?v:num(v)):r);
+ const rows=sheetRows(s),hd=rows[0];
  const cls=isClsS(s),aff=isAffS(s),K=[...(cls?CLK.map(k=>CLA[k][1]):aff?AFK.map(k=>AT[k].en):ATTR.map(a=>a[2])),...(cls?['최종 점수']:aff?['컵 점수']:[])];
  const cS=hd.indexOf('샘플'),sum=[['샘플','원두 정보','로스팅','응답 수',...K]];
  s.samples.forEach(x=>{const L=rows.slice(1).filter(r=>r[cS]===x.code);
   sum.push([x.code,s.infoShown?x.info||'':'',x.roast||'',L.length,...K.map(k=>{const c=hd.indexOf(k),v=med(L.map(r=>r[c]).filter(z=>typeof z==='number'),cls||k==='컵 점수'?.25:.5);return v==null?'':v})])});
  return xlsxBlob([{name:'응답',rows},{name:'팀 중앙값',rows:sum}])}
-async function getXlsx(s){
- const t=String(s.title||'커핑'),n=(t.includes(s.date)?t:t+' '+s.date).replace(/[\\/:*?"<>|]+/g,' ').trim()+'.xlsx',f=new File([xlsxOf(s)],n,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+const getXlsx=s=>{const t=String(s.title||'커핑');return saveX(xlsxOf(s),t.includes(s.date)?t:t+' '+s.date,'파일을 내려받았습니다. 파일이 안 보이면 표로 복사하기를 쓰세요.')};
+async function saveX(blob,name,done){
+ const n=name.replace(/[\\/:*?"<>|]+/g,' ').trim()+'.xlsx',f=new File([blob],n,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return ''}catch(e){if(e.name==='AbortError')return ''}}
  const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
- return '파일을 내려받았습니다. 파일이 안 보이면 표로 복사하기를 쓰세요.'}
+ return done}
+async function allRows(t,cols){const out=[];for(let i=0;;i+=1000){const r=await db.from(t).select(cols).order('sid',{ascending:true}).order('uid',{ascending:true}).range(i,i+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)return out}} // the server hands out 1000 rows at a time
+async function allXlsx(){ // every session this person may see, one sheet per scoring form
+ const L=sessions.filter(s=>s.revealed||s.host===realId);if(!L.length)return null;
+ const [R,M]=await Promise.all([allRows('responses','sid,uid,s'),allRows('members','sid,uid,name')]);
+ const list=[['세션','날짜','방식','결과 공개','샘플 수','평가한 사람']],by={},keep=[resp,names];
+ try{L.forEach(s=>{resp={};names={};R.forEach(r=>{if(r.sid===s.id)resp[r.uid]={s:r.s||{}}});M.forEach(m=>{if(m.sid===s.id)names[m.uid]=m.name});
+  list.push([s.title||'',s.date||'',modeName(s),s.revealed?'Y':'',s.samples.length,teamU(s).length]);const rows=sheetRows(s),k=modeName(s);(by[k]=by[k]||[rows[0]]).push(...rows.slice(1))})}
+ finally{[resp,names]=keep}
+ return {n:L.length,blob:xlsxBlob([{name:'세션 목록',rows:list},...Object.entries(by).map(([name,rows])=>({name,rows}))])}}
 function tsv(s){
  if(isAffS(s))return tsvAff(s);
  if(isClsS(s))return tsvCls(s);
@@ -1424,10 +1462,15 @@ document.addEventListener('click',async ev=>{
   catch(e){msg='삭제하지 못했습니다. 권한이나 연결을 확인하세요.'}
   hBusy=false;render();return}
  if(a==='sync'){resync(true);return}
- if(a==='join'){if(jBusy||!db)return;const name=(jf.name||'').trim(),code=(jf.code||'').replace(/\D/g,'');
+ if(a==='join'){if(jBusy||!db)return;const tl=/#t-([a-z0-9]{8,32})/.exec(jf.code||'');if(tl){location.hash='t-'+tl[1];return}
+  const name=(jf.name||'').trim(),code=(/#j-(\d{6})/.exec(jf.code||'')||[])[1]||(jf.code||'').replace(/\D/g,'');
   if(!name){msg='이름을 입력하세요.';render();return}if(code.length!==6){msg='세션 코드 6자리를 입력하세요.';render();return}
-  doJoin();return}
+  jf.code=code;doJoin();return}
  if(a==='claim'){doClaim();return}
+ if(a==='tin'){doTeam();return}
+ if(a==='tcopy'){const u=location.origin+location.pathname+'#t-'+tCode,st=document.getElementById('tst');try{await navigator.clipboard.writeText(u);st.textContent='팀 링크를 복사했습니다. 단톡방에 붙여 넣고 공지로 올려 두세요.'}catch(e){st.textContent=u}return}
+ if(a==='allx'){const st=()=>document.getElementById('axst'),say=x=>{if(st()&&x)st().textContent=x};if(t.disabled)return;t.disabled=true;say('파일을 만드는 중입니다.');
+  try{const r=await allXlsx();if(!r)say('아직 받을 기록이 없습니다.');else{say(`세션 ${r.n}개를 담았습니다.`);say(await saveX(r.blob,'팀 커핑 전체 기록 '+today(),`세션 ${r.n}개를 담아 내려받았습니다.`))}}catch(e){say('파일을 만들지 못했습니다. 연결을 확인하고 다시 누르세요.')}t.disabled=false;return}
  if(a==='theme'){const k=t.dataset.k;LS.set('theme',k);setTheme(k);document.querySelectorAll('.thp button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawT();return}
  if(a==='tsnd'){const on=!sndOn();LS.set('snd',on?'1':'0');drawT();if(on){unlockA();setTimeout(()=>ring(1),120)}return}
  if(a==='cue'){const s=SESS(),i=+t.dataset.i,c=[...(s.cue||CUE0)];c[i]+=+t.dataset.d;if(c[0]<30||c[1]>3600||c[1]-c[0]<30)return;
@@ -1517,7 +1560,7 @@ document.addEventListener('click',async ev=>{
   document.querySelectorAll('[data-act=create]').forEach(b=>b.disabled=true);
   try{const {data,error}=await db.rpc('create_session',{p_pass:nf.hpass||'',p_name:hname,p_session:body,p_info:info});if(error)throw error;
    if(data?.error){if(data.error==='bad_pass'&&canOpen===true){canOpen=null;LS.del('open')}msg=ERRS[data.error]||'세션을 만들지 못했습니다.';render();return}
-   LS.set('name',hname);if(nf.hpass)LS.set('hpass',nf.hpass);jf.name=hname;nf=null;await loadSess();location.hash='s-'+data.id}
+   LS.set('name',hname);jf.name=hname;nf=null;await loadSess();location.hash='s-'+data.id}
   catch(e){msg='세션을 만들지 못했습니다. 연결을 확인하세요.';render()}
   return}
 });
@@ -1605,7 +1648,8 @@ route();
  myId=realId;
  live();
  try{const t0=Date.now(),r=await db.rpc('server_ms',{}),t1=Date.now();if(!r.error&&r.data)clkOff=+r.data-(t0+t1)/2}catch(e){}
- await loadSess();
+ await loadSess();askOpen();
+ if(view==='team'){if(tIn&&!inK)doTeam();else askTeam()}
  if(view==='session'){if(SESS()?.revealed)tab='res';openResp()}
  if(view==='join'&&jf.link&&jf.name)doJoin();
  render();
