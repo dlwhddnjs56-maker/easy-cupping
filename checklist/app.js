@@ -115,12 +115,14 @@ const leave=()=>{S.token='';keep();join('이 기기의 등록이 풀렸습니다
 /* ---------- 화면 ---------- */
 let tab='open',day=TODAY,edit=false,only=false,view='week',who=null,whoT=0,pick=null,F=null,tt,touch=Date.now(),started=false,xm=TODAY.slice(0,7);
 const autoTab=()=>{const m=now();return m<570?'open':m<750?'lunch':'close'};
-const tick0='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 19 L15 29 L32 5"/></svg>';
-const byline=(r,due)=>{const d=dayOf(r.at),when=r.src==='paper'?'종이 기록':r.day!==d?`${md(d)} 입력`:timeOf(r.at);return`<span class="by">${r.act==='na'?'해당 없음':esc(r.names.join(', '))} <small>${r.act==='na'?esc(r.names.join(', '))+' ':''}${r.day!==due&&r.kind!=='d'?`${md(r.day)} ${DN[dow(r.day)]} `:''}${when}</small></span>`};
+const byline=(r,due,full)=>{const d=dayOf(r.at),na=r.act==='na',when=(r.day!==due&&r.kind!=='d'?`${md(r.day)} ${DN[dow(r.day)]} `:'')+(r.src==='paper'?'종이 기록':r.day!==d?`${md(d)} 입력`:timeOf(r.at));
+ return`<span class="by">${full?esc(r.names.join(', '))+' ':''}<small>${na?'해당 없음 ':''}${when}</small></span>`};
+/* 체크 칸에는 체크 표시 대신 이름을 적습니다. 둘이면 두 줄, 셋부터는 '외 n' */
+const boxOf=r=>{if(!r)return'<span class="box"></span>';const n=r.names,v=n.length>2?[n[0],`외 ${n.length-1}`]:n;return`<span class="box ${v.length>1?'m':v[0].length>3?'xl':v[0].length>2?'l':''}">${v.map(x=>`<b>${esc(x.length>4?x.slice(0,3)+'…':x)}</b>`).join('')}</span>`};
 const row=(i,wk,late)=>{const{r,t,due}=i,at=wk||day,tag=t.once?(t.once<day?`<span class="tag">${md(t.once)}부터</span>`:''):late?`<span class="tag red">${md(i.on)} ${DN[dow(i.on)]}요일 못 한 것</span>`:due!==at?`<span class="tag">${DN[dow(due)]}요일분</span>`:'';
- const by=r?byline(r,due===at?at:due):'',txt=`<span class="t"><span>${esc(t.t)} ${tag}${t.monthly?' <span class="tag">월 1회</span>':''}</span>${t.n?`<small class="${t.warn?'w':''}">${esc(t.n)}</small>`:''}${wk?by:''}`;
+ const by=r?byline(r,due===at?at:due,edit&&!late):'',txt=`<span class="t"><span>${esc(t.t)} ${tag}${t.monthly?' <span class="tag">월 1회</span>':''}</span>${t.n?`<small class="${t.warn?'w':''}">${esc(t.n)}</small>`:''}${wk?by:''}`;
  if(edit&&!late)return`<button class="row mv" data-mv data-a="edit" data-i="${t.id}" data-due="${due}"><span class="grip" aria-hidden="true"></span>${txt}</span>${wk?'':by}</button>`;
- return`<button class="row ${r?r.act==='na'?'done na':'done':''}" role="checkbox" aria-checked="${!!r}" data-a="chk" data-i="${t.id}" data-due="${due}"><span class="box">${r?r.act==='na'?'<b>-</b>':tick0:''}</span>${txt}</span>${wk?'':by}</button>`};
+ return`<button class="row ${r?r.act==='na'?'done na':'done':''}" role="checkbox" aria-checked="${!!r}" data-a="chk" data-i="${t.id}" data-due="${due}">${boxOf(r)}${txt}</span>${wk?'':by}</button>`};
 const offName=k=>isOff(k)?isOff(k)[1]+' 휴무':'주말';
 const waitMsg=()=>`<p class="empty">${loading[0]==='x'?'지난 기록은 인터넷에 연결되면 볼 수 있습니다.':'기록을 불러오는 중입니다.'}</p>`;
 

@@ -1,5 +1,5 @@
 /* 인터넷이 끊겨도 앱이 열리게 파일을 보관합니다. 연결돼 있으면 항상 새 파일을 먼저 씁니다. */
-const C='chk-v6',F=['./','app.css','app.js','xlsx.js','holidays.js','../config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='chk-v7',F=['./','app.css','app.js','xlsx.js','holidays.js','../config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('chk-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
