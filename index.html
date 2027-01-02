@@ -1587,7 +1587,7 @@ const endDrag=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=nul
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 document.addEventListener('touchstart',ev=>{swipe=null;if(view!=='session'||tab!=='eval'||ev.touches.length!==1)return;const t=ev.target;if(t.closest('input,textarea,select,.scroll,.ehead,.dock'))return;if(!t.closest('#ebody'))return;swipe={x:ev.touches[0].clientX,y:ev.touches[0].clientY}},{passive:true});
 document.addEventListener('touchend',ev=>{if(!swipe)return;const p=ev.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;
- if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;const n=SESS()?.samples.length||0,i=sIdx+(dx<0?1:-1);if(i>=0&&i<n)goTo(step,i)},{passive:true});
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;const n=SESS()?.samples.length||0,i=(sIdx+(dx<0?1:-1)+n)%n;if(n>1)goTo(step,i)},{passive:true});
 window.addEventListener('hashchange',route);
 window.addEventListener('pagehide',flush);
 window.addEventListener('online',()=>{retryN=0;if(dirty)flush();else sweep()});
