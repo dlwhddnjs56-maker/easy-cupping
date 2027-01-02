@@ -854,7 +854,7 @@ function eheadV(){
  const s=SESS(),n=s.samples.length;
  const st=SECS.map((x,i)=>{const c=s.samples.filter(y=>stepOk(mine[y.code],i)).length;return `<button class="stp" data-act="step" data-i="${i}" aria-pressed="${i===step}"><b><i>${i+1}</i>${x.s}</b><small class="${c===n&&i!==step?'ok':''}">${c===n?'완료':c+'/'+n}</small></button>`}).join('');
  const sm=s.samples.map((x,i)=>{const d=mine[x.code];const t=stepOk(d,step)?'<small class="ok">완료</small>':stepAny(d,step)?'<small>작성 중</small>':'<small>–</small>';return `<button data-act="samp" data-i="${i}" aria-pressed="${i===sIdx}">${esc(x.code)}${t}</button>`}).join('');
- return `<div class="steps${SECS.length===5?' s5':''}" role="group" aria-label="평가 단계">${st}</div><div class="sbar"><button class="arw" data-act="samp" data-i="${sIdx-1}" aria-label="이전 샘플"${sIdx>0?'':' disabled'}>${I_L}</button><div class="seg samp" role="group" aria-label="샘플">${sm}</div><button class="arw" data-act="samp" data-i="${sIdx+1}" aria-label="다음 샘플"${sIdx<n-1?'':' disabled'}>${I_R}</button></div>`;
+ return `<div class="steps${SECS.length===5?' s5':''}" role="group" aria-label="평가 단계">${st}</div><div class="sbar"><button class="arw" data-act="samp" data-i="${(sIdx-1+n)%n}" aria-label="이전 샘플"${n>1?'':' disabled'}>${I_L}</button><div class="seg samp" role="group" aria-label="샘플">${sm}</div><button class="arw" data-act="samp" data-i="${(sIdx+1)%n}" aria-label="다음 샘플"${n>1?'':' disabled'}>${I_R}</button></div>`;
 }
 function dockV(){
  const s=SESS(),{prev,next}=plan(),dis=readOnly?' disabled':'';
